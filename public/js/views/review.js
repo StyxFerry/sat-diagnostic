@@ -51,7 +51,7 @@ function shell(app, r, idx, x, local, override, total) {
   return `
   <div class="page-head" style="margin-bottom:18px">
     <h1 style="font-size:24px">错题复核 · 第 ${idx + 1} / ${total} 题</h1>
-    <p>这一条动线不跳出去：看完错因，立刻做一道同考点、更低负荷的真题，再回到你自己的卡点。</p>
+    <p>${x.probe_required ? "这一条动线不跳出去：看完错因，立刻做一道同考点、更低负荷的真题，再回到你自己的卡点。" : "本题不触发变体：只显示错因与解析，不写入正式档案。"}</p>
   </div>
 
   <div class="toolbar" style="top:62px">

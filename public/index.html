@@ -904,12 +904,12 @@ async function render(app) {
     <div class="stat">
       <div class="k">有效作答</div>
       <div class="v">${valid.length}<span style="font-size:14px;color:#71767f"> / ${r.review.length}</span></div>
-      <div class="n">${invalidCount ? `${invalidCount} 题因秒选被判无效` : "无秒选样本"}</div>
+      <div class="n">${invalidSession ? "提前交卷：作答不足一半" : invalidCount ? `${invalidCount} 题因秒选被判无效` : "无秒选样本"}</div>
     </div>
     <div class="stat">
       <div class="k">有效正确率</div>
-      <div class="v">${pct(r.accuracy)}</div>
-      <div class="n">${r.high_accuracy ? "≥90%：单点失误同样强制触发探针" : "未达 90%，按常规触发探针"}</div>
+      <div class="v">${invalidSession ? "—" : pct(r.accuracy)}</div>
+      <div class="n">${invalidSession ? "样本无效，不做正确率统计" : r.high_accuracy ? "≥90%：单点失误同样强制触发探针" : "未达 90%，按常规触发探针"}</div>
     </div>
     <div class="stat">
       <div class="k">${invalidSession ? "可查看解析" : "待复核错题"}</div>
@@ -1010,7 +1010,7 @@ function shell(app, r, idx, x, local, override, total) {
   return `
   <div class="page-head" style="margin-bottom:18px">
     <h1 style="font-size:24px">错题复核 · 第 ${idx + 1} / ${total} 题</h1>
-    <p>这一条动线不跳出去：看完错因，立刻做一道同考点、更低负荷的真题，再回到你自己的卡点。</p>
+    <p>${x.probe_required ? "这一条动线不跳出去：看完错因，立刻做一道同考点、更低负荷的真题，再回到你自己的卡点。" : "本题不触发变体：只显示错因与解析，不写入正式档案。"}</p>
   </div>
 
   <div class="toolbar" style="top:62px">

@@ -283,7 +283,7 @@ route("POST", "/api/sessions/:id/submit", async (req, res, body, params) => {
   const highAccuracy = accuracy >= 0.9;
   for (const r of review) {
     r.trigger_reason = highAccuracy && !r.is_correct ? "high_accuracy_slip" : "wrong_probe";
-    r.probe_required = !r.is_correct && r.is_valid;
+    r.probe_required = status !== "invalid" && !r.is_correct && r.is_valid;
   }
 
   send(res, 200, {

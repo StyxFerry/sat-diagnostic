@@ -212,7 +212,7 @@ function buildReport(sessionId) {
   );
   const responses = allResponses.filter((r) => r.phase === "mother");
   const variants = allResponses.filter((r) => r.phase === "variant");
-  const valid = responses.filter((r) => r.is_valid === 1);
+  const valid = session.status === "invalid" ? [] : responses.filter((r) => r.is_valid === 1);
   const invalidCount = responses.length - valid.length;
 
   /* ---- 第一层：题目属性层（准确率 + 用时，按 Topic/SubTopic） ---- */
@@ -239,7 +239,7 @@ function buildReport(sessionId) {
   }));
 
   /* ---- 第二层：病理归因层（只统计归因结论，不与准确率混画） ---- */
-  const attrs = db.all("SELECT * FROM attributions WHERE session_id=?", [sessionId]);
+  const attrs = session.status === "invalid" ? [] : db.all("SELECT * FROM attributions WHERE session_id=?", [sessionId]);
   const pathology = {};
   for (const a of attrs) {
     const label = a.locked ? a.final_label || a.hypothesis : a.hypothesis;
