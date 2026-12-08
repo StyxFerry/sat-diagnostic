@@ -4,6 +4,19 @@
 
 ---
 
+## 在线访问（GitHub Pages 静态演示版）
+
+- 永久链接：<https://styxferry.github.io/sat-diagnostic/>
+- 仓库：<https://github.com/StyxFerry/sat-diagnostic>
+- 这一版是**纯浏览器实现**：页面与全部逻辑自包含，数据写在访问者本机的 `localStorage`（键名 `sat_diagnostic_demo_v1`），不依赖任何后端。
+- 因此：换设备 / 换浏览器 / 清缓存后数据不共享；题库答案会随页面下发到前端（只适合演示，不适合真实考试场景）。
+- 数据后台仍可一键导出 CSV / JSON 备份；导出由浏览器直接生成文件，不发请求。
+- 完整服务端版（Node + `node:sqlite`，答案只在服务端、支持多设备共享）在本仓库 `server/`，按下文「本地运行」启动。
+
+> GitHub Pages 只能托管静态文件，无法运行 Node 与 SQLite，所以线上版与本地版的数据层不同，但**页面、视图、诊断逻辑是同一份源码**（仅 `public/js/demo/api.js` 替换了 `public/js/api.js`）。
+
+---
+
 ## 一、先看结论：这个原型验证什么
 
 | 要验证的假设 | 原型里的对应机制 |
@@ -16,7 +29,7 @@
 
 ---
 
-## 二、数据表设计（SQLite，12 张表，服务端真实落库）
+## 二、数据表设计（SQLite，11 张表，服务端真实落库）
 
 数据库文件：`data/app.db`（WAL 模式）。所有写入都走服务端 API，前端不持有答案。
 
