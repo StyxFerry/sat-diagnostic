@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAT 语法诊断 · 信息价值定向探针</title>
+<link rel="icon" href="data:," />
+<style>
+:root {
+  --paper: #f6f5f1;
+  --card: #ffffff;
+  --ink: #15171a;
+  --ink-2: #3d424a;
+  --muted: #71767f;
+  --line: #e3e0d8;
+  --line-strong: #cfcabd;
+  --blue: #1d4ed8;
+  --blue-soft: #eef2ff;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --green: #166534;
+  --green-soft: #ecfdf3;
+  --red: #b91c1c;
+  --red-soft: #fef2f2;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 32px;
+  background: rgba(246, 245, 241, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(140deg, #1d4ed8, #0f2f86);
+  color: #fff; display: grid; place-items: center;
+  font-family: Georgia, serif; font-size: 15px; letter-spacing: 0.5px;
+}
+.brand-text strong { display: block; font-size: 15px; letter-spacing: 0.2px; }
+.brand-text em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); letter-spacing: 0.4px; }
+
+.nav { display: flex; gap: 4px; }
+.nav a {
+  padding: 7px 13px; border-radius: 999px;
+  font-size: 13.5px; color: var(--ink-2);
+  transition: background .15s, color .15s;
+}
+.nav a:hover { background: #ecebe5; }
+.nav a.on { background: var(--ink); color: #fff; }
+
+/* ---------- 布局 ---------- */
+.app { max-width: 1080px; margin: 0 auto; padding: 34px 32px 72px; }
+.foot {
+  border-top: 1px solid var(--line);
+  padding: 18px 32px 34px;
+  font-size: 12px; color: var(--muted);
+  display: flex; gap: 10px; flex-wrap: wrap;
+  max-width: 1080px; margin: 0 auto;
+}
+
+.page-head { margin-bottom: 26px; }
+.page-head h1 { font-size: 30px; line-height: 1.25; margin: 0 0 10px; letter-spacing: -0.4px; }
+.page-head p { margin: 0; color: var(--muted); max-width: 720px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 26px;
+}
+.card + .card { margin-top: 18px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.card-head h3 { margin: 0; font-size: 17px; }
+.card-head .sub { color: var(--muted); font-size: 12.5px; }
+
+.grid { display: grid; gap: 18px; }
+.grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .grid.c2, .grid.c3 { grid-template-columns: 1fr; } }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 20px; border-radius: 10px; border: 1px solid var(--line-strong);
+  background: #fff; color: var(--ink); font-size: 14px; cursor: pointer;
+  transition: transform .08s, background .15s, border-color .15s;
+}
+.btn:hover { background: #faf9f5; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.primary:hover { background: #26282d; }
+.btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.blue:hover { background: #1a44bf; }
+.btn.ghost { background: transparent; }
+.btn.sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* ---------- 首页 ---------- */
+.hero {
+  display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: stretch;
+  margin-bottom: 26px;
+}
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+.hero-main { padding: 34px 34px 30px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.hero-main h1 { font-size: 34px; line-height: 1.28; margin: 0 0 14px; letter-spacing: -0.6px; }
+.hero-main p { color: var(--ink-2); margin: 0 0 22px; max-width: 540px; }
+.hero-side { display: flex; flex-direction: column; gap: 14px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.stat .k { font-size: 11.5px; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; }
+.stat .v { font-size: 26px; font-weight: 600; line-height: 1.2; margin-top: 4px; font-family: Georgia, serif; }
+.stat .n { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+.inline-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.input {
+  flex: 1; min-width: 220px; padding: 11px 14px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: #fff; font-size: 14px; font-family: inherit;
+}
+.input:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+
+.pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.pill {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  background: #ecebe5; color: var(--ink-2);
+}
+.pill.blue { background: var(--blue-soft); color: #1e3a8a; }
+.pill.amber { background: var(--amber-soft); color: var(--amber); }
+.pill.green { background: var(--green-soft); color: var(--green); }
+.pill.red { background: var(--red-soft); color: var(--red); }
+
+/* ---------- 机考工具条 ---------- */
+.toolbar {
+  position: sticky; top: 62px; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 18px; margin-bottom: 18px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(20, 20, 20, .04);
+}
+.timer { display: flex; align-items: baseline; gap: 8px; font-family: Georgia, serif; }
+.timer .t { font-size: 24px; letter-spacing: 1px; }
+.timer .l { font-size: 11px; color: var(--muted); letter-spacing: .5px; }
+.timer.warn .t { color: var(--red); }
+.progress-wrap { flex: 1; max-width: 360px; }
+.progress { height: 5px; background: #ecebe5; border-radius: 99px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--ink); border-radius: 99px; transition: width .25s; }
+.progress-label { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+
+/* ---------- 题目 ---------- */
+.qcard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 32px; }
+.qmeta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.passage {
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  font-size: 17px; line-height: 1.85; color: #1c1d20;
+  white-space: normal;
+}
+.passage ul.notes { margin: 10px 0 0; padding-left: 20px; }
+.passage ul.notes li { margin: 4px 0; }
+.passage .blank {
+  display: inline-block; min-width: 96px; border-bottom: 1.5px solid #9aa0aa;
+  text-align: center; color: #9aa0aa; margin: 0 3px;
+}
+.passage u { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+
+.stem { margin: 20px 0 14px; font-size: 15px; font-weight: 500; color: var(--ink); }
+
+.options { display: flex; flex-direction: column; gap: 9px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px;
+  background: #fff; cursor: pointer; transition: border-color .12s, background .12s;
+  position: relative;
+}
+.opt:hover { border-color: var(--line-strong); background: #fcfbf8; }
+.opt .lab {
+  flex: 0 0 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line-strong);
+  display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2);
+  background: #faf9f5;
+}
+.opt .txt { flex: 1; font-size: 14.5px; }
+.opt.sel { border-color: var(--ink); background: #f7f7f4; }
+.opt.sel .lab { background: var(--ink); color: #fff; border-color: var(--ink); }
+.opt.struck .txt { text-decoration: line-through; color: #a4a7ad; }
+.opt.correct { border-color: #86b98f; background: var(--green-soft); }
+.opt.wrong { border-color: #e2a6a6; background: var(--red-soft); }
+.opt .strike-btn {
+  position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 6px;
+  border: 1px dashed var(--line-strong); background: transparent; color: var(--muted);
+  font-size: 11px; cursor: pointer; opacity: .55;
+}
+.opt:hover .strike-btn { opacity: 1; }
+
+.qfoot { display: flex; align-items: center; justify-content: space-between; margin-top: 22px; gap: 12px; }
+.hintline { font-size: 12px; color: var(--muted); }
+
+/* ---------- 反馈卡 ---------- */
+.feedback {
+  margin-top: 18px; border: 1px solid var(--amber-soft); background: #fffdf5;
+  border-radius: 14px; padding: 18px 20px;
+}
+.feedback h4 { margin: 0 0 6px; font-size: 13px; color: var(--amber); letter-spacing: .3px; }
+.feedback p { margin: 0 0 8px; font-size: 13.5px; color: var(--ink-2); }
+.feedback .sig { padding: 10px 0; border-top: 1px dashed #eee4c9; }
+.feedback .sig:first-of-type { border-top: none; }
+
+/* ---------- 结果 / 复核 ---------- */
+.list-row {
+  display: flex; align-items: center; gap: 14px; padding: 13px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.list-row:last-child { border-bottom: none; }
+.list-row .idx { font-family: Georgia, serif; font-size: 15px; width: 26px; color: var(--muted); }
+.list-row .mid { flex: 1; min-width: 0; }
+.list-row .mid strong { display: block; font-size: 14px; }
+.list-row .mid span { font-size: 12px; color: var(--muted); }
+.badge { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.badge.ok { background: var(--green-soft); color: var(--green); }
+.badge.bad { background: var(--red-soft); color: var(--red); }
+.badge.invalid { background: #f1f0ec; color: #6b6b6b; }
+.badge.warn { background: var(--amber-soft); color: var(--amber); }
+
+.explain { margin-top: 6px; }
+.explain h4 { font-size: 13px; color: var(--muted); margin: 0 0 6px; letter-spacing: .4px; }
+.explain .row { display: flex; gap: 10px; padding: 5px 0; border-top: 1px dashed #eeede8; font-size: 13px; }
+.explain .row .lab { width: 20px; font-weight: 600; color: var(--ink-2); }
+
+.selfcheck { background: #fbfaf6; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
+.selfcheck h4 { margin: 0 0 10px; font-size: 14px; }
+.selfcheck .chk { display: flex; flex-direction: column; gap: 8px; }
+.chk label {
+  display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; font-size: 13.5px;
+}
+.chk label:hover { border-color: var(--line-strong); }
+.chk input { margin-top: 5px; }
+.chk small { display: block; color: var(--muted); font-size: 11.5px; }
+
+.attrbox { border-left: 3px solid var(--blue); background: var(--blue-soft); border-radius: 0 12px 12px 0; padding: 14px 18px; margin-top: 18px; }
+.attrbox h4 { margin: 0 0 6px; font-size: 13px; color: #1e3a8a; letter-spacing: .3px; }
+.attrbox p { margin: 0 0 8px; font-size: 13.5px; }
+.attrbox .lock { font-size: 12px; color: #1e3a8a; }
+.attrbox.conflict { border-left-color: var(--amber); background: var(--amber-soft); }
+.attrbox.conflict h4, .attrbox.conflict .lock { color: var(--amber); }
+
+/* ---------- 图表 ---------- */
+.bar-row { display: grid; grid-template-columns: 180px 1fr 76px; gap: 12px; align-items: center; padding: 6px 0; font-size: 13px; }
+.bar-row .name { color: var(--ink-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { height: 9px; background: #efeee9; border-radius: 99px; overflow: hidden; }
+.bar-track > i { display: block; height: 100%; border-radius: 99px; }
+.bar-track > i.b1 { background: #1d4ed8; }
+.bar-track > i.b2 { background: #b45309; }
+.bar-row .val { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.split-note {
+  font-size: 12px; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line);
+}
+
+/* ---------- 表格 ---------- */
+.table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.table th { color: var(--muted); font-weight: 500; font-size: 11.5px; letter-spacing: .4px; }
+.table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow: auto; max-height: 420px; border: 1px solid var(--line); border-radius: 10px; }
+
+/* ---------- 恢复训练 ---------- */
+.step { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+.step:last-child { border-bottom: none; }
+.step .num {
+  flex: 0 0 28px; height: 28px; border-radius: 50%; background: #ecebe5;
+  display: grid; place-items: center; font-size: 12px; font-family: Georgia, serif;
+}
+.step.rule .num { background: var(--amber-soft); color: var(--amber); }
+.step .body { flex: 1; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; z-index: 60; opacity: 0; transition: opacity .2s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+.loading { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
+
+/* ---------- 报告与后台补充 ---------- */
+.grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .grid.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.bar-inline { display: flex; align-items: center; gap: 8px; }
+.bar-inline .bar-track { flex: 1; min-width: 60px; }
+
+.bar-list { margin: 4px 0 10px; }
+.bar-row { grid-template-columns: 176px 1fr 96px 1fr; }
+.bar-row .bl { color: var(--ink-2); font-size: 12.5px; }
+.bar-row .hintline { font-size: 11.5px; }
+
+.tbl-scroll { overflow: auto; max-height: 520px; }
+
+.evidence {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  font-size: 12px; color: var(--muted); padding: 8px 0 4px;
+}
+.evidence b { color: var(--ink-2); font-weight: 600; }
+
+.plan { margin-top: 12px; padding: 14px 16px; background: #fbfaf6; border: 1px solid var(--line); border-radius: 12px; }
+.plan-title { font-size: 13px; font-weight: 600; color: var(--amber); margin-bottom: 8px; letter-spacing: .3px; }
+.rule-card {
+  background: #fff; border: 1px solid var(--amber-soft); border-left: 3px solid var(--amber);
+  border-radius: 0 10px 10px 0; padding: 12px 14px; margin-bottom: 10px;
+}
+.rule-card strong { display: block; font-size: 13px; margin-bottom: 4px; }
+.rule-card p { margin: 0; font-size: 13px; color: var(--ink-2); white-space: pre-line; }
+
+.opt .txt { padding-right: 20px; }
+
+textarea.input { min-height: 62px; resize: vertical; width: 100%; }
+
+/* ---------- 手机 ---------- */
+@media (max-width: 720px) {
+  .topbar { padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+  .nav { overflow-x: auto; }
+  .app { padding: 22px 16px 56px; }
+  .hero-main { padding: 24px 20px; }
+  .hero-main h1 { font-size: 26px; }
+  .qcard { padding: 20px 18px; }
+  .toolbar { flex-wrap: wrap; top: 0; gap: 10px; }
+  .bar-row { grid-template-columns: 120px 1fr 76px; }
+  .bar-row .hintline { display: none; }
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark">SD</span>
+    <span class="brand-text">
+      <strong>SAT 语法诊断</strong>
+      <em>信息价值定向探针 · 动态降级变体引擎</em>
+    </span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#/" data-nav="home">开始测评</a>
+    <a href="#/report" data-nav="report">能力画像</a>
+    <a href="#/teacher" data-nav="teacher">教师追问台</a>
+    <a href="#/admin" data-nav="admin">数据后台</a>
+  </nav>
+</header>
+
+<main id="app" class="app"></main>
+
+<footer class="foot">
+  <span>题目素材：College Board 官方 SAT 练习册（Practice Test 5–10），题干与选项为官方原文，未做改写。</span>
+  <span class="foot-dot">·</span>
+  <span>归因结论仅为初步证据，需学生自述 + 教师追问双签确认。</span>
+</footer>
+
+<script>
+/* 自动生成，请勿直接编辑。源码见 public/js/ 与 public/css/app.css */
+"use strict";
+
+/* ---------- js/ui.js ---------- */
+/** ui.js —— 通用渲染工具：转义、题干标记、标签、提示 */
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/** 把题干里的 <<BLANK>> / <<U>>…<</U>> / • 笔记列表渲染成 HTML */
+function passageHtml(text) {
+  if (!text) return "";
+  const mark = (s) =>
+    s
+      .replace(/&lt;&lt;BLANK&gt;&gt;/g, '<span class="blank">blank</span>')
+      .replace(/&lt;&lt;U&gt;&gt;/g, "<u>")
+      .replace(/&lt;&lt;\/U&gt;&gt;/g, "</u>");
+
+  if (text.includes("•")) {
+    const idx = text.indexOf("•");
+    const intro = text.slice(0, idx).trim();
+    const items = text.slice(idx).split("•").map((x) => x.trim()).filter(Boolean);
+    return `<div class="passage">${mark(esc(intro))}<ul class="notes">${items
+      .map((i) => `<li>${mark(esc(i))}</li>`)
+      .join("")}</ul></div>`;
+  }
+  return `<div class="passage">${mark(esc(text))}</div>`;
+}
+
+function meter(score, label, color = "blue") {
+  const dots = Array.from({ length: 5 }, (_, i) => i + 1);
+  return `<span class="meter" title="${esc(label)}">${dots
+    .map((d) => `<i class="${d <= score ? "on " + color : ""}"></i>`)
+    .join("")}</span>`;
+}
+
+const fmtSec = (ms) => (ms / 1000).toFixed(1);
+const pct = (v) => (v === null || v === undefined ? "—" : `${Math.round(v * 100)}%`);
+const clock = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+
+let toastEl;
+function toast(msg) {
+  if (!toastEl) {
+    toastEl = document.createElement("div");
+    toastEl.className = "toast";
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+}
+
+const tierLabel = (t) => ({ mother: "母题", easy: "降维变体", parallel: "平行新题" }[t] || t);
+const badge = (kind, text) => `<span class="badge ${kind}">${esc(text)}</span>`;
+
+/** 把归因标签（可能是英文键，也可能是中文最终标签）统一归到 4 个病理桶 */
+function pathBucket(label) {
+  const s = String(label || "");
+  const raw = { core_rule: "core_rule", logic: "logic", lexical: "lexical", syntax: "syntax", lexical_or_syntax: "mixed" }[s];
+  if (raw === "core_rule") return { key: "core_rule", name: "核心规则不会", note: "规则本身没建立，降级也救不了" };
+  if (raw === "logic") return { key: "logic", name: "逻辑关系误判", note: "句间关系读反或读不出" };
+  if (raw === "mixed") return { key: "mixed", name: "词汇 + 句法（未分离）", note: "两项负荷同时超标" };
+  if (raw === "lexical") return { key: "lexical", name: "词汇卡壳", note: "词义/词性不认识导致读偏" };
+  if (raw === "syntax") return { key: "syntax", name: "句法断层", note: "长句结构拆不开" };
+  if (s.includes("核心规则")) return { key: "core_rule", name: "核心规则不会", note: "规则本身没建立，降级也救不了" };
+  if (s.includes("逻辑")) return { key: "logic", name: "逻辑关系误判", note: "句间关系读反或读不出" };
+  if (s.includes("词汇") && s.includes("长难句")) return { key: "mixed", name: "词汇 + 句法（未分离）", note: "两项负荷同时超标" };
+  if (s.includes("词汇") || s === "lexical") return { key: "lexical", name: "词汇卡壳", note: "词义/词性不认识导致读偏" };
+  if (s.includes("句法") || s === "syntax") return { key: "syntax", name: "句法断层", note: "长句结构拆不开" };
+  return { key: "other", name: s || "未归因", note: "" };
+}
+
+/* ---------- js/api.js ---------- */
+/** api.js —— 极简 fetch 封装 */
+async function request(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `请求失败 ${res.status}`);
+  return data;
+}
+
+const api = {
+  get: (url) => request("GET", url),
+  post: (url, body) => request("POST", url, body || {}),
+};
+
+/* ---------- js/views/home.js ---------- */
+const homeView = (function () {
+/** home.js —— 首页：唯一入口，输入姓名即可开始诊断 */
+
+async function render(app) {
+  app.root.innerHTML = `
+  <section class="hero">
+    <div class="hero-main">
+      <h1>不做套卷，<br/>先查清你到底卡在哪一步。</h1>
+      <p>10 道官方母题摸底，答错立刻用一道<b>同考点、更低负荷</b>的真题追问：如果降级题做对了，卡的是词汇或长难句；降级题仍错，卡的是规则本身。结论只算初步证据，必须配合你的自述和老师的追问才锁定。</p>
+      <form class="inline-form" id="startForm">
+        <input class="input" id="nameInput" placeholder="输入姓名或学号，用于建立你的诊断档案" autocomplete="off" />
+        <button class="btn primary" type="submit">开始 10 题诊断 →</button>
+      </form>
+      <div class="pill-row">
+        <span class="pill blue">45 道 College Board 官方真题</span>
+        <span class="pill">10 个母题考点族</span>
+        <span class="pill">单题 &lt;3 秒自动拦截</span>
+        <span class="pill">原题不再重做</span>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="stat">
+        <div class="k">诊断链条</div>
+        <div class="v" style="font-size:17px;font-family:inherit;font-weight:500;line-height:1.6">母题 → 降级变体 →<br/>行为归因 → 自述复核 → 教师锁定</div>
+        <div class="n">单向线性动线，不跳出去看解析</div>
+      </div>
+      <div class="stat">
+        <div class="k">第一条有效反馈</div>
+        <div class="v">第 4 题</div>
+        <div class="n">答完 4 题即可看到第一处卡点信号，不用等全部做完</div>
+      </div>
+      <div class="stat">
+        <div class="k">题库真实性</div>
+        <div class="v">0 编造</div>
+        <div class="n">题干、选项、答案全部来自官方练习册 PDF</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>这套原型为什么不是「刷题」</h3>
+      <span class="sub">ECD 病因剥离</span>
+    </div>
+    <div class="grid c3">
+      <div>
+        <strong>1. 先测后规划</strong>
+        <p style="color:#71767f;font-size:13.5px;margin:6px 0 0">没有任何测评数据时，系统不会生成学习计划。报告里的每一条建议都挂在一道真实作答上。</p>
+      </div>
+      <div>
+        <strong>2. 用变体剥离病因</strong>
+        <p style="color:#71767f;font-size:13.5px;margin:6px 0 0">同一考点、同一条逻辑结构，只降低词汇与句法负荷。做对了说明规则会、只是读不动；仍错说明规则没建立。</p>
+      </div>
+      <div>
+        <strong>3. 不靠行为单方面定性</strong>
+        <p style="color:#71767f;font-size:13.5px;margin:6px 0 0">系统只给「初步证据」，学生自述与教师追问两者齐备，才写入最终归因。</p>
+      </div>
+    </div>
+    <div class="split-note">题库来源：College Board 官方 SAT Practice Test #5–#10 纸质版（Reading &amp; Writing 模块）。每题在数据后台可追溯到具体 Test / Module / Question 与官方解析页。</div>
+  </section>`;
+
+  const form = app.root.querySelector("#startForm");
+  const input = app.root.querySelector("#nameInput");
+  input.focus();
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) return app.toast("请先填写姓名或学号");
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    btn.textContent = "正在装载题目…";
+    try {
+      const data = await app.api.post("/api/session/start", { name });
+      app.state.session = { id: data.session_id, student: data.student, planned: data.planned_count };
+      app.state.items = data.items;
+      localStorage.setItem("last_session", data.session_id);
+      app.state.exam = examInit(data);
+      app.go("#/exam");
+    } catch (err) {
+      app.toast(err.message);
+      btn.disabled = false;
+      btn.textContent = "开始 10 题诊断 →";
+    }
+  });
+}
+
+function examInit(data) {
+  return {
+    index: 0,
+    timerLeft: data.planned_count * 78,
+    timerRunning: false,
+    items: data.items.map((item) => ({
+      item,
+      selected: null,
+      strikes: [],
+      firstViewMs: null,
+      answerChanges: 0,
+      reviewCount: 0,
+      committed: false,
+      elapsedMs: 0,
+      enterAt: null,
+      pausedMs: 0,
+      pauseAt: null,
+      events: [],
+    })),
+    snapshot: null,
+    snapshotAt: -1,
+    submitted: false,
+    notes: data.notes || [],
+  };
+}
+return { render };
+})();
+
+/* ---------- js/views/exam.js ---------- */
+const examView = (function () {
+/** exam.js —— 机考界面：倒计时、选项排除划线、逐题计时、第 4 题早期反馈 */
+
+let appRef, stRef, tickTimer = null, visWired = false;
+
+function wireVisibility() {
+  if (visWired) return;
+  visWired = true;
+  document.addEventListener("visibilitychange", () => {
+    const st = stRef;
+    if (!st || st.submitted) return;
+    const cur = st.items[st.index];
+    if (!cur || !cur.enterAt) return;
+    if (document.hidden) cur.pauseAt = performance.now();
+    else if (cur.pauseAt) {
+      cur.pausedMs = (cur.pausedMs || 0) + (performance.now() - cur.pauseAt);
+      cur.pauseAt = null;
+    }
+  });
+}
+
+async function render(app) {
+  const st = app.state.exam;
+  appRef = app;
+  stRef = st;
+  if (!st) {
+    app.root.innerHTML = `<div class="empty">还没有开始测评。<br/><br/><a class="btn primary" href="#/">返回首页开始</a></div>`;
+    return;
+  }
+  wireVisibility();
+  if (!st.items[st.index].enterAt) enterItem(st, st.index);
+  draw(app);
+  startTicking();
+}
+
+function startTicking() {
+  clearInterval(tickTimer);
+  tickTimer = setInterval(() => {
+    const st = stRef;
+    if (!st || st.submitted) return;
+    if (document.hidden) return;
+    st.timerLeft -= 0.1;
+    const t = document.querySelector("#timerVal");
+    const box = document.querySelector("#timerBox");
+    if (t) t.textContent = clock(Math.max(0, st.timerLeft));
+    if (box) box.classList.toggle("warn", st.timerLeft < 120);
+    if (st.timerLeft <= 0) {
+      clearInterval(tickTimer);
+      submitAll(appRef, true);
+    }
+  }, 100);
+}
+
+function accumulate(st) {
+  const cur = st.items[st.index];
+  if (cur.enterAt) {
+    const now = performance.now();
+    const paused = cur.pauseAt ? now - cur.pauseAt : 0;
+    cur.accumMs = (cur.accumMs || 0) + (now - cur.enterAt - (cur.pausedMs || 0) - paused);
+    cur.enterAt = null;
+    cur.pausedMs = 0;
+    cur.pauseAt = null;
+  }
+}
+
+function enterItem(st, i) {
+  accumulate(st);
+  const cur = st.items[i];
+  if ((cur.accumMs || 0) > 0) cur.reviewCount += 1;
+  cur.enterAt = performance.now();
+  cur.pausedMs = 0;
+  st.index = i;
+}
+
+function elapsedOf(cur) {
+  if (!cur.enterAt) return Math.round(cur.accumMs || 0);
+  const now = performance.now();
+  const paused = cur.pauseAt ? now - cur.pauseAt : 0;
+  return Math.round((cur.accumMs || 0) + (now - cur.enterAt - (cur.pausedMs || 0) - paused));
+}
+
+function draw(app) {
+  const st = app.state.exam;
+  const cur = st.items[st.index];
+  const item = cur.item;
+  const answered = st.items.filter((x) => x.selected).length;
+  const progress = Math.round(((st.index + 1) / st.items.length) * 100);
+
+  app.root.innerHTML = `
+  <div class="toolbar">
+    <div class="timer" id="timerBox">
+      <span class="t" id="timerVal">${clock(st.timerLeft)}</span>
+      <span class="l">剩余时间</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress"><i style="width:${progress}%"></i></div>
+      <div class="progress-label">第 ${st.index + 1} / ${st.items.length} 题 · 已作答 ${answered} 题${
+        cur.accumMs ? ` · 本题回看 ${cur.reviewCount} 次` : ""
+      }</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn sm" id="prevBtn" ${st.index === 0 ? "disabled" : ""}>上一题</button>
+      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">提前交卷</button>'}
+      <button class="btn sm primary" id="nextBtn">${st.index === st.items.length - 1 ? "交卷" : "下一题"}</button>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <div class="qmeta">
+      <span class="pill blue">${esc(item.micro_skill_name)}</span>
+      <span class="pill">${esc(item.official_skill)}</span>
+      <span class="pill">词汇负荷 ${item.lexical_load}/5</span>
+      <span class="pill">句法复杂度 ${item.syntactic_complexity}/5</span>
+    </div>
+    ${passageHtml(item.passage)}
+    <div class="stem">${esc(item.stem)}</div>
+    <div class="options" id="options">
+      ${item.options
+        .map(
+          (o) => `
+        <div class="opt ${cur.selected === o.label ? "sel" : ""} ${cur.strikes.includes(o.label) ? "struck" : ""}" data-label="${o.label}">
+          <span class="lab">${o.label}</span>
+          <span class="txt">${esc(o.text)}</span>
+          <button class="strike-btn" data-strike="${o.label}" title="划线排除（不计入作答）">✕</button>
+        </div>`
+        )
+        .join("")}
+    </div>
+    <div class="qfoot">
+      <span class="hintline">右上角 ✕ 可划线排除选项；作答不足 3 秒会被判为秒选，不计入档案。</span>
+      <span class="hintline" id="liveTime">本题用时 ${fmtSec(elapsedOf(cur))}s</span>
+    </div>
+  </div>
+
+  ${renderSnapshot(st)}`;
+
+  bind(app, st);
+  updateLiveTime(st);
+}
+
+function renderSnapshot(st) {
+  if (!st.snapshot || !st.snapshot.ready) return "";
+  const sigs = st.snapshot.signals || [];
+  if (!sigs.length) return "";
+  return `
+  <div class="feedback">
+    <h4>第 ${st.snapshot.answered} 题完成 · 第一条有效反馈</h4>
+    ${sigs
+      .map(
+        (s) => `<div class="sig"><strong style="font-size:13px">${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`
+      )
+      .join("")}
+    <p style="margin-top:6px;color:#8a6d3b;font-size:12px">这只是行为信号，不是结论。全部做完后进入错题复核，用变体题把它拆开。</p>
+  </div>`;
+}
+
+function updateLiveTime(st) {
+  const el = document.querySelector("#liveTime");
+  if (!el) return;
+  clearInterval(updateLiveTime._t);
+  updateLiveTime._t = setInterval(() => {
+    const cur = stRef?.items?.[stRef.index];
+    if (cur) el.textContent = `本题用时 ${fmtSec(elapsedOf(cur))}s`;
+  }, 300);
+}
+
+function bind(app, st) {
+  const cur = st.items[st.index];
+
+  document.querySelectorAll(".opt").forEach((node) => {
+    node.addEventListener("click", (e) => {
+      if (e.target.dataset.strike) return;
+      const label = node.dataset.label;
+      if (cur.firstViewMs === null) cur.firstViewMs = elapsedOf(cur);
+      if (cur.selected && cur.selected !== label) cur.answerChanges += 1;
+      cur.selected = label;
+      cur.committed = false;
+      cur.events.push({ type: "select", payload: { label }, at_ms: elapsedOf(cur) });
+      draw(app);
+    });
+  });
+
+  document.querySelectorAll("[data-strike]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const label = btn.dataset.strike;
+      if (cur.strikes.includes(label)) {
+        cur.strikes = cur.strikes.filter((x) => x !== label);
+        cur.events.push({ type: "strike_undo", payload: { label }, at_ms: elapsedOf(cur) });
+      } else {
+        cur.strikes.push(label);
+        cur.events.push({ type: "strike", payload: { label }, at_ms: elapsedOf(cur) });
+      }
+      draw(app);
+    });
+  });
+
+  document.querySelector("#prevBtn")?.addEventListener("click", () => {
+    commit(app, st, st.index);
+    enterItem(st, Math.max(0, st.index - 1));
+    draw(app);
+  });
+
+  document.querySelector("#submitEarly")?.addEventListener("click", (e) => {
+    if (e.currentTarget.dataset.armed) return submitAll(app);
+    e.currentTarget.dataset.armed = "1";
+    e.currentTarget.textContent = "确认交卷？";
+    app.toast("再点一次确认交卷；作答不足一半会被判为无效样本");
+  });
+
+  document.querySelector("#nextBtn")?.addEventListener("click", () => {
+    if (!cur.selected) return app.toast("先选一个答案再看下一题（也可以留空，交卷时按未作答处理）");
+    commit(app, st, st.index);
+    if (st.index === st.items.length - 1) return submitAll(app);
+    enterItem(st, st.index + 1);
+    draw(app);
+  });
+}
+
+async function commit(app, st, i) {
+  const cur = st.items[i];
+  if (!cur.selected) return;
+  const elapsed = elapsedOf(cur);
+  try {
+    await app.api.post("/api/responses", {
+      session_id: app.state.session.id,
+      item_id: cur.item.id,
+      phase: "mother",
+      seq: i + 1,
+      selected: cur.selected,
+      elapsed_ms: elapsed,
+      first_view_ms: cur.firstViewMs || 0,
+      review_count: cur.reviewCount,
+      answer_changes: cur.answerChanges,
+      events: cur.events,
+    });
+    cur.committed = true;
+    cur.elapsedMs = elapsed;
+    cur.events = [];
+    if (i + 1 >= 4 && st.snapshotAt < 4) {
+      st.snapshotAt = 4;
+      const snap = await app.api.get(`/api/snapshot/${app.state.session.id}`);
+      st.snapshot = snap;
+      if (snap.ready) draw(app);
+    }
+  } catch (err) {
+    app.toast(err.message);
+  }
+}
+
+async function submitAll(app, auto = false) {
+  const st = app.state.exam;
+  if (st.submitted) return;
+  st.submitted = true;
+  clearInterval(tickTimer);
+  const cur = st.items[st.index];
+  if (cur.selected) await commit(app, st, st.index);
+  try {
+    const result = await app.api.post(`/api/sessions/${app.state.session.id}/submit`, {});
+    app.state.result = result;
+    app.state.reviewIndex = 0;
+    app.go("#/result");
+  } catch (err) {
+    st.submitted = false;
+    startTicking();
+    app.toast(err.message);
+  }
+}
+
+function _stop() {
+  clearInterval(tickTimer);
+  clearInterval(updateLiveTime._t);
+}
+return { render };
+})();
+
+/* ---------- js/views/result.js ---------- */
+const resultView = (function () {
+/** result.js —— 交卷结果：先看全貌，再进入错题复核动线 */
+
+async function render(app) {
+  const r = app.state.result;
+  if (!r) {
+    app.root.innerHTML = `
+      <div class="empty">
+        还没有本次测评的结果。<br/><br/>
+        <a class="btn" href="#/">开始一次诊断</a>
+        ${app.state.reportSessionId ? `<a class="btn" href="#/report">查看上一次报告</a>` : ""}
+      </div>`;
+    return;
+  }
+
+  const s = r.session;
+  const invalidSession = s.status === "invalid";
+  const valid = invalidSession ? [] : r.review.filter((x) => x.is_valid);
+  const correct = valid.filter((x) => x.is_correct).length;
+  const invalidCount = r.review.length - valid.length;
+  const wrongValid = r.review.filter((x) => x.is_valid && !x.is_correct);
+  // 复核动线只走「错题 + 无效样本」，做对的题不进队列
+  const reviewList = invalidSession ? r.review : r.review.filter((x) => !x.is_valid || !x.is_correct);
+  app.state.reviewList = reviewList;
+
+  app.root.innerHTML = `
+  <div class="page-head">
+    <h1>${s.status === "invalid" ? "本次样本无效" : "交卷完成，先别急着看解析"}</h1>
+    <p>${
+      s.status === "invalid"
+        ? esc(s.invalid_reason)
+        : `有效作答 ${valid.length} 题，正确 ${correct} 题。下面每一道错题都会被要求做一次变体复核——这才是这次测评真正的产出。`
+    }</p>
+  </div>
+
+  <div class="grid c3" style="margin-bottom:18px">
+    <div class="stat">
+      <div class="k">有效作答</div>
+      <div class="v">${valid.length}<span style="font-size:14px;color:#71767f"> / ${r.review.length}</span></div>
+      <div class="n">${invalidCount ? `${invalidCount} 题因秒选被判无效` : "无秒选样本"}</div>
+    </div>
+    <div class="stat">
+      <div class="k">有效正确率</div>
+      <div class="v">${pct(r.accuracy)}</div>
+      <div class="n">${r.high_accuracy ? "≥90%：单点失误同样强制触发探针" : "未达 90%，按常规触发探针"}</div>
+    </div>
+    <div class="stat">
+      <div class="k">${invalidSession ? "可查看解析" : "待复核错题"}</div>
+      <div class="v">${wrongValid.length}</div>
+      <div class="n">${invalidSession ? "样本无效：只看解析，不触发变体" : "每题配一道同考点降级变体"}</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>逐题记录</h3>
+      <span class="sub">单题 &lt;3 秒判为秒选：可看解析，但不写入档案、不触发变体</span>
+    </div>
+    ${r.review
+      .map(
+        (x, idx) => `
+      <div class="list-row">
+        <span class="idx">${String(x.seq).padStart(2, "0")}</span>
+        <div class="mid">
+          <strong>${esc(x.item.micro_skill_name)}</strong>
+          <span>${esc(x.item.source.test)} · ${esc(x.item.source.locator)} · 用时 ${fmtSec(x.elapsed_ms)}s${
+          x.review_count ? ` · 回看 ${x.review_count} 次` : ""
+        }</span>
+        </div>
+        ${x.is_valid ? (x.is_correct ? badge("ok", "正确") : badge("bad", "错")) : badge("invalid", "无效样本")}
+      </div>`
+      )
+      .join("")}
+    <div class="qfoot" style="margin-top:20px">
+      <span class="hintline">${invalidSession ? "本次样本无效，只能查看解析；不写入正式档案，也不触发变体。" : wrongValid.length ? "复核时不允许跳题，按顺序一条条走完。" : "本次没有需要复核的错题。"}</span>
+      ${
+        wrongValid.length
+          ? `<button class="btn primary" id="startReview">${invalidSession ? "查看题目解析（不触发变体）" : "进入错题复核 →"}</button>`
+          : `<a class="btn" href="#/report">查看能力画像</a>`
+      }
+    </div>
+  </section>`;
+
+  app.root.querySelector("#startReview")?.addEventListener("click", () => {
+    app.state.reviewIndex = 0;
+    app.go("#/review");
+  });
+}
+return { render };
+})();
+
+/* ---------- js/views/review.js ---------- */
+const reviewView = (function () {
+/** review.js —— 错题复核动线：错因 → 降级变体探针 → 行为归因 → 学生自述 → 待教师锁定 */
+
+const store = {};
+
+async function render(app) {
+  const r = app.state.result;
+  if (!r) {
+    app.root.innerHTML = `<div class="empty">没有可复核的记录。<br/><br/><a class="btn" href="#/">开始一次诊断</a></div>`;
+    return;
+  }
+  const list = app.state.reviewList || r.review.filter((y) => !y.is_valid || !y.is_correct);
+  const idx = app.state.reviewIndex || 0;
+  const x = list[idx];
+  if (!x) {
+    app.root.innerHTML = `<div class="empty">复核已结束。<br/><br/><a class="btn primary" href="#/report">查看能力画像 →</a></div>`;
+    return;
+  }
+
+  const key = x.response_id;
+  if (!store[key]) store[key] = { probe: null, probeResult: null, selfChoice: null, selfText: "", loading: false };
+  const local = store[key];
+
+  // 自动弹出降级变体（错且有效才触发）
+  if (x.probe_required && !local.probe && !local.loading) {
+    local.loading = true;
+    app.root.innerHTML = shell(app, r, idx, x, local, `<div class="loading">正在按信息增益挑选降级变体题…</div>`, list.length);
+    try {
+      const probe = await app.api.post("/api/probes", {
+        session_id: r.session.id,
+        mother_item_id: x.item.id,
+        trigger_reason: x.trigger_reason,
+      });
+      local.probe = probe;
+      local.attributionId = probe.attribution_id || null;
+    } catch (err) {
+      local.probe = { unavailable: true, reason: err.message };
+    }
+    local.loading = false;
+    return render(app);
+  }
+
+  app.root.innerHTML = shell(app, r, idx, x, local, null, list.length);
+  bind(app, r, idx, x, local);
+}
+
+function shell(app, r, idx, x, local, override, total) {
+  const prevBtn = `<button class="btn sm" id="prevR" ${idx === 0 ? "disabled" : ""}>← 上一题</button>`;
+  const nextLabel = idx === total - 1 ? "完成复核，看报告 →" : "下一题 →";
+
+  return `
+  <div class="page-head" style="margin-bottom:18px">
+    <h1 style="font-size:24px">错题复核 · 第 ${idx + 1} / ${total} 题</h1>
+    <p>这一条动线不跳出去：看完错因，立刻做一道同考点、更低负荷的真题，再回到你自己的卡点。</p>
+  </div>
+
+  <div class="toolbar" style="top:62px">
+    <div class="progress-wrap" style="max-width:520px">
+      <div class="progress"><i style="width:${Math.round(((idx + 1) / total) * 100)}%"></i></div>
+      <div class="progress-label">${esc(x.item.micro_skill_name)} · ${tierLabel("mother")} · ${esc(x.item.source.locator)}</div>
+    </div>
+    <div style="display:flex;gap:8px">${prevBtn}
+      <button class="btn sm primary" id="nextR">${nextLabel}</button>
+    </div>
+  </div>
+
+  ${override || `
+  <div class="qcard">
+    <div class="qmeta">
+      <span class="pill blue">${esc(x.item.micro_skill_name)}</span>
+      <span class="pill">${esc(x.item.official_domain)} / ${esc(x.item.official_skill)}</span>
+      ${x.is_correct ? badge("ok", "答对") : badge("bad", "答错")}
+      ${!x.is_valid ? badge("invalid", "无效样本") : ""}
+      ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "高正确率单点失误·强制探针") : ""}
+    </div>
+    ${passageHtml(x.item.passage)}
+    <div class="stem">${esc(x.item.stem)}</div>
+    <div class="options">
+      ${x.item.options
+        .map((o) => {
+          const cls =
+            o.label === x.item.correct_label ? "correct" : o.label === x.selected ? "wrong" : "";
+          return `<div class="opt ${cls}">
+            <span class="lab">${o.label}</span>
+            <span class="txt">${esc(o.text)}${o.label === x.selected ? ' <em style="font-style:normal;font-size:12px;color:#b91c1c">← 你选的</em>' : ""}</span>
+          </div>`;
+        })
+        .join("")}
+    </div>
+    <div class="qfoot">
+      <span class="hintline">用时 ${fmtSec(x.elapsed_ms)}s · 首次作答反应 ${fmtSec(x.first_view_ms)}s · 改答 ${x.answer_changes} 次 · 回看 ${x.review_count} 次</span>
+    </div>
+
+    <div class="explain">
+      <h4>为什么正确答案是 ${x.item.correct_label}</h4>
+      <div class="row"><span class="lab" style="color:#166534">✓</span><span>${esc(x.item.rationale)}</span></div>
+      ${
+        Object.keys(x.item.distractor_notes || {}).length
+          ? `<h4 style="margin-top:14px">逐项干扰项错因</h4>` +
+            Object.entries(x.item.distractor_notes)
+              .sort()
+              .map(
+                ([lab, note]) => `<div class="row"><span class="lab" style="color:#b91c1c">${lab}</span><span>${esc(note)}</span></div>`
+              )
+              .join("")
+          : ""
+      }
+      <div class="row" style="color:#71767f;font-size:12px"><span class="lab">i</span><span>官方解析原文存档：${esc(
+        (x.item.official_note || "").slice(0, 180)
+      )}…</span></div>
+    </div>
+  </div>
+
+  ${!x.is_valid ? invalidBlock(x) : ""}
+  ${x.is_correct ? correctBlock(x) : ""}
+  ${x.is_valid && !x.is_correct ? probeBlock(x, local) : ""}
+  `}
+  `;
+}
+
+function invalidBlock(x) {
+  return `
+  <div class="card" style="margin-top:18px;background:#fafaf7">
+    <div class="card-head"><h3>本题被判为无效样本</h3>${badge("invalid", "不写入档案")}</div>
+    <p style="color:#3d424a;font-size:13.5px;margin:0">${esc(x.invalid_reason || "作答时间过短")}。你可以查看解析，但这道题不会计入正式历史档案，也不会触发变体追问——秒选不能作为诊断证据。</p>
+  </div>`;
+}
+
+function correctBlock(x) {
+  return `
+  <div class="card" style="margin-top:18px;background:#fbfdf9">
+    <div class="card-head"><h3>这道题做对了</h3>${badge("ok", "无需探针")}</div>
+    <p style="color:#3d424a;font-size:13.5px;margin:0">做对不触发变体追问。但如果本次正确率 ≥90%，任何一处失误都会被强制探针——避免「高分掩盖单点盲区」。</p>
+  </div>`;
+}
+
+function probeBlock(x, local) {
+  const p = local.probe;
+  if (!p) return "";
+  if (p.unavailable) {
+    return `<div class="card" style="margin-top:18px"><h3>变体探针不可用</h3><p style="color:#71767f;font-size:13.5px">${esc(
+      p.reason || "该考点族已无未曝光的变体题"
+    )}</p></div>`;
+  }
+
+  const v = p.variant;
+  const sel = p.select;
+  const answered = local.probeResult;
+  const options = v.options
+    .map((o) => {
+      let cls = "";
+      if (answered) {
+        if (o.label === answered.correct_label) cls = "correct";
+        else if (o.label === answered.selected) cls = "wrong";
+      } else if (local.probeChoice === o.label) cls = "sel";
+      return `<div class="opt ${cls}" data-plabel="${o.label}">
+        <span class="lab">${o.label}</span><span class="txt">${esc(o.text)}</span>
+      </div>`;
+    })
+    .join("");
+
+  return `
+  <div class="card" style="margin-top:18px;border-color:#cfd9f0;background:#fcfdff">
+    <div class="card-head">
+      <h3>降级变体 · 同考点、更低负荷</h3>
+      <span class="sub">${tierLabel("easy")} · ${esc(v.source.locator)}</span>
+    </div>
+    <div class="qmeta">
+      <span class="pill blue">${esc(v.micro_skill_name)}</span>
+      <span class="pill">词汇负荷 ${v.lexical_load}/5（母题 ${sel.mother_lex}/5）</span>
+      <span class="pill">句法复杂度 ${v.syntactic_complexity}/5（母题 ${sel.mother_syn}/5）</span>
+      <span class="pill amber">信息增益 ${sel.score}</span>
+    </div>
+    <div style="font-size:12.5px;color:#71767f;background:#f2f5fc;border-radius:9px;padding:10px 12px;margin-bottom:16px">
+      为什么推这道题：考点一致度 ${Math.round(sel.rule_match * 100)}% · 词汇降幅 ${sel.lexical_drop} · 句法降幅 ${sel.syntax_drop} · 未曝光加成 · 综合得分 ${sel.score}（按信息增益排序，不是随机选题）
+    </div>
+    ${passageHtml(v.passage)}
+    <div class="stem">${esc(v.stem)}</div>
+    <div class="options" id="probeOptions">${options}</div>
+    ${
+      answered
+        ? `
+      <div class="attrbox ${answered.hypothesis === "core_rule" ? "conflict" : ""}" style="margin-top:16px;border-left-color:${
+            answered.hypothesis === "core_rule" ? "#b45309" : "#1d4ed8"
+          }">
+        <h4>初步归因（仅行为证据）</h4>
+        <p>母题错 + 变体${answered.is_correct ? "对" : "仍错"} → <strong>${esc(answered.hypothesis_text)}</strong></p>
+        <p style="font-size:13px;color:#3d424a">${esc(answered.rationale)}</p>
+        <div class="lock">⚠ 这只是初步证据，系统不单独下结论。需要你的自述 + 老师追问，两者齐备才锁定最终归因。</div>
+      </div>`
+        : `<div style="margin-top:14px;font-size:12.5px;color:#71767f">直接作答即可，不需要先看解析。作答时间同样会被记录。</div>`
+    }
+    ${selfCheckBlock(x, local, answered)}
+  </div>`;
+}
+
+function selfCheckBlock(x, local, answered) {
+  if (!answered) return "";
+  const sc = answered.self_check;
+  return `
+  <div class="selfcheck">
+    <h4>${esc(sc.prompt)}</h4>
+    <div class="chk">
+      ${sc.options
+        .map(
+          (o) => `<label><input type="radio" name="self" value="${o.value}" ${
+            local.selfChoice === o.value ? "checked" : ""
+          } /><span>${esc(o.label)}<small>${esc(o.hint)}</small></span></label>`
+        )
+        .join("")}
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+      <button class="btn sm primary" id="saveSelf" ${local.selfChoice ? "" : "disabled"}>提交我的自述</button>
+      <span class="hintline">${local.selfStatus || "自述会直接进入教师追问台"}</span>
+    </div>
+  </div>`;
+}
+
+function bind(app, r, idx, x, local) {
+  const p = local.probe;
+  if (p && !p.unavailable) {
+    document.querySelectorAll("[data-plabel]").forEach((node) => {
+      node.addEventListener("click", async () => {
+        if (local.probeResult) return;
+        const label = node.dataset.plabel;
+        local.probeChoice = label;
+        const start = local.probeStart || performance.now();
+        const elapsed = Math.round(performance.now() - start);
+        try {
+          const ans = await app.api.post(`/api/probes/${local.attributionId}/answer`, {
+            selected: label,
+            elapsed_ms: elapsed,
+            first_view_ms: elapsed,
+            review_count: 0,
+            answer_changes: 0,
+            events: [{ type: "select", payload: { label }, at_ms: elapsed }],
+          });
+          if (ans.invalid) {
+            app.toast(ans.reason);
+            local.probeChoice = null;
+            local.probeStart = performance.now();
+            render(app);
+            return;
+          }
+          local.probeResult = { ...ans, selected: label };
+          if (local.attributionId) app.state.lastAttribution = local.attributionId;
+          render(app);
+        } catch (err) {
+          app.toast(err.message);
+        }
+      });
+    });
+    if (!local.probeStart) local.probeStart = performance.now();
+  }
+
+  document.querySelectorAll('input[name="self"]').forEach((el) => {
+    el.addEventListener("change", () => {
+      local.selfChoice = el.value;
+      const btn = document.querySelector("#saveSelf");
+      if (btn) btn.disabled = false;
+    });
+  });
+
+  document.querySelector("#saveSelf")?.addEventListener("click", async () => {
+    if (!local.attributionId) return app.toast("这题没有生成归因记录，自述暂时无处归档");
+    try {
+      const res = await app.api.post(`/api/attributions/${local.attributionId}/self-check`, {
+        choice: local.selfChoice,
+        text: "",
+      });
+      local.selfStatus = res.status === "conflict" ? "与行为证据不一致，已标记为需教师裁定" : "已记录，等待教师追问后锁定";
+      app.toast("自述已提交到教师追问台");
+      render(app);
+    } catch (err) {
+      app.toast(err.message);
+    }
+  });
+
+  document.querySelector("#prevR")?.addEventListener("click", () => {
+    app.state.reviewIndex = Math.max(0, idx - 1);
+    app.go("#/review");
+  });
+  document.querySelector("#nextR")?.addEventListener("click", () => {
+    if (idx === (app.state.reviewList || r.review).length - 1) return app.go("#/report");
+    app.state.reviewIndex = idx + 1;
+    app.go("#/review");
+  });
+}
+return { render };
+})();
+
+/* ---------- js/views/report.js ---------- */
+const reportView = (function () {
+/** report.js —— 双层能力画像（属性层 / 归因层分开呈现）+ 阶梯式恢复训练 */
+
+const plans = {};
+
+async function render(app) {
+  const sid =
+    (app.state.session && app.state.session.id) ||
+    app.state.reportSessionId ||
+    localStorage.getItem("last_session");
+  if (!sid) {
+    app.root.innerHTML = `<div class="empty">还没有任何测评数据。<br/>零数据状态下不会生成学习计划。<br/><br/><a class="btn primary" href="#/">先做一次 10 题诊断</a></div>`;
+    return;
+  }
+  app.state.reportSessionId = sid;
+
+  let report, bank;
+  try {
+    [report, bank] = await Promise.all([app.api.get(`/api/reports/${sid}`), app.api.get("/api/bank")]);
+  } catch (err) {
+    app.root.innerHTML = `<div class="empty">${esc(err.message)}<br/><br/><a class="btn" href="#/teacher">去教师追问台</a></div>`;
+    return;
+  }
+
+  const skillMap = {};
+  (bank.skills || []).forEach((s) => (skillMap[s.id] = s));
+  const topicMap = {};
+  (bank.topics || []).forEach((t) => (topicMap[t.id] = t));
+
+  const s = report.summary;
+  const attrs = report.attributions || [];
+  const locked = attrs.filter((a) => a.locked);
+  const pending = attrs.filter((a) => !a.locked);
+  const buckets = {};
+  attrs.forEach((a) => {
+    const b = pathBucket(a.locked ? a.final_label || a.hypothesis : a.hypothesis);
+    buckets[b.key] = (buckets[b.key] || 0) + 1;
+  });
+
+  const layer1Rows = (report.layer1 || []).slice().sort((x, y) => {
+    const tx = topicMap[x.topic_id]?.sort ?? 99;
+    const ty = topicMap[y.topic_id]?.sort ?? 99;
+    return tx - ty || String(x.micro_skill).localeCompare(String(y.micro_skill));
+  });
+
+  app.root.innerHTML = `
+  <div class="page-head">
+    <h1>${esc(report.student.name)} 的能力画像</h1>
+    <p>${esc(fmtDate(report.started_at))} 开测 · 有效作答 ${s.valid}/${s.total} 题 · 平均 ${s.avg_seconds ?? "—"} 秒/题${
+      s.status === "invalid" ? ` · <span style="color:#b91c1c">样本无效：${esc(s.invalid_reason || "")}</span>` : ""
+    }</p>
+  </div>
+
+  <div class="grid c3" style="margin-bottom:18px">
+    <div class="stat"><div class="k">有效正确率</div><div class="v">${pct(s.accuracy)}</div><div class="n">${s.correct} / ${s.valid} 题</div></div>
+    <div class="stat"><div class="k">已锁定归因</div><div class="v">${locked.length}<span style="font-size:14px;color:#71767f"> / ${attrs.length}</span></div><div class="n">需学生自述 + 教师追问双签</div></div>
+    <div class="stat"><div class="k">无效样本</div><div class="v">${s.invalid}</div><div class="n">秒选不入档、不参与归因</div></div>
+  </div>
+
+  ${s.status === "invalid"
+      ? `<div class="card" style="margin-bottom:18px;border-color:#f3d6d6;background:#fffafa"><strong style="color:#b91c1c">本次样本无效</strong><p style="font-size:13.5px;color:#3d424a;margin:6px 0 0">${esc(
+          s.invalid_reason || "作答不足一半"
+        )}。无效样本不生成学习计划，也不写入正式历史档案——这是防止「提前交卷」污染诊断。</p></div>`
+      : ""}
+
+  <section class="card">
+    <div class="card-head">
+      <h3>第一层 · 题目属性层</h3>
+      <span class="sub">按 Topic / SubTopic 统计正确率与平均用时</span>
+    </div>
+    ${layer1Rows.length
+      ? `<table class="table">
+      <thead><tr><th>主题</th><th>微技能（SubTopic）</th><th style="width:120px">做对 / 作答</th><th style="width:200px">正确率</th><th style="width:90px">平均用时</th></tr></thead>
+      <tbody>
+      ${layer1Rows
+        .map((row) => {
+          const t = topicMap[row.topic_id];
+          const sk = skillMap[row.micro_skill];
+          return `<tr>
+            <td><span class="badge blue">${esc(row.topic_id)}</span> ${esc(t ? t.name : row.topic_id)}</td>
+            <td>${esc(sk ? sk.name : row.micro_skill)}<span class="sub" style="display:block;color:#9aa0a6;font-size:11.5px">${esc(
+            row.micro_skill
+          )}</span></td>
+            <td>${row.correct} / ${row.attempts}</td>
+            <td><div class="bar-inline"><div class="bar-track"><i class="b1" style="width:${Math.round(row.accuracy * 100)}%"></i></div><span>${pct(
+            row.accuracy
+          )}</span></div></td>
+            <td>${row.avg_seconds}s</td>
+          </tr>`;
+        })
+        .join("")}
+      </tbody></table>
+      <div class="split-note">这一层只说「这批题做成什么样」，不做能力概率推断。样本量小（每题 1–2 次作答）时，百分比只作相对参考。</div>`
+      : `<div class="empty">没有有效作答记录。</div>`}
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h3>第二层 · 病理归因层</h3>
+      <span class="sub">只统计探针结论的分布，不与正确率合成</span>
+    </div>
+    ${attrs.length
+      ? `<div class="bar-list">
+        ${["lexical", "syntax", "mixed", "core_rule", "logic"]
+          .filter((k) => buckets[k])
+          .map((k) => {
+            const meta = pathBucket(k);
+            const n = buckets[k];
+            return `<div class="bar-row"><span class="bl" style="width:170px">${esc(meta.name)}</span>
+              <div class="bar-track"><i class="b2" style="width:${Math.round((n / attrs.length) * 100)}%"></i></div>
+              <span>${n} 处 · ${Math.round((n / attrs.length) * 100)}%</span>
+              <span class="hintline" style="width:auto;color:#9aa0a6">${esc(meta.note)}</span></div>`;
+          })
+          .join("")}
+      </div>
+      <div class="split-note">归因层不是分数，是「卡点类型」。系统只提供初步证据：${pending.length} 处仍在等教师追问或学生自述，未锁定前不作为结论。</div>`
+      : `<div class="empty">本次没有触发探针（没有错题，或错题均为无效样本）。</div>`}
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h3>归因明细与阶梯恢复训练</h3>
+      <span class="sub">核心规则不会 → 先看规则卡片；词汇/句法卡壳 → 先降维再回原难度</span>
+    </div>
+    ${attrs.length ? attrs.map((a) => attrRow(a, plans)).join("") : `<div class="empty">暂无归因记录。</div>`}
+  </section>
+
+  <div class="qfoot" style="margin-top:22px">
+    <span class="hintline">导出为全量明细，包含每一题的选项轨迹、耗时、曝光与归因日志。</span>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="/api/export/csv?session_id=${encodeURIComponent(sid)}">导出 CSV</a>
+      <a class="btn" href="/api/export/json?session_id=${encodeURIComponent(sid)}">导出 JSON</a>
+      <a class="btn" href="#/teacher">教师追问台 →</a>
+    </div>
+  </div>`;
+
+  app.root.querySelectorAll("[data-plan]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.plan;
+      btn.disabled = true;
+      try {
+        const res = await app.api.post(`/api/attributions/${id}/recovery`, {});
+        plans[id] = res.plan;
+        render(app);
+      } catch (err) {
+        app.toast(err.message);
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(
+    d.getHours()
+  ).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+const SELF_TEXT = { A: "词汇不认识", B: "句子没拆开", C: "规则本身不会", D: "逻辑关系读反" };
+
+function attrRow(a, plans) {
+  const b = pathBucket(a.locked ? a.final_label || a.hypothesis : a.hypothesis);
+  const plan = plans[a.id];
+  const status = a.locked
+    ? badge("ok", "已锁定")
+    : a.teacher_note
+    ? badge("warn", "待学生自述")
+    : badge("invalid", "待教师追问");
+
+  return `
+  <div class="attrbox" style="margin-bottom:14px;border-left-color:${a.locked ? "#166534" : "#b45309"}">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <div>
+        <strong style="font-size:14.5px">${esc(b.name)}</strong>
+        <span class="sub" style="margin-left:8px;color:#71767f;font-size:12.5px">${esc(a.mother ? a.mother.micro_skill_name : "")} · 母题 ${esc(
+    a.mother_item_id
+  )}</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">${status}
+        <button class="btn sm ${plan ? "" : "primary"}" data-plan="${esc(a.id)}">${plan ? "重新查看方案" : "生成恢复训练"}</button>
+      </div>
+    </div>
+    <div class="evidence">
+      <span>行为证据：母题错 → 变体${a.variant_is_correct === 1 ? "对" : a.variant_is_correct === 0 ? "错" : "未作答"}</span>
+      <span>自述：${a.self_check_choice ? esc(SELF_TEXT[a.self_check_choice] || a.self_check_choice) : "—"}</span>
+      <span>教师：${a.teacher_note ? esc(a.teacher_note) : "—"}</span>
+    </div>
+    ${!a.locked ? `<div class="lock">未锁定：${esc(a.reconcile_note || "需学生自述与教师追问齐备")}</div>` : ""}
+    ${plan ? renderPlan(plan) : ""}
+  </div>`;
+}
+
+function renderPlan(plan) {
+  const steps = plan.steps || [];
+  const cards = steps.filter((s) => s.kind === "rule_card");
+  const items = steps.filter((s) => s.kind === "item");
+  return `
+  <div class="plan">
+    <div class="plan-title">${plan.path_type === "core_rule" ? "路径 A · 规则拆解 → 同考点新题" : "路径 B · 降维过渡 → 原难度平行新题"}</div>
+    ${plan.note ? `<p style="color:#b45309;font-size:12.5px;margin:0 0 10px">${esc(plan.note)}</p>` : ""}
+    ${cards
+      .map(
+        (c) => `<div class="rule-card"><strong>${esc(c.title)}</strong><p>${esc(c.text)}</p></div>`
+      )
+      .join("")}
+    ${items
+      .map(
+        (it, i) => `<div class="list-row" style="padding:9px 0">
+        <span class="idx">${i + 1}</span>
+        <div class="mid"><strong>${esc(it.item ? it.item.micro_skill_name : "")}</strong>
+          <span>${esc(it.item ? `${it.item.source.test} · ${it.item.source.locator}` : "")} · ${tierLabel(it.tier)}${
+          it.stage ? ` · ${it.stage}` : ""
+        }</span></div>
+        <span class="badge blue">词汇 ${it.item ? it.item.lexical_load : "?"} · 句法 ${it.item ? it.item.syntactic_complexity : "?"}</span>
+      </div>`
+      )
+      .join("")}
+    <div class="split-note" style="margin-top:10px">训练题按「未曝光」过滤，已做过的原题不会再次出现。本原型只出方案，不做训练作答落库。</div>
+  </div>`;
+}
+return { render };
+})();
+
+/* ---------- js/views/teacher.js ---------- */
+const teacherView = (function () {
+/** teacher.js —— 教师追问台：把学生自述与教师观察写成最终归因 */
+
+const SELF_MAP = { A: "词汇不认识", B: "句子没拆开", C: "规则本身不会", D: "逻辑关系读反" };
+
+async function render(app) {
+  const data = await app.api.get("/api/teacher/queue");
+  const rows = data.queue || [];
+  const locked = rows.filter((r) => r.locked).length;
+  const waiting = rows.filter((r) => r.self_check_choice && !r.teacher_note).length;
+
+  app.root.innerHTML = `
+  <div class="page-head">
+    <h1>教师追问台</h1>
+    <p>系统只交「初步证据 + 学生自述」，最终归因由你签字。学生自述与你的追问两者齐备才会锁定。</p>
+  </div>
+
+  <div class="grid c3" style="margin-bottom:18px">
+    <div class="stat"><div class="k">待处理</div><div class="v">${rows.length - locked}</div><div class="n">其中 ${waiting} 条已收到学生自述，等你一句话</div></div>
+    <div class="stat"><div class="k">已锁定</div><div class="v">${locked}</div><div class="n">双证据齐备</div></div>
+    <div class="stat"><div class="k">队列容量</div><div class="v">50</div><div class="n">最近 50 条归因记录</div></div>
+  </div>
+
+  ${
+    rows.length
+      ? rows
+          .map((a) => {
+            const b = pathBucket(a.hypothesis);
+            return `
+    <section class="card" style="margin-bottom:14px">
+      <div class="card-head">
+        <h3>${esc(a.student_name)} · ${esc(a.skill_name)}</h3>
+        <div style="display:flex;gap:8px">${a.locked ? badge("ok", "已锁定") : badge("warn", "待裁定")} ${badge(
+              "blue",
+              a.trigger_reason === "high_accuracy_slip" ? "高准确率单点失误" : "常规错题"
+            )}</div>
+      </div>
+      <div class="evidence">
+        <span>母题 <b>${esc(a.mother_item_id)}</b>（${esc(a.topic_name)}）</span>
+        <span>变体：${esc(a.variant_item_id || "无")} → ${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "做错" : "未作答"}</span>
+        <span>行为初判：<b>${esc(b.name)}</b></span>
+      </div>
+      <div class="evidence">
+        <span>学生自述：${a.self_check_choice ? esc(SELF_MAP[a.self_check_choice] || a.self_check_choice) : "（未填写）"}</span>
+        <span>一致性：${esc({ consistent: "一致", conflict: "冲突（需你裁定）", pending: "待自述" }[a.reconcile_status] || "待自述")}${
+          a.reconcile_note ? ` · ${esc(a.reconcile_note)}` : ""
+        }</span>
+      </div>
+      <div style="margin-top:12px">
+        <textarea class="input" data-note="${esc(a.id)}" rows="2" placeholder="写下你的追问结论，例如「能拆句子但把 however 当成因果」">${esc(
+              a.teacher_note || ""
+            )}</textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
+          <select class="input" data-label="${esc(a.id)}" style="max-width:220px">
+            <option value="">按一致性自动判定</option>
+            <option value="词汇卡壳">裁定：词汇卡壳</option>
+            <option value="句法断层">裁定：句法断层</option>
+            <option value="核心规则不会">裁定：核心规则不会</option>
+            <option value="逻辑关系误判">裁定：逻辑关系误判</option>
+          </select>
+          <button class="btn sm primary" data-save="${esc(a.id)}">保存并尝试锁定</button>
+          <span class="hintline" data-msg="${esc(a.id)}">${a.locked ? `已锁定：${esc(a.final_label || "")}` : ""}</span>
+        </div>
+      </div>
+    </section>`;
+          })
+          .join("")
+      : `<div class="empty">还没有归因记录。先让学生做一次诊断，错题会自动进入这里。</div>`
+  }`;
+
+  app.root.querySelectorAll("[data-save]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.save;
+      const note = app.root.querySelector(`[data-note="${id}"]`).value.trim();
+      const final_label = app.root.querySelector(`[data-label="${id}"]`).value || null;
+      if (!note) return app.toast("先写一句追问结论，不能只签字");
+      btn.disabled = true;
+      try {
+        const res = await app.api.post(`/api/attributions/${id}/teacher-note`, { note, final_label });
+        const a = res.attribution;
+        app.toast(a.locked ? "已锁定最终归因" : "已保存，但学生还缺自述，暂不锁定");
+        render(app);
+      } catch (err) {
+        app.toast(err.message);
+        btn.disabled = false;
+      }
+    });
+  });
+}
+return { render };
+})();
+
+/* ---------- js/views/admin.js ---------- */
+const adminView = (function () {
+/** admin.js —— 数据后台：落库计数、曝光表、数据库结构、全量导出 */
+
+const DEMO = typeof window !== "undefined" && !!window.__SAT_DEMO__;
+
+function fmt(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(
+        d.getHours()
+      ).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+async function render(app) {
+  const [summary, schema] = await Promise.all([
+    app.api.get("/api/admin/summary"),
+    app.api.get("/api/admin/schema"),
+  ]);
+
+  const c = summary.counts;
+  const tax = summary.taxonomy || {};
+  const activeSkills = (tax.topics || []).reduce((n, t) => n + (t.skills || []).filter((s) => s.active).length, 0);
+  const totalSkills = (tax.topics || []).reduce((n, t) => n + (t.skills || []).length, 0);
+
+  app.root.innerHTML = `
+  <div class="page-head">
+    <h1>数据后台</h1>
+    ${DEMO
+      ? `<p>所有作答、选项轨迹、耗时与归因都存在本机浏览器 localStorage 里，实时可查、可导出。这是 GitHub Pages 静态演示版，换设备或清缓存会重置。</p>`
+      : `<p>所有作答、选项轨迹、耗时与归因都在服务端 SQLite 里，实时可查、可导出。这里没有「演示假数据」。</p>`}
+  </div>
+
+  <div class="grid c4" style="margin-bottom:18px">
+    ${[
+      ["学生", c.students],
+      ["测评会话", c.sessions],
+      ["作答记录", c.responses],
+      ["选项事件", c.answer_events],
+      ["曝光记录", c.exposures],
+      ["归因记录", c.attributions],
+      ["恢复方案", c.recovery_plans],
+      ["题库条目", c.items],
+    ]
+      .map(
+        ([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${
+          k === "题库条目" ? "45 道官方真题" : DEMO ? "本机浏览器存储" : "已真实落库"
+        }</div></div>`
+      )
+      .join("")}
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>导出</h3>
+      <span class="sub">全量作答 + 选项轨迹 + 归因日志（含 BOM，Excel 直接打开）</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn primary" href="/api/export/csv">导出全部作答与归因日志 CSV</a>
+      <a class="btn" href="/api/export/json">导出 JSON</a>
+    </div>
+    ${DEMO
+      ? `<div class="split-note">存储位置：<code>${esc(summary.db_path)}</code>（浏览器 localStorage，非 SQLite）。CSV 每行是一次作答，右侧拼接该题对应的归因字段（行为分支 / 假设 / 自述 / 教师结论 / 是否锁定）。</div>`
+      : `<div class="split-note">数据库文件：<code>${esc(summary.db_path)}</code>（WAL 模式）。CSV 每行是一次作答，右侧拼接该题对应的归因字段（行为分支 / 假设 / 自述 / 教师结论 / 是否锁定）。</div>`}
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h3>题库与标签体系</h3>
+      <span class="sub">静态层对齐官方，动态层为诊断派生</span>
+    </div>
+    <div class="grid c3">
+      <div><div class="k" style="color:#71767f;font-size:12px">官方 Reading &amp; Writing 领域</div><div style="font-size:22px;font-weight:600;margin-top:4px">4</div><div class="n">Information and Ideas / Craft and Structure / Expression of Ideas / Standard English Conventions</div></div>
+      <div><div class="k" style="color:#71767f;font-size:12px">诊断派生主题 / 微技能</div><div style="font-size:22px;font-weight:600;margin-top:4px">8 / ${totalSkills}</div><div class="n">其中 ${activeSkills} 个微技能有真题样本</div></div>
+      <div><div class="k" style="color:#71767f;font-size:12px">母题池覆盖</div><div style="font-size:22px;font-weight:600;margin-top:4px">6 / 8</div><div class="n">10 个考点族有母题；T5/T6 样本不足未设母题</div></div>
+    </div>
+    <div class="split-note">注意：College Board 官方 R&amp;W 只有 4 个 domain，并不存在官方「8 主题 32 技能」。这里的 8×32 是本原型为诊断拆分出的<b>派生层</b>，每题同时保留 official_domain / official_skill 字段，可随时回到官方口径。</div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h3>数据库表结构（实时读取）</h3>
+      <span class="sub">${esc(schema.db_path)}</span>
+    </div>
+    <div class="tbl-scroll">
+      <table class="table">
+        <thead><tr><th style="width:170px">表名</th><th style="width:80px">行数</th><th>字段</th></tr></thead>
+        <tbody>
+        ${schema.tables
+          .map(
+            (t) => `<tr>
+          <td><strong>${esc(t.name)}</strong></td>
+          <td>${t.rows}</td>
+          <td style="color:#5b6068;font-size:12.5px;line-height:1.7">${t.columns
+              .map((col) => `${esc(col.name)}<span style="color:#b9bec6"> ${esc(col.type || "")}</span>`)
+              .join(" · ")}</td>
+        </tr>`
+          )
+          .join("")}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head"><h3>最近的测评会话</h3><span class="sub">含未完成与无效样本</span></div>
+    ${
+      summary.recent && summary.recent.length
+        ? `<table class="table"><thead><tr><th>学生</th><th>状态</th><th>作答</th><th>开始时间</th><th></th></tr></thead><tbody>
+      ${summary.recent
+        .map(
+          (r) => `<tr><td>${esc(r.name)}</td><td>${
+            r.status === "invalid" ? '<span class="badge invalid">无效</span>' : r.status === "submitted" ? '<span class="badge ok">已交卷</span>' : '<span class="badge blue">进行中</span>'
+          }</td><td>${r.answered_count ?? 0} / ${r.planned_count ?? 10}</td><td>${esc(fmt(r.started_at))}</td>
+          <td>${r.id ? `<a href="#/report" data-sid="${esc(r.id)}" class="btn sm">看报告</a>` : ""}</td></tr>`
+        )
+        .join("")}
+      </tbody></table>`
+        : `<div class="empty">还没有会话。</div>`
+    }
+  </section>`;
+
+  app.root.querySelectorAll("[data-sid]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      app.state.reportSessionId = btn.dataset.sid;
+      app.state.session = null;
+      app.go("#/report");
+    });
+  });
+}
+return { render };
+})();
+
+/* ---------- js/app.js ---------- */
+/** app.js —— 路由与全局状态（视图在 views/ 下，按需替换即可） */
+
+
+
+
+
+
+
+
+
+const app = {
+  root: document.getElementById("app"),
+  api,
+  toast,
+  state: {
+    session: null,
+    items: [],
+    exam: null,
+    result: null,
+    report: null,
+    reportSessionId: localStorage.getItem("last_session") || null,
+    reviewIndex: 0,
+  },
+  go(hash) {
+    if (location.hash === hash) route();
+    else location.hash = hash;
+  },
+};
+
+const routes = [
+  ["#/", homeView],
+  ["#/exam", examView],
+  ["#/result", resultView],
+  ["#/review", reviewView],
+  ["#/report", reportView],
+  ["#/teacher", teacherView],
+  ["#/admin", adminView],
+];
+
+const TITLES = {
+  "#/": "home",
+  "#/report": "report",
+  "#/teacher": "teacher",
+  "#/admin": "admin",
+};
+
+async function route() {
+  const full = location.hash || "#/";
+  const path = full.split("?")[0];
+  const query = new URLSearchParams(full.split("?")[1] || "");
+  const entry = routes.find(([p]) => p === path) || routes[0];
+  const navKey = TITLES[path] || "";
+  document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.nav === navKey));
+
+  app.root.innerHTML = '<div class="loading">载入中…</div>';
+  try {
+    await entry[1].render(app, { query });
+  } catch (err) {
+    console.error(err);
+    app.root.innerHTML = `<div class="empty">出错了：${err.message}</div>`;
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+window.addEventListener("hashchange", route);
+window.addEventListener("DOMContentLoaded", route);
+</script>
+</body>
+</html>

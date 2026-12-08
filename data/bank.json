@@ -1,0 +1,2157 @@
+[
+ {
+  "id": "PT10-M1-Q20",
+  "skill_group": "SG1",
+  "micro_skill": "1.3",
+  "micro_skill_name": "逗号＋并列连词连接主句",
+  "topic_id": "T1",
+  "topic_order": 1,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "The Alvarez theory, developed in 1980 by physicist Luis Walter Alvarez and his geologist son Walter Alvarez, maintained that the secondary effects of an asteroid impact caused many dinosaurs and other animals to die <<BLANK>> it left unexplored the question of whether unrelated volcanic activity might have also contributed to the mass extinctions.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "out but"
+   },
+   {
+    "label": "B",
+    "text": "out, but"
+   },
+   {
+    "label": "C",
+    "text": "out"
+   },
+   {
+    "label": "D",
+    "text": "out,"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 52,
+  "rationale": "B 用「逗号 + but」把两个主句（Alvarez 理论主张…／它没解决…）合法连接，并标明第二句是对第一句的转折补充。",
+  "distractor_notes": {
+   "A": "缺连词前的逗号：两个较长主句并列时，并列连词前必须有逗号。",
+   "C": "既无连词也无标点，两个主句直接相接，属于融合句（run-on）。",
+   "D": "只有逗号没有连词，属于逗号粘连（comma splice）。"
+  },
+  "official_note": ". The convention being tested is the coordination of main clauses within a sentence. This choice correctly uses a comma and the coordinating conjunction “but” to join the first main clause (“the Alvarez…out”) and the second main clause (“it left…extinctions”). Choice A is incorrect because when coordinating two longer main clauses such as these, it’s conventional to use a comma before the coordinating conjunction. Ch",
+  "source": {
+   "test": "SAT Practice Test #10",
+   "locator": "Module 1, Question 20",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT10-M1-Q21",
+  "skill_group": "SG1",
+  "micro_skill": "1.3",
+  "micro_skill_name": "逗号＋并列连词连接主句",
+  "topic_id": "T1",
+  "topic_order": 1,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "Typically, underlines, scribbles, and notes left in the margins by a former owner lower a book’s <<BLANK>> when the former owner is a famous poet like Walt Whitman, such markings, known as marginalia, can be a gold mine to literary scholars.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "value, but"
+   },
+   {
+    "label": "B",
+    "text": "value"
+   },
+   {
+    "label": "C",
+    "text": "value,"
+   },
+   {
+    "label": "D",
+    "text": "value but"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 37,
+  "rationale": "A 用「逗号 + but」连接两个独立句，结构与母题同型，只是句子更短、词汇更常见。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the coordination of independent clauses within a sentence. An independent clause is a phrase containing a subject and a verb that can stand on its own as a sentence. This choice uses a comma and the coordinating conjunction “but” to join the first independent clause (“underlines…lower a book’s value”) and the second independent clause (“such markings…can be a gold mine to scholars”) t",
+  "source": {
+   "test": "SAT Practice Test #10",
+   "locator": "Module 1, Question 21",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT7-M1-Q22",
+  "skill_group": "SG1",
+  "micro_skill": "1.3",
+  "micro_skill_name": "逗号＋并列连词连接主句",
+  "topic_id": "T1",
+  "topic_order": 1,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Many mechanical calculators were powered by a notched cylinder mechanism called the Leibniz wheel. Leibniz wheel calculators were popular in the first half of the twentieth <<BLANK>> these ingenious devices were eventually replaced by electronic calculators.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "century"
+   },
+   {
+    "label": "B",
+    "text": "century,"
+   },
+   {
+    "label": "C",
+    "text": "century, but"
+   },
+   {
+    "label": "D",
+    "text": "century that"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 35,
+  "rationale": "C 用「逗号 + but」连接「Leibniz wheel 计算器曾很流行」与「这些装置最终被电子计算器取代」两个主句。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the coordination of main clauses within a sentence. This choice correctly uses a comma and a coordinating conjunction (“but”) to join the first main clause (“Leibniz...century”) and the second main clause (“these ingenious...calculators”). Choice A is incorrect because it results in a run-on sentence. The two main clauses are fused without punctuation and/or a conjunction. Choice B is",
+  "source": {
+   "test": "SAT Practice Test #7",
+   "locator": "Module 1, Question 22",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M2-Q21",
+  "skill_group": "SG1",
+  "micro_skill": "1.4",
+  "micro_skill_name": "分号／句号连接独立句",
+  "topic_id": "T1",
+  "topic_order": 1,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "After the United Kingdom began rolling out taxes equivalent to a few cents on single-use plastic grocery bags in 2011, plastic-bag consumption decreased by up to ninety <<BLANK>> taxes are subject to what economists call the “rebound effect”: as the change became normalized, plastic-bag use started to creep back up.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "percent, such"
+   },
+   {
+    "label": "B",
+    "text": "percent and such"
+   },
+   {
+    "label": "C",
+    "text": "percent. Such"
+   },
+   {
+    "label": "D",
+    "text": "percent such"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 48,
+  "rationale": "C 用句号切断两个句子，Such 另起一句，回指前句的「反弹效应」。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is punctuation use between sentences. In this choice, the period after “percent” is used correctly to mark the boundary between one sentence (“After…percent”) and another (“Such… up”). Choice A is incorrect because it results in a comma splice. A comma can’t be used in this way to mark the boundary between sentences. Choice B is incorrect. Without a comma preceding it, the conjunction “a",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 2, Question 21",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT6-M1-Q25",
+  "skill_group": "SG1",
+  "micro_skill": "1.4",
+  "micro_skill_name": "分号／句号连接独立句",
+  "topic_id": "T1",
+  "topic_order": 1,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Consider the mechanics of the pinhole camera: light passes through a small hole, resulting in a focused projected image. A ray diagram reveals how this <<BLANK>> the hole’s small size restricts light to a single ray, all light passing through the hole can only arrive at a single destination, eliminating diffraction and ensuring a clear image.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "works because"
+   },
+   {
+    "label": "B",
+    "text": "works. Because"
+   },
+   {
+    "label": "C",
+    "text": "works, it’s because"
+   },
+   {
+    "label": "D",
+    "text": "works: it’s because"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 50,
+  "rationale": "B 先用句号把「针孔相机如何成像」收束成一句，Because 引导的从句属于下一句。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is punctuation use between sentences. In this choice, the period is used to correctly mark the boundary between one sentence (“A ray...works”) and another (“Because...image”). Choice A is incorrect because it results in a run-on sentence. The two sentences (“A ray…works” and “Because…image”) are fused without punctuation and/or a conjunction. Choice C is incorrect because it results in a",
+  "source": {
+   "test": "SAT Practice Test #6",
+   "locator": "Module 1, Question 25",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT7-M1-Q24",
+  "skill_group": "SG1",
+  "micro_skill": "1.4",
+  "micro_skill_name": "分号／句号连接独立句",
+  "topic_id": "T1",
+  "topic_order": 1,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Increasing the heat on an uncovered boiling pot of water does not increase the temperature of the water. What increases is the rate at which the water turns to <<BLANK>> a pressure cooker pot, though, an airtight seal traps the vapor in the pot, creating pressure that allows the temperature of the water to increase past its boiling point.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "vapor. With"
+   },
+   {
+    "label": "B",
+    "text": "vapor with"
+   },
+   {
+    "label": "C",
+    "text": "vapor, with"
+   },
+   {
+    "label": "D",
+    "text": "vapor and with"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 58,
+  "rationale": "A 用句号切断，With 引导的介词短语修饰新句「在压力锅里…」。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is punctuation use between sentences. In this choice, the period is used correctly to mark the boundary between one sentence (“What…vapor”) and another (“With…point”). SAT ANSWER EXPLANATIONS n READING AND WRITING: MODULE 1 14 SAT PRACTICE TEST #7 ANSWER EXPLANATIONS Choice B is incorrect because it results in a run-on sentence. The sentences (“What…vapor” and “with…point”) are fused wit",
+  "source": {
+   "test": "SAT Practice Test #7",
+   "locator": "Module 1, Question 24",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT9-M1-Q22",
+  "skill_group": "SG2",
+  "micro_skill": "2.5",
+  "micro_skill_name": "连接副词 however／though 的标点",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "Journalists have dubbed Gil Scott-Heron the “godfather of rap,” a title that has appeared in hundreds of articles about him since the 1990s. Scott- Heron himself resisted the godfather <<BLANK>> feeling that it didn’t encapsulate his devotion to the broader African American blues music tradition as well as “bluesologist,” the moniker he preferred.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "nickname, however"
+   },
+   {
+    "label": "B",
+    "text": "nickname, however;"
+   },
+   {
+    "label": "C",
+    "text": "nickname, however,"
+   },
+   {
+    "label": "D",
+    "text": "nickname; however,"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 51,
+  "rationale": "C 用一对逗号把插入语 however 同时与前面的主句、后面的补充短语隔开，这是连接副词作插入语的标准写法。",
+  "distractor_notes": {
+   "A": "只隔开了 however 前面，它与后面的 feeling 短语仍然粘连。",
+   "B": "分号不能用来连接「副词 + 补充短语」这种非主句成分。",
+   "D": "分号不能把主句和「however + 短语」这样切开。"
+  },
+  "official_note": ". The convention being tested is punctuation use between a main clause and two supplementary elements. In this choice, the commas after “nickname” and “however” are correctly used to separate the supplementary adverb “however” from the main clause (“Scott-Heron… nickname”) on one side and the supplementary participial phrase (“feeling… bluesologist”) on the other. Choice A is incorrect because it fails to mark the bo",
+  "source": {
+   "test": "SAT Practice Test #9",
+   "locator": "Module 1, Question 22",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT6-M2-Q24",
+  "skill_group": "SG2",
+  "micro_skill": "2.5",
+  "micro_skill_name": "连接副词 however／though 的标点",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "Latin America is known to have dozens, if not hundreds, of popular dance forms. Only five of these dances are included in international ballroom dance <<BLANK>> rumba, samba, cha-cha-cha, paso doble, and jive—the last of which is grouped with the other Latin dances despite not having Latin roots.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "competitions, however:"
+   },
+   {
+    "label": "B",
+    "text": "competitions, however,"
+   },
+   {
+    "label": "C",
+    "text": "competitions, however;"
+   },
+   {
+    "label": "D",
+    "text": "competitions; however,"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 3,
+  "lexical_label": "中",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 49,
+  "rationale": "A 用逗号隔开插入语 however，再用冒号引出后面五项舞蹈名单。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the punctuation of supplementary elements within a sentence. This choice correctly uses a comma to separate the supplementary adverb “however” from the preceding main clause (“only...competitions”), and it uses a colon to introduce the list of dances that follows (“rumba…jive”). Further, placing the colon after “however” rather than before indicates that the information in the precedi",
+  "source": {
+   "test": "SAT Practice Test #6",
+   "locator": "Module 2, Question 24",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M1-Q24",
+  "skill_group": "SG2",
+  "micro_skill": "2.5",
+  "micro_skill_name": "连接副词 however／though 的标点",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "During the English neoclassical period (1660–1789), many writers imitated the epic poetry and satires of ancient Greece and Rome. They were not the first in England to adopt the literary modes of classical <<BLANK>> some of the most prominent figures of the earlier Renaissance period were also influenced by ancient Greek and Roman literature.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "antiquity, however"
+   },
+   {
+    "label": "B",
+    "text": "antiquity, however,"
+   },
+   {
+    "label": "C",
+    "text": "antiquity, however;"
+   },
+   {
+    "label": "D",
+    "text": "antiquity; however,"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 53,
+  "rationale": "C 前用逗号隔开 however、后用分号切开两个主句，两处都合法。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the punctuation of a supplementary phrase following a clause. This choice uses a comma to separate the supplementary adverb phrase “however” from the independent clause it modifies (“They…antiquity”) and uses a semicolon to join the first independent clause (“They…antiquity”) and the second independent clause (“some…literature”). SAT ANSWER EXPLANATIONS n READING AND WRITING: MODULE 1",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 1, Question 24",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M2-Q26",
+  "skill_group": "SG2",
+  "micro_skill": "2.5",
+  "micro_skill_name": "连接副词 however／though 的标点",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Jetties—long, narrow structures that extend from a landmass into the water—are often constructed to protect coastlines from erosion. Jetties can sometimes have the opposite <<BLANK>> obstructing the natural flow of sand along the shore can lead to increased erosion in some areas.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "effect, though;"
+   },
+   {
+    "label": "B",
+    "text": "effect, though"
+   },
+   {
+    "label": "C",
+    "text": "effect; though"
+   },
+   {
+    "label": "D",
+    "text": "effect, though,"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 43,
+  "rationale": "A 用逗号隔开副词 though，再用分号引出后面的解释。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of punctuation within a sentence. This choice correctly uses a comma to separate the supplementary adverb “though” from the preceding main clause (“Jetties can sometimes have the opposite effect”) and uses a semicolon to join the next main clause (“obstructing…areas”) to the rest of the sentence. Further, placing the semicolon after “though” logically indicates that the inform",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 2, Question 26",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M1-Q22",
+  "skill_group": "SG2",
+  "micro_skill": "2.5",
+  "micro_skill_name": "连接副词 however／though 的标点",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "In 1943, in the midst of World War II, mathematics professor Grace Hopper was recruited by the US military to help the war effort by solving complex equations. Hopper’s subsequent career would involve more than just <<BLANK>> as a pioneering computer programmer, Hopper would help usher in the digital age.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "equations, though:"
+   },
+   {
+    "label": "B",
+    "text": "equations, though,"
+   },
+   {
+    "label": "C",
+    "text": "equations. Though,"
+   },
+   {
+    "label": "D",
+    "text": "equations though"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 48,
+  "rationale": "A 用逗号隔开 though，再用冒号引出同位语式的补充说明。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of punctuation to mark boundaries between supplements and clauses. The comma after “equations” is used to separate the independent clause (“Hopper’s… equation”) from the supplementary adverb phrase “though.” The colon after “though” is used to mark the boundary between the clause ending with “though” and the following clause (“as…age”). A colon used in this way introduces info",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 1, Question 22",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT9-M1-Q24",
+  "skill_group": "SG3",
+  "micro_skill": "2.1",
+  "micro_skill_name": "冒号引出解释与列举",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "As cheesemaking practices spread throughout Europe and Asia during and after the Neolithic, divergent strategies for preserving milk <<BLANK>> whereas rennet-coagulated cheesemaking became key to milk preservation in Europe and Southwest Asia, acid-heat coagulation methods became common among nomadic herding populations of the northeastern Eurasian steppe.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "emerged"
+   },
+   {
+    "label": "B",
+    "text": "emerged and"
+   },
+   {
+    "label": "C",
+    "text": "emerged:"
+   },
+   {
+    "label": "D",
+    "text": "emerged,"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 46,
+  "rationale": "C 用冒号引出对前文「分化出不同保存策略」的具体展开：后面 wherea​s 一句正是这两种策略的对照。",
+  "distractor_notes": {
+   "A": "没有冒号，两个主句直接相接，形成融合句。",
+   "B": "and 只能并列，无法建立这里需要的「解释／展开」关系。",
+   "D": "只有逗号没有连词，属于逗号粘连。"
+  },
+  "official_note": ". The convention being tested is punctuation use within a sentence. A colon can be used between two main clauses to signal that what follows is an elaboration of what came before. In this choice, the colon correctly introduces the following explanation of the divergent milk preservation strategies that emerged. Choice A is incorrect because it results in a run-on sentence. The main clause (“As…emerged”) and the subor",
+  "source": {
+   "test": "SAT Practice Test #9",
+   "locator": "Module 1, Question 24",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT10-M1-Q25",
+  "skill_group": "SG3",
+  "micro_skill": "2.1",
+  "micro_skill_name": "冒号引出解释与列举",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "Along with carbon dioxide concentration and temperature, light intensity affects the chemical reaction rate of <<BLANK>> as light intensity increases, so does the rate at which the reactants (water and carbon dioxide) are converted into their products (glucose and oxygen).",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "photosynthesis and"
+   },
+   {
+    "label": "B",
+    "text": "photosynthesis,"
+   },
+   {
+    "label": "C",
+    "text": "photosynthesis:"
+   },
+   {
+    "label": "D",
+    "text": "photosynthesis"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 40,
+  "rationale": "C 用冒号引出对「光合作用速率随光强上升」的具体解释。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of punctuation in a sentence. In this choice, a colon is correctly used to mark the boundary between one main clause (“Along with...photosynthesis”) and another main clause (“as light...oxygen”) and to introduce the following explanation of how light intensity affects photosynthesis. Choice A is incorrect because when coordinating two longer main clauses such as these, it’s co",
+  "source": {
+   "test": "SAT Practice Test #10",
+   "locator": "Module 1, Question 25",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M2-Q24",
+  "skill_group": "SG3",
+  "micro_skill": "2.1",
+  "micro_skill_name": "冒号引出解释与列举",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Over twenty years ago, in a landmark experiment in the psychology of choice, professor Sheena Iyengar set up a jam-tasting booth at a grocery store. The number of jams available for tasting <<BLANK>> some shoppers had twenty-four different options, others only six. Interestingly, the shoppers with fewer jams to choose from purchased more jam.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "varied:"
+   },
+   {
+    "label": "B",
+    "text": "varied,"
+   },
+   {
+    "label": "C",
+    "text": "varied, while"
+   },
+   {
+    "label": "D",
+    "text": "varied while"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 51,
+  "rationale": "A 用冒号引出具体数字：有的顾客面对 24 种果酱，有的只有 6 种。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of a colon within a sentence. In this choice, the colon is used in a conventional way to introduce the following description of how the number of jams available varied. Choice B is incorrect because it creates a comma splice. A comma can’t be used in this way to join two main clauses (“the number…varied” and “some…six”). Choice C is incorrect because it results in an illogical",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 2, Question 24",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT5-M2-Q22",
+  "skill_group": "SG3",
+  "micro_skill": "2.1",
+  "micro_skill_name": "冒号引出解释与列举",
+  "topic_id": "T2",
+  "topic_order": 2,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Boundaries",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "On March 23, 2021, a gust of wind wreaked havoc on global trade. Ever Given, an international shipping container vessel, became lodged in Egypt’s Suez Canal, a major shipping route between Europe and Asia. The vessel took six days to <<BLANK>> it’s as heavy as two thousand blue whales when fully loaded.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "dislodge in part due to its sheer size,"
+   },
+   {
+    "label": "B",
+    "text": "dislodge, in part due to its sheer size:"
+   },
+   {
+    "label": "C",
+    "text": "dislodge, in part due to its sheer size,"
+   },
+   {
+    "label": "D",
+    "text": "dislodge, in part, due to its sheer size"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 3,
+  "lexical_label": "中",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 48,
+  "rationale": "B 先用逗号插入「部分因为体积」，再用冒号引出对体积的具体说明（和两千头蓝鲸一样重）。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is punctuation between main clauses and a supplementary element. This choice correctly uses a comma to mark the boundary between the main clause (“The vessel took six days to dislodge”) and the supplementary element (“in part due to its sheer size”) that provides additional information on why the vessel was difficult to dislodge. Additionally, this choice correctly uses a colon to introd",
+  "source": {
+   "test": "SAT Practice Test #5",
+   "locator": "Module 2, Question 22",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M1-Q23",
+  "skill_group": "SG4",
+  "micro_skill": "3.1",
+  "micro_skill_name": "插入语／长修饰语干扰的主谓一致",
+  "topic_id": "T3",
+  "topic_order": 3,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "Increased gender diversity is revitalizing the field of economics, according to Harvard’s Claudia Goldin. The trailblazing accomplishments of Goldin, winner of the 2023 Nobel Prize in Economics for her work on women in the labor force, <<BLANK>> to the value of scholars of diverse backgrounds in spurring research into previously unexplored, but vitally important, topics.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "attests"
+   },
+   {
+    "label": "B",
+    "text": "has attested"
+   },
+   {
+    "label": "C",
+    "text": "is attesting"
+   },
+   {
+    "label": "D",
+    "text": "attest"
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 54,
+  "rationale": "D 复数主语是 accomplishments，中间的「winner of the 2023 Nobel Prize…」整段是同位语干扰，谓语要用复数 attest。",
+  "distractor_notes": {
+   "A": "attests 是单数，与复数主语 accomplishments 不一致（被同位语带偏）。",
+   "B": "has attested 是单数，同样被同位语带偏。",
+   "C": "is attesting 是单数，且进行体在这里也不需要。"
+  },
+  "official_note": ". The convention being tested is subject-verb agreement. The plural verb “attest” agrees in number with the plural subject “trailblazing accomplishments.” Choice A is incorrect because the singular verb “attests” doesn’t agree in number with the plural subject “trailblazing accomplishments.” Choice B is incorrect because the singular verb “has attested” doesn’t agree in number with the plural subject “trailblazing ac",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 1, Question 23",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT9-M1-Q20",
+  "skill_group": "SG4",
+  "micro_skill": "3.1",
+  "micro_skill_name": "插入语／长修饰语干扰的主谓一致",
+  "topic_id": "T3",
+  "topic_order": 3,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "The classic children’s board game Chutes and Ladders is a version of an ancient Nepalese game, Paramapada Sopanapata. In both games, players encounter “good” or “bad” spaces while traveling along a path; landing on one of the good spaces <<BLANK>> a player to skip ahead and arrive closer to the end goal.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "allows"
+   },
+   {
+    "label": "B",
+    "text": "are allowing"
+   },
+   {
+    "label": "C",
+    "text": "have allowed"
+   },
+   {
+    "label": "D",
+    "text": "allow"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 49,
+  "rationale": "A 主语中心词是单数的 landing，谓语用单数 allows。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is subject–verb agreement. The singular verb “allows” agrees in number with the singular subject “landing.” Choice B is incorrect because the plural verb “are allowing” doesn’t agree in number with the singular subject “landing.” Choice C is incorrect because the plural verb “have allowed” doesn’t agree in number with the singular subject “landing.” Choice D is incorrect because the plur",
+  "source": {
+   "test": "SAT Practice Test #9",
+   "locator": "Module 1, Question 20",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT5-M1-Q22",
+  "skill_group": "SG4",
+  "micro_skill": "3.1",
+  "micro_skill_name": "插入语／长修饰语干扰的主谓一致",
+  "topic_id": "T3",
+  "topic_order": 3,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "An online content creator who uses copyrighted songs without permission risks being demonetized (prohibited from including paid advertisements in content). The best way to avoid demonetization is to choose music from the public domain. Using one of these noncopyrighted songs <<BLANK>> a creator won’t lose advertising revenue.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "are ensuring"
+   },
+   {
+    "label": "B",
+    "text": "have ensured"
+   },
+   {
+    "label": "C",
+    "text": "ensure"
+   },
+   {
+    "label": "D",
+    "text": "ensures"
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 46,
+  "rationale": "D 主语是动名词短语 Using one of these noncopyrighted songs，视为单数，用 ensures。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is subject-verb agreement. The singular verb “ensures” agrees in number with the singular subject “using.” Choice A is incorrect because the plural verb “are ensuring” doesn’t agree in number with the singular subject “using.” Choice B is incorrect because the plural verb “have ensured” doesn’t agree in number with the singular subject “using.” Choice C is incorrect because the plural ve",
+  "source": {
+   "test": "SAT Practice Test #5",
+   "locator": "Module 1, Question 22",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT6-M1-Q23",
+  "skill_group": "SG4",
+  "micro_skill": "3.1",
+  "micro_skill_name": "插入语／长修饰语干扰的主谓一致",
+  "topic_id": "T3",
+  "topic_order": 3,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "In a painting titled “The Milkmaid” by Johannes Vermeer, the artist prominently features a bread basket, milk pitcher, and bowl. Such quotidian objects, depicted in exquisite detail by Vermeer, a painter celebrated for his naturalism, <<BLANK>> the daily minutiae of a seventeenth-century Dutch household.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "was revealing"
+   },
+   {
+    "label": "B",
+    "text": "has revealed"
+   },
+   {
+    "label": "C",
+    "text": "reveals"
+   },
+   {
+    "label": "D",
+    "text": "reveal"
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 40,
+  "rationale": "D 主语中心词是复数 objects，中间的「depicted in exquisite detail…」是分词干扰，谓语用 reveal。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is subject-verb agreement. The plural verb “reveal” agrees in number with the plural subject “objects.” Choice A is incorrect because the singular verb “was revealing” doesn’t agree in number with the plural subject “objects.” Choice B is incorrect because the singular verb “has revealed” doesn’t agree in number with the plural subject “objects.” Choice C is incorrect because the singula",
+  "source": {
+   "test": "SAT Practice Test #6",
+   "locator": "Module 1, Question 23",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT9-M1-Q26",
+  "skill_group": "SG4",
+  "micro_skill": "3.1",
+  "micro_skill_name": "插入语／长修饰语干扰的主谓一致",
+  "topic_id": "T3",
+  "topic_order": 3,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Researchers studying the “terra-cotta army,” the thousands of life-size statues of warriors found interred near the tomb of Emperor Qin Shi Huang of China, were shocked to realize that the shape of each statue’s ears, like the shape of each person’s ears, <<BLANK>> unique.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "are"
+   },
+   {
+    "label": "B",
+    "text": "is"
+   },
+   {
+    "label": "C",
+    "text": "were"
+   },
+   {
+    "label": "D",
+    "text": "have been"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 44,
+  "rationale": "B 主语中心词是单数 the shape，like the shape of each person's ears 是插入语，谓语用 is。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is subject-verb agreement. The singular verb “is” agrees in number with the singular subject “the shape.” Choice A is incorrect because the plural verb “are” doesn’t agree in number with the singular subject “the shape.” Choice C is incorrect because the plural verb “were” doesn’t agree in number with the singular subject “the shape.” Choice D is incorrect because the plural verb “have b",
+  "source": {
+   "test": "SAT Practice Test #9",
+   "locator": "Module 1, Question 26",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT9-M1-Q25",
+  "skill_group": "SG5",
+  "micro_skill": "4.1",
+  "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "Recent pollen analyses of the Aran Islands have led some researchers to propose that the now treeless islands were once wooded. This hypothesis <<BLANK>> that certain trees, such as P. sylvestris, survived without interruption or human intervention throughout the Holocene cannot stand, researchers Michael O’Connell and Karen Molloy counter, unless other explanations can first be ruled out.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "suggesting"
+   },
+   {
+    "label": "B",
+    "text": "suggested"
+   },
+   {
+    "label": "C",
+    "text": "suggests"
+   },
+   {
+    "label": "D",
+    "text": "has suggested"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 56,
+  "rationale": "A 用现在分词 suggesting 构成限制性分词短语，主句谓语仍是 cannot stand；一个主句只能有一个限定谓语。",
+  "distractor_notes": {
+   "B": "suggested 是限定动词，会让句子出现第二个谓语，结构不成立。",
+   "C": "suggests 同样是限定动词，造成双谓语。",
+   "D": "has suggested 也是限定动词，同样破坏句子结构。"
+  },
+  "official_note": ". The convention being tested is the use of verb forms within a sentence. The nonfinite present participle “suggesting” is correctly used to form a restrictive participial phrase (“suggesting...Holocene”) within the main clause (“This hypothesis...cannot stand...”). This participial phrase functions as part of the sentence’s subject (“This...Holocene”), providing essential identifying information about what the hypot",
+  "source": {
+   "test": "SAT Practice Test #9",
+   "locator": "Module 1, Question 25",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M2-Q19",
+  "skill_group": "SG5",
+  "micro_skill": "4.1",
+  "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "To survive when water is scarce, embryos inside African turquoise killifish eggs <<BLANK>> a dormant state known as diapause. In this state, embryonic development is paused for as long as two years—longer than the life span of an adult killifish.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "enter"
+   },
+   {
+    "label": "B",
+    "text": "to enter"
+   },
+   {
+    "label": "C",
+    "text": "having entered"
+   },
+   {
+    "label": "D",
+    "text": "entering"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 40,
+  "rationale": "A 主句需要限定动词，enter 直接作谓语。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is finite and nonfinite verb forms within a sentence. A main clause requires a finite verb to perform the action of the subject (in this case, “embryos”), and this choice supplies the clause with the finite present tense verb “enter” to indicate how the embryos achieve diapause. 27 SAT PRACTICE TEST #8 ANSWER EXPLANATIONS SAT ANSWER EXPLANATIONS n READING AND WRITING: MODULE 2 Choice B i",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 2, Question 19",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M1-Q20",
+  "skill_group": "SG5",
+  "micro_skill": "4.1",
+  "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "In order to prevent nonnative fish species from moving freely between the Mediterranean and Red Seas, marine biologist Bella Galil has proposed that a saline lock system be installed along the Suez Canal in Egypt’s Great Bitter Lakes. The lock would increase the salinity of the lakes and <<BLANK>> a natural barrier of water most marine creatures would be unable to cross.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "creates"
+   },
+   {
+    "label": "B",
+    "text": "create"
+   },
+   {
+    "label": "C",
+    "text": "creating"
+   },
+   {
+    "label": "D",
+    "text": "created"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 60,
+  "rationale": "B 与前面的 increase 并列，情态动词 would 之后要用原形 create。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of non-finite (untensed) verb forms in a sentence. The modal “would,” which indicates the future from a perspective in the past, should be accompanied by a non-finite plain form verb. In this choice, the non-finite plain form verb “create” is used correctly in conjunction with the non-finite plain form verb “increase” to describe what the lock would do. Choice A is incorrect b",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 1, Question 20",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT10-M1-Q22",
+  "skill_group": "SG5",
+  "micro_skill": "4.1",
+  "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "In winter, the diets of Japanese macaques, also known as snow monkeys, are influenced more by food availability than by food preference. Although the monkeys prefer to eat vegetation and land-dwelling invertebrates, those food sources may become unavailable because of extensive snow and ice cover, <<BLANK>> the monkeys to hunt for marine animals in any streams that have not frozen over.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "forces"
+   },
+   {
+    "label": "B",
+    "text": "to force"
+   },
+   {
+    "label": "C",
+    "text": "forcing"
+   },
+   {
+    "label": "D",
+    "text": "forced"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 61,
+  "rationale": "C 用现在分词 forcing 作结果状语，主句谓语是 may become。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of finite and nonfinite verb forms within a sentence. The nonfinite present participle “forcing” is correctly used to form a participial phrase that supplements the main clause “those...cover,” describing the effects on monkeys of the lack of food sources. Choice A is incorrect because the finite present tense verb “forces” can’t be used in this way to supplement the main clau",
+  "source": {
+   "test": "SAT Practice Test #10",
+   "locator": "Module 1, Question 22",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT5-M2-Q18",
+  "skill_group": "SG5",
+  "micro_skill": "4.1",
+  "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "How did whales, once no bigger than seals, evolve to become the largest animals on Earth? Brazilian biologist Mariana Nery believes the answer might be found in whales’ DNA. In January 2023, Nery and her colleagues <<BLANK>> a study showing changes over time in four whale genes associated with body size.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "published"
+   },
+   {
+    "label": "B",
+    "text": "publishing"
+   },
+   {
+    "label": "C",
+    "text": "having published"
+   },
+   {
+    "label": "D",
+    "text": "to publish"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 49,
+  "rationale": "A 主句需要限定动词，published 作谓语，与 In January 2023 匹配。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of verb forms within a sentence. A main clause requires a finite (tensed) verb to perform the action of the subject (in this case, Nery and her colleagues), and this choice supplies the finite past tense verb “published” to indicate that these biologists shared their findings about changes in whale genes associated with body size. Choice B is incorrect because it results in an",
+  "source": {
+   "test": "SAT Practice Test #5",
+   "locator": "Module 2, Question 18",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT7-M1-Q19",
+  "skill_group": "SG5",
+  "micro_skill": "4.1",
+  "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "One of the earliest known maps is a Babylonian clay tablet thought to be almost 4,500 years old. The map <<BLANK>> the area of a plot of land, shows a river valley, and includes the cardinal directions.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "describes"
+   },
+   {
+    "label": "B",
+    "text": "describe"
+   },
+   {
+    "label": "C",
+    "text": "have described"
+   },
+   {
+    "label": "D",
+    "text": "are describing"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 33,
+  "rationale": "A 主句谓语 describes 与后面的 shows、includes 并列。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of verb forms within a sentence. The singular verb “describes” agrees in number with the singular subject “map.” Choice B is incorrect because the plural verb “describe” doesn’t agree in number with the singular subject “map.” Choice C is incorrect because the plural verb “have described” doesn’t agree in number with the singular subject “map.” Choice D is incorrect because th",
+  "source": {
+   "test": "SAT Practice Test #7",
+   "locator": "Module 1, Question 19",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M2-Q20",
+  "skill_group": "SG6",
+  "micro_skill": "4.3",
+  "micro_skill_name": "过去完成时与时间界标",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "Formed in 1967 to foster political and economic stability within the Asia-Pacific region, the Association of Southeast Asian Nations was originally made up of five members: Thailand, the Philippines, Singapore, Malaysia, and Indonesia. By the end of the 1990s, the organization <<BLANK>> its initial membership.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "has doubled"
+   },
+   {
+    "label": "B",
+    "text": "had doubled"
+   },
+   {
+    "label": "C",
+    "text": "doubles"
+   },
+   {
+    "label": "D",
+    "text": "will double"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 43,
+  "rationale": "B by the end of the 1990s 是过去时间界标，扩员动作在该界标之前已完成，用过去完成时 had doubled。",
+  "distractor_notes": {
+   "A": "现在完成时 has doubled 把锚点放在现在，与过去的界标冲突。",
+   "C": "一般现在时 doubles 无法表达「在过去某时之前完成」。",
+   "D": "将来时 will double 与 1990s 的时间定位冲突。"
+  },
+  "official_note": ". The convention being tested is the use of verbs to express tense. In this choice, the past perfect verb “had doubled” properly indicates that the doubling of the organization’s initial membership occurred during a specific period before the present (between the organization’s founding in 1967 and the end of the 1990s). Choice A is incorrect because the present perfect verb “has doubled” doesn’t indicate that the or",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 2, Question 20",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT7-M2-Q20",
+  "skill_group": "SG6",
+  "micro_skill": "4.3",
+  "micro_skill_name": "过去完成时与时间界标",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "The Globe Theatre in London is a reconstruction of the famed venue where many of Shakespeare’s plays were first performed. In 1613, a prop cannon <<BLANK>> during a performance and ignited the Globe’s thatched roof. No one was hurt, but in two hours the original Globe was gone.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "malfunctions"
+   },
+   {
+    "label": "B",
+    "text": "will malfunction"
+   },
+   {
+    "label": "C",
+    "text": "has malfunctioned"
+   },
+   {
+    "label": "D",
+    "text": "malfunctioned"
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 44,
+  "rationale": "D 与 In 1613、was gone 一致，用一般过去时 malfunctioned。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of verbs to express tense. In this choice, the past tense verb “malfunctioned” is consistent with the other past tense verbs (“ignited” and “was”) used to describe the destruction of the original Globe Theatre. Choice A is incorrect because the present tense verb “malfunctions” isn’t consistent with the other past tense verbs used to describe the destruction of the original Gl",
+  "source": {
+   "test": "SAT Practice Test #7",
+   "locator": "Module 2, Question 20",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT10-M1-Q24",
+  "skill_group": "SG6",
+  "micro_skill": "4.3",
+  "micro_skill_name": "过去完成时与时间界标",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Food and the sensation of taste are central to Monique Truong’s novels. In The Book of Salt, for example, the exiled character of Bình connects to his native Saigon through the food he prepares, while in Bitter in the Mouth, the character of Linda <<BLANK>> a form of synesthesia whereby the words she hears evoke tastes.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "experienced"
+   },
+   {
+    "label": "B",
+    "text": "had experienced"
+   },
+   {
+    "label": "C",
+    "text": "experiences"
+   },
+   {
+    "label": "D",
+    "text": "will be experiencing"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 55,
+  "rationale": "C 小说情节描述惯用现在时，与前半句 connects 保持一致，用 experiences。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of verbs to express tense. In this choice, the present tense verb “experiences” is consistent with the other present tense verbs (e.g., “connects” and “prepares”) used to describe the events in Truong’s novels. Furthermore, it’s conventional to use the present tense when discussing a literary work. Choice A is incorrect because the past tense verb “experienced” isn’t consisten",
+  "source": {
+   "test": "SAT Practice Test #10",
+   "locator": "Module 1, Question 24",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT7-M1-Q21",
+  "skill_group": "SG6",
+  "micro_skill": "4.3",
+  "micro_skill_name": "过去完成时与时间界标",
+  "topic_id": "T4",
+  "topic_order": 4,
+  "official_domain": "Standard English Conventions",
+  "official_skill": "Form, Structure, and Sense",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "The Dust Bowl was a period of severe drought that plagued the Great Plains of the US during the 1930s. During this time, dust storms <<BLANK>> over 100 million acres of land. They even reached as far east as New York City.",
+  "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+  "options": [
+   {
+    "label": "A",
+    "text": "are affecting"
+   },
+   {
+    "label": "B",
+    "text": "will have affected"
+   },
+   {
+    "label": "C",
+    "text": "will affect"
+   },
+   {
+    "label": "D",
+    "text": "affected"
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 2,
+  "lexical_label": "较低",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 39,
+  "rationale": "D 与 The Dust Bowl was、during the 1930s 一致，用一般过去时 affected。",
+  "distractor_notes": {},
+  "official_note": ". The convention being tested is the use of verbs to express tense in a sentence. In this choice, the past tense verb “affected,” used in conjunction with the phrase “during this time,” correctly indicates that the dust storms occurred in the 1930s. Choice A is incorrect because the present progressive tense verb “are affecting” doesn’t indicate that the dust storms occurred in the 1930s. Choice B is incorrect becaus",
+  "source": {
+   "test": "SAT Practice Test #7",
+   "locator": "Module 1, Question 21",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M2-Q29",
+  "skill_group": "SG7",
+  "micro_skill": "7.1",
+  "micro_skill_name": "转折与对比",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "At two weeks old, the time their critical socialization period begins, wolves can smell but cannot yet see or hear. Domesticated dogs,<<BLANK>> can see, hear, and smell by the end of two weeks. This relative lack of sensory input may help explain why wolves behave so differently around humans than dogs do: from a very young age, wolves are more wary and less exploratory.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "in other words,"
+   },
+   {
+    "label": "B",
+    "text": "for instance,"
+   },
+   {
+    "label": "C",
+    "text": "by contrast,"
+   },
+   {
+    "label": "D",
+    "text": "accordingly,"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 64,
+  "rationale": "C by contrast 标明后句（狗两周内能看能听能嗅）与前句（狼同年龄只能嗅）构成对照。",
+  "distractor_notes": {
+   "A": "in other words 表示同义改写，两句并非同义。",
+   "B": "for instance 表示举例，狗并不是狼的例子。",
+   "D": "accordingly 表示结果，狗的能力并非狼的能力造成的结果。"
+  },
+  "official_note": ". “By contrast” logically signals that the information in this sentence—that dogs can see, hear, and smell by the end of two weeks— contrasts with the preceding information (that wolves can smell but not see or hear at the same age). Choice A is incorrect because “in other words” illogically signals that the information about domesticated dogs in this sentence paraphrases the information about wolves in the previous ",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 2, Question 29",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT5-M1-Q28",
+  "skill_group": "SG7",
+  "micro_skill": "7.1",
+  "micro_skill_name": "转折与对比",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "Historians agree that the jazz pianist Jelly Roll Morton was exaggerating when he claimed to have invented jazz music. No one can deny, <<BLANK>> that Morton’s innovative compositions and remarkable improvisational skills helped shape jazz as a genre during its early years.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "therefore,"
+   },
+   {
+    "label": "B",
+    "text": "in the second place,"
+   },
+   {
+    "label": "C",
+    "text": "in other words,"
+   },
+   {
+    "label": "D",
+    "text": "though,"
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 41,
+  "rationale": "D though 作插入语表示让步转折：不能否认 Morton 的贡献确实塑造了早期爵士。",
+  "distractor_notes": {},
+  "official_note": ". “Though” logically signals that the claim in the sentence—that Morton’s improvisational skills helped shape jazz as a genre during its early years (“No one can deny” it)—is true despite the previous information about Morton’s exaggerated claim to have invented jazz. Choice A is incorrect because “therefore” illogically signals that the claim in the sentence is a result of the previous information about Morton’s cla",
+  "source": {
+   "test": "SAT Practice Test #5",
+   "locator": "Module 1, Question 28",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M2-Q30",
+  "skill_group": "SG7",
+  "micro_skill": "7.1",
+  "micro_skill_name": "转折与对比",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Upon first approaching artist Kurt Wenner’s Dies Irae, a colorful scene painted on the surface of a cobblestone street in Mantua, Italy, one might assume a deep hole filled with life-sized, classically styled sculptures had opened up in the street. <<BLANK>> by expertly applying the principles of perspective, Wenner created merely the illusion of depth.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "Additionally,"
+   },
+   {
+    "label": "B",
+    "text": "On the contrary,"
+   },
+   {
+    "label": "C",
+    "text": "As a result,"
+   },
+   {
+    "label": "D",
+    "text": "Next,"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 52,
+  "rationale": "B On the contrary 标明后句「只是错觉」与前句「以为街上有个深洞」正好相反。",
+  "distractor_notes": {},
+  "official_note": ". “On the contrary” logically signals that the information in this sentence—that Dies Irae’s appearance of depth is merely an illusion—contrasts with the previous statement about a viewer’s possible assumption regarding the street painting. Choice A is incorrect because “additionally” illogically signals that this sentence is simply additional information about a viewer’s possible assumption regarding the street pain",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 2, Question 30",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT10-M1-Q30",
+  "skill_group": "SG8",
+  "micro_skill": "7.2",
+  "micro_skill_name": "因果与结果",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "If the formation of Earth’s mantle had been purely a product of core differentiation—whereby heavier elements sink toward the core and lighter elements rise—the upper mantle would be depleted of heavy siderophile elements. Siderophiles are much more abundant in the mantle than predicted in that model, however. <<BLANK>> extraterrestrial material containing siderophiles, likely from asteroid or comet impacts, almost certainly accreted to Earth following core differentiation.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "That said,"
+   },
+   {
+    "label": "B",
+    "text": "Hence,"
+   },
+   {
+    "label": "C",
+    "text": "For example,"
+   },
+   {
+    "label": "D",
+    "text": "Likewise,"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 67,
+  "rationale": "B Hence 标明后句结论由前两句推出：地幔亲铁元素比模型预测的更丰富，所以必然有地外物质加入。",
+  "distractor_notes": {
+   "A": "that said 表示让步或例外，这里不是例外而是推论。",
+   "C": "for example 表示举例，后句是结论不是例子。",
+   "D": "likewise 表示类比，两句不是并列同类关系。"
+  },
+  "official_note": ". “Hence” correctly signals that the claim in this sentence regarding extraterrestrial material follows logically from the information in the previous sentences. The previous sentences establish that siderophile elements in the mantle are more abundant than predicted in the core- differentiation model. This sentence claims, logically, that these elements came from extraterrestrial material that accreted to Earth afte",
+  "source": {
+   "test": "SAT Practice Test #10",
+   "locator": "Module 1, Question 30",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT5-M1-Q27",
+  "skill_group": "SG8",
+  "micro_skill": "7.2",
+  "micro_skill_name": "因果与结果",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "Celebrated Tewa potter Maria Martinez (1887–1980) made her signature all-black ceramic vessels using a heating technique called reduction firing. This technique involves smothering the flame surrounding the clay vessel. <<BLANK>> the vessel takes on a shiny, black hue.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "On the contrary,"
+   },
+   {
+    "label": "B",
+    "text": "For example,"
+   },
+   {
+    "label": "C",
+    "text": "Previously,"
+   },
+   {
+    "label": "D",
+    "text": "As a result,"
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 35,
+  "rationale": "D As a result 标明后句（陶器变黑）是前句还原烧制的结果。",
+  "distractor_notes": {},
+  "official_note": ". “As a result” logically signals that the information in this sentence—the vessel turning black—is a result of the heating technique discussed in the previous sentence. Choice A is incorrect because “on the contrary” illogically signals that the information in this sentence directly opposes the heating technique in the previous sentence. Instead, the vessel turns black as a result of that technique. Choice B is inco",
+  "source": {
+   "test": "SAT Practice Test #5",
+   "locator": "Module 1, Question 27",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT9-M1-Q29",
+  "skill_group": "SG8",
+  "micro_skill": "7.2",
+  "micro_skill_name": "因果与结果",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "The more diverse and wide ranging an animal’s behaviors, the larger and more energy demanding the animal’s brain tends to be. <<BLANK>> from an evolutionary perspective, animals that perform only basic actions should allocate fewer resources to growing and maintaining brain tissue. The specialized subtypes of ants within colonies provide an opportunity to explore this hypothesis.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "Subsequently,"
+   },
+   {
+    "label": "B",
+    "text": "Besides,"
+   },
+   {
+    "label": "C",
+    "text": "Nevertheless,"
+   },
+   {
+    "label": "D",
+    "text": "Thus,"
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 56,
+  "rationale": "D Thus 标明后句是由前句原理推出的推论：只做基本动作的动物应少分配脑组织资源。",
+  "distractor_notes": {},
+  "official_note": ". “Thus” logically signals that the claim in this sentence—that animals performing only basic actions should allocate relatively few resources to their brain tissue—is a consequence of the previous sentence’s claim about the energy demands of animal brains (namely, that the more diverse an animal’s behaviors, the more energy its brain needs). Choice A is incorrect because “subsequently” illogically signals that the c",
+  "source": {
+   "test": "SAT Practice Test #9",
+   "locator": "Module 1, Question 29",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT9-M1-Q28",
+  "skill_group": "SG9",
+  "micro_skill": "7.3",
+  "micro_skill_name": "递进与补充",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "Some members of the US Supreme Court have resisted calls to televise the court’s oral arguments, concerned that the participants would be tempted to perform for the cameras (and thus lower the quality of the discourse). <<BLANK>> the justices worry that most viewers would not even watch the full deliberations, only short clips that could be misinterpreted and mischaracterized.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "However,"
+   },
+   {
+    "label": "B",
+    "text": "Additionally,"
+   },
+   {
+    "label": "C",
+    "text": "In comparison,"
+   },
+   {
+    "label": "D",
+    "text": "For example,"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 2,
+  "syntax_label": "较低",
+  "word_count": 59,
+  "rationale": "B Additionally 标明后句补充了大法官们的第二重担忧（观众只看被曲解的片段），与前一重担忧同向叠加。",
+  "distractor_notes": {
+   "A": "however 表示转折，但两句担忧是同向的。",
+   "C": "in comparison 表示比较，这里没有可比对象。",
+   "D": "for example 表示举例，后句不是前句的例子。"
+  },
+  "official_note": ". “Additionally” logically signals that the claim in this sentence—that some Supreme Court justices worry that viewers (of televised court arguments) would watch only short, misleading clips—adds to the information in the previous sentence. Specifically, the previous sentence indicates one concern raised by those opposed to televising the court’s oral arguments, and the claim that follows indicates a second, addition",
+  "source": {
+   "test": "SAT Practice Test #9",
+   "locator": "Module 1, Question 28",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT6-M1-Q29",
+  "skill_group": "SG9",
+  "micro_skill": "7.3",
+  "micro_skill_name": "递进与补充",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "The Inca of South America used intricately knotted string devices called quipus to record countable information, like population data and payments. <<BLANK>> they may have used quipus to record more complex information, like stories and myths, according to researchers.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "As a result,"
+   },
+   {
+    "label": "B",
+    "text": "In other words,"
+   },
+   {
+    "label": "C",
+    "text": "In addition,"
+   },
+   {
+    "label": "D",
+    "text": "For example,"
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 39,
+  "rationale": "C In addition 标明后句补充了 quipus 的另一种用途（记录故事与神话）。",
+  "distractor_notes": {},
+  "official_note": ". “In addition” logically signals that the claim in this sentence—that the Inca of South America may have used quipus to record more complex information—is an additional point related to the previous statement about the Inca using quipus to record countable information. Choice A is incorrect because “as a result” illogically signals that the claim in the sentence is a consequence or result of the previous statement a",
+  "source": {
+   "test": "SAT Practice Test #6",
+   "locator": "Module 1, Question 29",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT7-M1-Q27",
+  "skill_group": "SG9",
+  "micro_skill": "7.3",
+  "micro_skill_name": "递进与补充",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Guard cells are specialized cells that are part of a plant’s pores. These cells help regulate the amount of carbon dioxide a plant takes in. <<BLANK>> they help regulate a plant’s water loss.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "Additionally,"
+   },
+   {
+    "label": "B",
+    "text": "Previously,"
+   },
+   {
+    "label": "C",
+    "text": "In conclusion,"
+   },
+   {
+    "label": "D",
+    "text": "Instead,"
+   }
+  ],
+  "correct": "A",
+  "lexical_load": 3,
+  "lexical_label": "中",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 30,
+  "rationale": "A Additionally 标明后句补充 guard cells 的第二项功能：调节水分流失。",
+  "distractor_notes": {},
+  "official_note": ". “Additionally” logically signals that guard cells’ role in regulating water loss is an additional function of these specialized plant cells that is separate from the function of regulating carbon dioxide intake. Choice B is incorrect because “previously” illogically signals that the activity described in this sentence occurs earlier in a chronological sequence of events SAT ANSWER EXPLANATIONS n READING AND WRITING",
+  "source": {
+   "test": "SAT Practice Test #7",
+   "locator": "Module 1, Question 27",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT6-M2-Q29",
+  "skill_group": "SG9",
+  "micro_skill": "7.3",
+  "micro_skill_name": "递进与补充",
+  "topic_id": "T7",
+  "topic_order": 7,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Transitions",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "Biographer Michael Gorra notes that the novelist Henry James “lived in a world of second thoughts,” frequently tinkering with his novels and stories after their initial publication. However, the differences between the 1881 first edition and the 1908 edition of his novel A Portrait of a Lady are extreme, even by James’s standards; <<BLANK>> some critics regard the two editions as two different novels altogether.",
+  "stem": "Which choice completes the text with the most logical transition?",
+  "options": [
+   {
+    "label": "A",
+    "text": "by contrast,"
+   },
+   {
+    "label": "B",
+    "text": "in fact,"
+   },
+   {
+    "label": "C",
+    "text": "nevertheless,"
+   },
+   {
+    "label": "D",
+    "text": "in other words,"
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 60,
+  "rationale": "B in fact 标明后句是对「差异极大」这一判断的强化确认。",
+  "distractor_notes": {},
+  "official_note": ". “In fact” logically signals that the critics’ claim at the end of this sentence—that the two editions are essentially two different novels altogether—offers additional emphasis in support of the previous claim that the differences between the editions are extreme. Choice A is incorrect because “by contrast” illogically signals that the claim at the end of this sentence contrasts with the previous claim about the di",
+  "source": {
+   "test": "SAT Practice Test #6",
+   "locator": "Module 2, Question 29",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT6-M2-Q30",
+  "skill_group": "SG10",
+  "micro_skill": "8.2",
+  "micro_skill_name": "差异／相似关系的精确表达",
+  "topic_id": "T8",
+  "topic_order": 8,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Rhetorical Synthesis",
+  "tier": "mother",
+  "difficulty": "hard",
+  "passage": "While researching a topic, a student has taken the following notes: • In World War I, US soldiers who were members of the Choctaw Nation in Oklahoma participated in the Choctaw Code Talkers program. • The Choctaw Code Talkers were trained to relay coded military information in their native language. • In World War II, the US Army recruited Navajo (Diné) soldiers to transmit coded messages in their native language. • These soldiers were known as the Navajo Code Talkers.",
+  "stem": "The student wants to emphasize a similarity between the Choctaw Code Talkers and the Navajo Code Talkers. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+  "options": [
+   {
+    "label": "A",
+    "text": "US soldiers who were members of the Choctaw Nation in Oklahoma used their native language to relay coded information."
+   },
+   {
+    "label": "B",
+    "text": "In World War II, one group of Navajo (Diné) soldiers was known as the Navajo Code Talkers."
+   },
+   {
+    "label": "C",
+    "text": "Both the Choctaw Code Talkers and the Navajo Code Talkers transmitted coded military messages in the soldiers’ native languages."
+   },
+   {
+    "label": "D",
+    "text": "The Choctaw Code Talkers, not the Navajo Code Talkers, served in World War I."
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 4,
+  "lexical_label": "较高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 73,
+  "rationale": "C 同时点到 Choctaw 与 Navajo 两组人，并点出共同点：都用母语传递编码军情，符合「强调相似」的目标。",
+  "distractor_notes": {
+   "A": "只讲 Choctaw 一组，无法完成「两者相似」的比较目标。",
+   "B": "只讲 Navajo 一组，同样缺一半对象。",
+   "D": "强调两组「不同」（服役于不同战争），与目标的「相似」相反。"
+  },
+  "official_note": ". The sentence emphasizes a similarity between the Choctaw Code Talkers and the Navajo Code Talkers by explaining that both groups used their native languages to transmit coded messages for the military. 33 SAT PRACTICE TEST #6 ANSWER EXPLANATIONS SAT ANSWER EXPLANATIONS n READING AND WRITING: MODULE 2 Choice A is incorrect. The sentence describes the Choctaw Code Talkers; it doesn’t emphasize a similarity between th",
+  "source": {
+   "test": "SAT Practice Test #6",
+   "locator": "Module 2, Question 30",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT7-M1-Q30",
+  "skill_group": "SG10",
+  "micro_skill": "8.2",
+  "micro_skill_name": "差异／相似关系的精确表达",
+  "topic_id": "T8",
+  "topic_order": 8,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Rhetorical Synthesis",
+  "tier": "easy",
+  "difficulty": "easy",
+  "passage": "While researching a topic, a student has taken the following notes: • The Royal Alcázar of Seville is a historic royal palace in Andalucía, Spain. • The palace is famous for its intricate tilework. • The palace features majolica and arista tiles. • In the majolica style, designs are painted directly on the ceramic tiles. • In the arista style, designs are stamped into the ceramic tiles. The student wants to contrast the two styles of tiles.",
+  "stem": "Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+  "options": [
+   {
+    "label": "A",
+    "text": "Tiles in the majolica and arista styles can be found in the Royal Alcázar of Seville in Andalucía, Spain."
+   },
+   {
+    "label": "B",
+    "text": "Featuring tiles in the majolica and arista styles, the Royal Alcázar of Seville in Spain is famous for its intricate tilework."
+   },
+   {
+    "label": "C",
+    "text": "In the arista style, designs are stamped into the ceramic tiles, whereas in the majolica style, the designs are painted directly on them."
+   },
+   {
+    "label": "D",
+    "text": "Among the famous tilework of the Royal Alcázar of Seville are majolica style tiles, made by painting designs directly on the ceramic tiles."
+   }
+  ],
+  "correct": "C",
+  "lexical_load": 3,
+  "lexical_label": "中",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 70,
+  "rationale": "C 用 whereas 把 arista（图案压印）与 majolica（图案手绘）并列对照，完成「对比两种风格」的目标。",
+  "distractor_notes": {},
+  "official_note": ". The sentence contrasts the two styles of tiles, noting that tiles in the arista style have designs stamped into them, whereas tiles in the majolica style have designs painted directly on them. Choice A is incorrect because the sentence indicates that the two styles of tile can be found in the same location; it doesn’t contrast the two styles of tile. Choice B is incorrect because the sentence indicates that the Roy",
+  "source": {
+   "test": "SAT Practice Test #7",
+   "locator": "Module 1, Question 30",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT6-M2-Q31",
+  "skill_group": "SG10",
+  "micro_skill": "8.2",
+  "micro_skill_name": "差异／相似关系的精确表达",
+  "topic_id": "T8",
+  "topic_order": 8,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Rhetorical Synthesis",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "While researching a topic, a student has taken the following notes: • Meteorites found on Earth are divided into two categories. • A meteorite that was observed falling to Earth before being recovered is known as a meteorite fall. • All other meteorites found on Earth are known as meteorite finds. • There have been about 1,200 recorded meteorite falls. • There have been over 60,000 recorded meteorite finds. The student wants to contrast the number of meteorite falls with the number of meteorite finds.",
+  "stem": "Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+  "options": [
+   {
+    "label": "A",
+    "text": "A meteorite that was observed falling to Earth before being recovered is known as a meteorite fall; all others are known as meteorite finds."
+   },
+   {
+    "label": "B",
+    "text": "Meteorites found on Earth are divided into two categories: meteorite falls and meteorite finds."
+   },
+   {
+    "label": "C",
+    "text": "There have been about 1,200 recorded meteorite falls, or meteorites observed falling to Earth."
+   },
+   {
+    "label": "D",
+    "text": "While there have been only about 1,200 recorded meteorite falls, there have been over 60,000 meteorite finds."
+   }
+  ],
+  "correct": "D",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 74,
+  "rationale": "D 用 while 把 1,200 与 60,000 两个数字并置，形成数量对比。",
+  "distractor_notes": {},
+  "official_note": ". The sentence contrasts the number of meteorite falls with the number of meteorite finds, noting that there have been over 60,000 meteorite finds but only about 1,200 recorded meteorite falls. Choice A is incorrect. While the sentence explains the difference between meteorite falls and meteorite finds, it doesn’t contrast the number of meteorite falls and meteorite finds. Choice B is incorrect. The sentence indicate",
+  "source": {
+   "test": "SAT Practice Test #6",
+   "locator": "Module 2, Question 31",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT7-M1-Q31",
+  "skill_group": "SG10",
+  "micro_skill": "8.2",
+  "micro_skill_name": "差异／相似关系的精确表达",
+  "topic_id": "T8",
+  "topic_order": 8,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Rhetorical Synthesis",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "While researching a topic, a student has taken the following notes: • Musicians around the world have used protest songs to raise awareness about human rights violations. • US folk singer Aunt Molly Jackson released the protest song “Poor Miner’s Farewell” in 1932. • It exposed the unlivable wages and dangerous working conditions coal miners faced in Kentucky during the 1920s and 1930s. • South African singer-songwriter Hugh Masekela released the protest song “Bring Him Back Home” in 1987. • It called on the South African government to free Nelson Mandela, an anti-apartheid leader who’d been unjustly imprisoned. The student wants to contrast the song “Poor Miner’s Farewell” with the song “Bring Him Back Home.”",
+  "stem": "Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+  "options": [
+   {
+    "label": "A",
+    "text": "The songs “Poor Miner’s Farewell” and “Bring Him Back Home” both raised awareness about human rights violations."
+   },
+   {
+    "label": "B",
+    "text": "While both are protest songs, “Poor Miner’s Farewell” is about coal miners in Kentucky, whereas “Bring Him Back Home” is about the anti-apartheid leader Nelson Mandela."
+   },
+   {
+    "label": "C",
+    "text": "Hugh Masekela’s song “Bring Him Back Home,” released in 1987, called on the South African government to free Nelson Mandela."
+   },
+   {
+    "label": "D",
+    "text": "Released in 1932 by Aunt Molly Jackson, the song “Poor Miner’s Farewell” was a protest against the unlivable wages and dangerous working conditions faced by Kentucky coal miners."
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 104,
+  "rationale": "B 用 whereas 对比两首歌的题材（肯塔基煤矿工人 vs 南非曼德拉）。",
+  "distractor_notes": {},
+  "official_note": ". The sentence contrasts the two songs, noting that “Poor Miner’s Farewell” is about coal miners in Kentucky, whereas “Bring Him Back Home” is about Nelson Mandela. Choice A is incorrect. The sentence emphasizes a similarity between “Poor Miner’s Farewell” and “Bring Him Back Home”; it doesn’t contrast the two songs. Choice C is incorrect. While the sentence provides a description of the song “Bring Him Back Home,” i",
+  "source": {
+   "test": "SAT Practice Test #7",
+   "locator": "Module 1, Question 31",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"
+  }
+ },
+ {
+  "id": "PT8-M2-Q32",
+  "skill_group": "SG10",
+  "micro_skill": "8.2",
+  "micro_skill_name": "差异／相似关系的精确表达",
+  "topic_id": "T8",
+  "topic_order": 8,
+  "official_domain": "Expression of Ideas",
+  "official_skill": "Rhetorical Synthesis",
+  "tier": "parallel",
+  "difficulty": "medium",
+  "passage": "While researching a topic, a student has taken the following notes: • Some sandstone arches in Utah’s Arches National Park have been defaced by tourists’ carvings. • Park rangers can smooth away some carvings using power grinders. • For deep carvings, power grinding is not always feasible because it can greatly alter or damage the rock. • Park rangers can use an infilling technique, which involves filling in carvings with ground sandstone and a bonding agent. • This technique is minimally invasive.",
+  "stem": "The student wants to explain an advantage of the infilling technique. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+  "options": [
+   {
+    "label": "A",
+    "text": "To remove carvings from sandstone arches in Utah’s Arches National Park, power grinding is not always feasible."
+   },
+   {
+    "label": "B",
+    "text": "Filling in carvings with ground sandstone and a bonding agent is less invasive than smoothing them away with a power grinder, which can greatly alter or damage the sandstone arches."
+   },
+   {
+    "label": "C",
+    "text": "Park rangers can use a power grinding technique to smooth away carvings or fill them in with ground sandstone and a bonding agent."
+   },
+   {
+    "label": "D",
+    "text": "As methods for removing carvings from sandstone, power grinding and infilling differ in their level of invasiveness. STOP If you finish before time is called, you may check your work on this module only. Do not turn to any other module in the test."
+   }
+  ],
+  "correct": "B",
+  "lexical_load": 5,
+  "lexical_label": "高",
+  "syntactic_complexity": 1,
+  "syntax_label": "低",
+  "word_count": 74,
+  "rationale": "B 点明 infilling 的优势（比电动打磨侵入性更小），并与 power grinding 对照。",
+  "distractor_notes": {},
+  "official_note": ". The sentence effectively explains an advantage of infilling: it’s less invasive than using a power grinder. Choice A is incorrect. The sentence identifies a disadvantage of power grinding; it doesn’t explain an advantage of infilling. Choice C is incorrect. The sentence identifies the two techniques park rangers use; it doesn’t explain an advantage of infilling. Choice D is incorrect. The sentence indicates that po",
+  "source": {
+   "test": "SAT Practice Test #8",
+   "locator": "Module 2, Question 32",
+   "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+   "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"
+  }
+ }
+]

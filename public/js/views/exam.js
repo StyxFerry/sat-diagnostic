@@ -1,0 +1,273 @@
+/** exam.js —— 机考界面：倒计时、选项排除划线、逐题计时、第 4 题早期反馈 */
+import { esc, passageHtml, fmtSec, clock, tierLabel } from "../ui.js";
+
+let appRef, stRef, tickTimer = null, visWired = false;
+
+function wireVisibility() {
+  if (visWired) return;
+  visWired = true;
+  document.addEventListener("visibilitychange", () => {
+    const st = stRef;
+    if (!st || st.submitted) return;
+    const cur = st.items[st.index];
+    if (!cur || !cur.enterAt) return;
+    if (document.hidden) cur.pauseAt = performance.now();
+    else if (cur.pauseAt) {
+      cur.pausedMs = (cur.pausedMs || 0) + (performance.now() - cur.pauseAt);
+      cur.pauseAt = null;
+    }
+  });
+}
+
+export async function render(app) {
+  const st = app.state.exam;
+  appRef = app;
+  stRef = st;
+  if (!st) {
+    app.root.innerHTML = `<div class="empty">还没有开始测评。<br/><br/><a class="btn primary" href="#/">返回首页开始</a></div>`;
+    return;
+  }
+  wireVisibility();
+  if (!st.items[st.index].enterAt) enterItem(st, st.index);
+  draw(app);
+  startTicking();
+}
+
+function startTicking() {
+  clearInterval(tickTimer);
+  tickTimer = setInterval(() => {
+    const st = stRef;
+    if (!st || st.submitted) return;
+    if (document.hidden) return;
+    st.timerLeft -= 0.1;
+    const t = document.querySelector("#timerVal");
+    const box = document.querySelector("#timerBox");
+    if (t) t.textContent = clock(Math.max(0, st.timerLeft));
+    if (box) box.classList.toggle("warn", st.timerLeft < 120);
+    if (st.timerLeft <= 0) {
+      clearInterval(tickTimer);
+      submitAll(appRef, true);
+    }
+  }, 100);
+}
+
+function accumulate(st) {
+  const cur = st.items[st.index];
+  if (cur.enterAt) {
+    const now = performance.now();
+    const paused = cur.pauseAt ? now - cur.pauseAt : 0;
+    cur.accumMs = (cur.accumMs || 0) + (now - cur.enterAt - (cur.pausedMs || 0) - paused);
+    cur.enterAt = null;
+    cur.pausedMs = 0;
+    cur.pauseAt = null;
+  }
+}
+
+function enterItem(st, i) {
+  accumulate(st);
+  const cur = st.items[i];
+  if ((cur.accumMs || 0) > 0) cur.reviewCount += 1;
+  cur.enterAt = performance.now();
+  cur.pausedMs = 0;
+  st.index = i;
+}
+
+function elapsedOf(cur) {
+  if (!cur.enterAt) return Math.round(cur.accumMs || 0);
+  const now = performance.now();
+  const paused = cur.pauseAt ? now - cur.pauseAt : 0;
+  return Math.round((cur.accumMs || 0) + (now - cur.enterAt - (cur.pausedMs || 0) - paused));
+}
+
+function draw(app) {
+  const st = app.state.exam;
+  const cur = st.items[st.index];
+  const item = cur.item;
+  const answered = st.items.filter((x) => x.selected).length;
+  const progress = Math.round(((st.index + 1) / st.items.length) * 100);
+
+  app.root.innerHTML = `
+  <div class="toolbar">
+    <div class="timer" id="timerBox">
+      <span class="t" id="timerVal">${clock(st.timerLeft)}</span>
+      <span class="l">剩余时间</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress"><i style="width:${progress}%"></i></div>
+      <div class="progress-label">第 ${st.index + 1} / ${st.items.length} 题 · 已作答 ${answered} 题${
+        cur.accumMs ? ` · 本题回看 ${cur.reviewCount} 次` : ""
+      }</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn sm" id="prevBtn" ${st.index === 0 ? "disabled" : ""}>上一题</button>
+      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">提前交卷</button>'}
+      <button class="btn sm primary" id="nextBtn">${st.index === st.items.length - 1 ? "交卷" : "下一题"}</button>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <div class="qmeta">
+      <span class="pill blue">${esc(item.micro_skill_name)}</span>
+      <span class="pill">${esc(item.official_skill)}</span>
+      <span class="pill">词汇负荷 ${item.lexical_load}/5</span>
+      <span class="pill">句法复杂度 ${item.syntactic_complexity}/5</span>
+    </div>
+    ${passageHtml(item.passage)}
+    <div class="stem">${esc(item.stem)}</div>
+    <div class="options" id="options">
+      ${item.options
+        .map(
+          (o) => `
+        <div class="opt ${cur.selected === o.label ? "sel" : ""} ${cur.strikes.includes(o.label) ? "struck" : ""}" data-label="${o.label}">
+          <span class="lab">${o.label}</span>
+          <span class="txt">${esc(o.text)}</span>
+          <button class="strike-btn" data-strike="${o.label}" title="划线排除（不计入作答）">✕</button>
+        </div>`
+        )
+        .join("")}
+    </div>
+    <div class="qfoot">
+      <span class="hintline">右上角 ✕ 可划线排除选项；作答不足 3 秒会被判为秒选，不计入档案。</span>
+      <span class="hintline" id="liveTime">本题用时 ${fmtSec(elapsedOf(cur))}s</span>
+    </div>
+  </div>
+
+  ${renderSnapshot(st)}`;
+
+  bind(app, st);
+  updateLiveTime(st);
+}
+
+function renderSnapshot(st) {
+  if (!st.snapshot || !st.snapshot.ready) return "";
+  const sigs = st.snapshot.signals || [];
+  if (!sigs.length) return "";
+  return `
+  <div class="feedback">
+    <h4>第 ${st.snapshot.answered} 题完成 · 第一条有效反馈</h4>
+    ${sigs
+      .map(
+        (s) => `<div class="sig"><strong style="font-size:13px">${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`
+      )
+      .join("")}
+    <p style="margin-top:6px;color:#8a6d3b;font-size:12px">这只是行为信号，不是结论。全部做完后进入错题复核，用变体题把它拆开。</p>
+  </div>`;
+}
+
+function updateLiveTime(st) {
+  const el = document.querySelector("#liveTime");
+  if (!el) return;
+  clearInterval(updateLiveTime._t);
+  updateLiveTime._t = setInterval(() => {
+    const cur = stRef?.items?.[stRef.index];
+    if (cur) el.textContent = `本题用时 ${fmtSec(elapsedOf(cur))}s`;
+  }, 300);
+}
+
+function bind(app, st) {
+  const cur = st.items[st.index];
+
+  document.querySelectorAll(".opt").forEach((node) => {
+    node.addEventListener("click", (e) => {
+      if (e.target.dataset.strike) return;
+      const label = node.dataset.label;
+      if (cur.firstViewMs === null) cur.firstViewMs = elapsedOf(cur);
+      if (cur.selected && cur.selected !== label) cur.answerChanges += 1;
+      cur.selected = label;
+      cur.committed = false;
+      cur.events.push({ type: "select", payload: { label }, at_ms: elapsedOf(cur) });
+      draw(app);
+    });
+  });
+
+  document.querySelectorAll("[data-strike]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const label = btn.dataset.strike;
+      if (cur.strikes.includes(label)) {
+        cur.strikes = cur.strikes.filter((x) => x !== label);
+        cur.events.push({ type: "strike_undo", payload: { label }, at_ms: elapsedOf(cur) });
+      } else {
+        cur.strikes.push(label);
+        cur.events.push({ type: "strike", payload: { label }, at_ms: elapsedOf(cur) });
+      }
+      draw(app);
+    });
+  });
+
+  document.querySelector("#prevBtn")?.addEventListener("click", () => {
+    commit(app, st, st.index);
+    enterItem(st, Math.max(0, st.index - 1));
+    draw(app);
+  });
+
+  document.querySelector("#submitEarly")?.addEventListener("click", (e) => {
+    if (e.currentTarget.dataset.armed) return submitAll(app);
+    e.currentTarget.dataset.armed = "1";
+    e.currentTarget.textContent = "确认交卷？";
+    app.toast("再点一次确认交卷；作答不足一半会被判为无效样本");
+  });
+
+  document.querySelector("#nextBtn")?.addEventListener("click", () => {
+    if (!cur.selected) return app.toast("先选一个答案再看下一题（也可以留空，交卷时按未作答处理）");
+    commit(app, st, st.index);
+    if (st.index === st.items.length - 1) return submitAll(app);
+    enterItem(st, st.index + 1);
+    draw(app);
+  });
+}
+
+async function commit(app, st, i) {
+  const cur = st.items[i];
+  if (!cur.selected) return;
+  const elapsed = elapsedOf(cur);
+  try {
+    await app.api.post("/api/responses", {
+      session_id: app.state.session.id,
+      item_id: cur.item.id,
+      phase: "mother",
+      seq: i + 1,
+      selected: cur.selected,
+      elapsed_ms: elapsed,
+      first_view_ms: cur.firstViewMs || 0,
+      review_count: cur.reviewCount,
+      answer_changes: cur.answerChanges,
+      events: cur.events,
+    });
+    cur.committed = true;
+    cur.elapsedMs = elapsed;
+    cur.events = [];
+    if (i + 1 >= 4 && st.snapshotAt < 4) {
+      st.snapshotAt = 4;
+      const snap = await app.api.get(`/api/snapshot/${app.state.session.id}`);
+      st.snapshot = snap;
+      if (snap.ready) draw(app);
+    }
+  } catch (err) {
+    app.toast(err.message);
+  }
+}
+
+async function submitAll(app, auto = false) {
+  const st = app.state.exam;
+  if (st.submitted) return;
+  st.submitted = true;
+  clearInterval(tickTimer);
+  const cur = st.items[st.index];
+  if (cur.selected) await commit(app, st, st.index);
+  try {
+    const result = await app.api.post(`/api/sessions/${app.state.session.id}/submit`, {});
+    app.state.result = result;
+    app.state.reviewIndex = 0;
+    app.go("#/result");
+  } catch (err) {
+    st.submitted = false;
+    startTicking();
+    app.toast(err.message);
+  }
+}
+
+export function _stop() {
+  clearInterval(tickTimer);
+  clearInterval(updateLiveTime._t);
+}

@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAT 语法诊断 · 信息价值定向探针</title>
+<link rel="icon" href="data:," />
+<style>
+:root {
+  --paper: #f6f5f1;
+  --card: #ffffff;
+  --ink: #15171a;
+  --ink-2: #3d424a;
+  --muted: #71767f;
+  --line: #e3e0d8;
+  --line-strong: #cfcabd;
+  --blue: #1d4ed8;
+  --blue-soft: #eef2ff;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --green: #166534;
+  --green-soft: #ecfdf3;
+  --red: #b91c1c;
+  --red-soft: #fef2f2;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 32px;
+  background: rgba(246, 245, 241, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(140deg, #1d4ed8, #0f2f86);
+  color: #fff; display: grid; place-items: center;
+  font-family: Georgia, serif; font-size: 15px; letter-spacing: 0.5px;
+}
+.brand-text strong { display: block; font-size: 15px; letter-spacing: 0.2px; }
+.brand-text em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); letter-spacing: 0.4px; }
+
+.nav { display: flex; gap: 4px; }
+.nav a {
+  padding: 7px 13px; border-radius: 999px;
+  font-size: 13.5px; color: var(--ink-2);
+  transition: background .15s, color .15s;
+}
+.nav a:hover { background: #ecebe5; }
+.nav a.on { background: var(--ink); color: #fff; }
+
+/* ---------- 布局 ---------- */
+.app { max-width: 1080px; margin: 0 auto; padding: 34px 32px 72px; }
+.foot {
+  border-top: 1px solid var(--line);
+  padding: 18px 32px 34px;
+  font-size: 12px; color: var(--muted);
+  display: flex; gap: 10px; flex-wrap: wrap;
+  max-width: 1080px; margin: 0 auto;
+}
+
+.page-head { margin-bottom: 26px; }
+.page-head h1 { font-size: 30px; line-height: 1.25; margin: 0 0 10px; letter-spacing: -0.4px; }
+.page-head p { margin: 0; color: var(--muted); max-width: 720px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 26px;
+}
+.card + .card { margin-top: 18px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.card-head h3 { margin: 0; font-size: 17px; }
+.card-head .sub { color: var(--muted); font-size: 12.5px; }
+
+.grid { display: grid; gap: 18px; }
+.grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .grid.c2, .grid.c3 { grid-template-columns: 1fr; } }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 20px; border-radius: 10px; border: 1px solid var(--line-strong);
+  background: #fff; color: var(--ink); font-size: 14px; cursor: pointer;
+  transition: transform .08s, background .15s, border-color .15s;
+}
+.btn:hover { background: #faf9f5; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.primary:hover { background: #26282d; }
+.btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.blue:hover { background: #1a44bf; }
+.btn.ghost { background: transparent; }
+.btn.sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* ---------- 首页 ---------- */
+.hero {
+  display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: stretch;
+  margin-bottom: 26px;
+}
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+.hero-main { padding: 34px 34px 30px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.hero-main h1 { font-size: 34px; line-height: 1.28; margin: 0 0 14px; letter-spacing: -0.6px; }
+.hero-main p { color: var(--ink-2); margin: 0 0 22px; max-width: 540px; }
+.hero-side { display: flex; flex-direction: column; gap: 14px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.stat .k { font-size: 11.5px; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; }
+.stat .v { font-size: 26px; font-weight: 600; line-height: 1.2; margin-top: 4px; font-family: Georgia, serif; }
+.stat .n { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+.inline-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.input {
+  flex: 1; min-width: 220px; padding: 11px 14px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: #fff; font-size: 14px; font-family: inherit;
+}
+.input:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+
+.pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.pill {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  background: #ecebe5; color: var(--ink-2);
+}
+.pill.blue { background: var(--blue-soft); color: #1e3a8a; }
+.pill.amber { background: var(--amber-soft); color: var(--amber); }
+.pill.green { background: var(--green-soft); color: var(--green); }
+.pill.red { background: var(--red-soft); color: var(--red); }
+
+/* ---------- 机考工具条 ---------- */
+.toolbar {
+  position: sticky; top: 62px; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 18px; margin-bottom: 18px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(20, 20, 20, .04);
+}
+.timer { display: flex; align-items: baseline; gap: 8px; font-family: Georgia, serif; }
+.timer .t { font-size: 24px; letter-spacing: 1px; }
+.timer .l { font-size: 11px; color: var(--muted); letter-spacing: .5px; }
+.timer.warn .t { color: var(--red); }
+.progress-wrap { flex: 1; max-width: 360px; }
+.progress { height: 5px; background: #ecebe5; border-radius: 99px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--ink); border-radius: 99px; transition: width .25s; }
+.progress-label { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+
+/* ---------- 题目 ---------- */
+.qcard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 32px; }
+.qmeta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.passage {
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  font-size: 17px; line-height: 1.85; color: #1c1d20;
+  white-space: normal;
+}
+.passage ul.notes { margin: 10px 0 0; padding-left: 20px; }
+.passage ul.notes li { margin: 4px 0; }
+.passage .blank {
+  display: inline-block; min-width: 96px; border-bottom: 1.5px solid #9aa0aa;
+  text-align: center; color: #9aa0aa; margin: 0 3px;
+}
+.passage u { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+
+.stem { margin: 20px 0 14px; font-size: 15px; font-weight: 500; color: var(--ink); }
+
+.options { display: flex; flex-direction: column; gap: 9px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px;
+  background: #fff; cursor: pointer; transition: border-color .12s, background .12s;
+  position: relative;
+}
+.opt:hover { border-color: var(--line-strong); background: #fcfbf8; }
+.opt .lab {
+  flex: 0 0 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line-strong);
+  display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2);
+  background: #faf9f5;
+}
+.opt .txt { flex: 1; font-size: 14.5px; }
+.opt.sel { border-color: var(--ink); background: #f7f7f4; }
+.opt.sel .lab { background: var(--ink); color: #fff; border-color: var(--ink); }
+.opt.struck .txt { text-decoration: line-through; color: #a4a7ad; }
+.opt.correct { border-color: #86b98f; background: var(--green-soft); }
+.opt.wrong { border-color: #e2a6a6; background: var(--red-soft); }
+.opt .strike-btn {
+  position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 6px;
+  border: 1px dashed var(--line-strong); background: transparent; color: var(--muted);
+  font-size: 11px; cursor: pointer; opacity: .55;
+}
+.opt:hover .strike-btn { opacity: 1; }
+
+.qfoot { display: flex; align-items: center; justify-content: space-between; margin-top: 22px; gap: 12px; }
+.hintline { font-size: 12px; color: var(--muted); }
+
+/* ---------- 反馈卡 ---------- */
+.feedback {
+  margin-top: 18px; border: 1px solid var(--amber-soft); background: #fffdf5;
+  border-radius: 14px; padding: 18px 20px;
+}
+.feedback h4 { margin: 0 0 6px; font-size: 13px; color: var(--amber); letter-spacing: .3px; }
+.feedback p { margin: 0 0 8px; font-size: 13.5px; color: var(--ink-2); }
+.feedback .sig { padding: 10px 0; border-top: 1px dashed #eee4c9; }
+.feedback .sig:first-of-type { border-top: none; }
+
+/* ---------- 结果 / 复核 ---------- */
+.list-row {
+  display: flex; align-items: center; gap: 14px; padding: 13px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.list-row:last-child { border-bottom: none; }
+.list-row .idx { font-family: Georgia, serif; font-size: 15px; width: 26px; color: var(--muted); }
+.list-row .mid { flex: 1; min-width: 0; }
+.list-row .mid strong { display: block; font-size: 14px; }
+.list-row .mid span { font-size: 12px; color: var(--muted); }
+.badge { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.badge.ok { background: var(--green-soft); color: var(--green); }
+.badge.bad { background: var(--red-soft); color: var(--red); }
+.badge.invalid { background: #f1f0ec; color: #6b6b6b; }
+.badge.warn { background: var(--amber-soft); color: var(--amber); }
+
+.explain { margin-top: 6px; }
+.explain h4 { font-size: 13px; color: var(--muted); margin: 0 0 6px; letter-spacing: .4px; }
+.explain .row { display: flex; gap: 10px; padding: 5px 0; border-top: 1px dashed #eeede8; font-size: 13px; }
+.explain .row .lab { width: 20px; font-weight: 600; color: var(--ink-2); }
+
+.selfcheck { background: #fbfaf6; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
+.selfcheck h4 { margin: 0 0 10px; font-size: 14px; }
+.selfcheck .chk { display: flex; flex-direction: column; gap: 8px; }
+.chk label {
+  display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; font-size: 13.5px;
+}
+.chk label:hover { border-color: var(--line-strong); }
+.chk input { margin-top: 5px; }
+.chk small { display: block; color: var(--muted); font-size: 11.5px; }
+
+.attrbox { border-left: 3px solid var(--blue); background: var(--blue-soft); border-radius: 0 12px 12px 0; padding: 14px 18px; margin-top: 18px; }
+.attrbox h4 { margin: 0 0 6px; font-size: 13px; color: #1e3a8a; letter-spacing: .3px; }
+.attrbox p { margin: 0 0 8px; font-size: 13.5px; }
+.attrbox .lock { font-size: 12px; color: #1e3a8a; }
+.attrbox.conflict { border-left-color: var(--amber); background: var(--amber-soft); }
+.attrbox.conflict h4, .attrbox.conflict .lock { color: var(--amber); }
+
+/* ---------- 图表 ---------- */
+.bar-row { display: grid; grid-template-columns: 180px 1fr 76px; gap: 12px; align-items: center; padding: 6px 0; font-size: 13px; }
+.bar-row .name { color: var(--ink-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { height: 9px; background: #efeee9; border-radius: 99px; overflow: hidden; }
+.bar-track > i { display: block; height: 100%; border-radius: 99px; }
+.bar-track > i.b1 { background: #1d4ed8; }
+.bar-track > i.b2 { background: #b45309; }
+.bar-row .val { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.split-note {
+  font-size: 12px; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line);
+}
+
+/* ---------- 表格 ---------- */
+.table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.table th { color: var(--muted); font-weight: 500; font-size: 11.5px; letter-spacing: .4px; }
+.table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow: auto; max-height: 420px; border: 1px solid var(--line); border-radius: 10px; }
+
+/* ---------- 恢复训练 ---------- */
+.step { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+.step:last-child { border-bottom: none; }
+.step .num {
+  flex: 0 0 28px; height: 28px; border-radius: 50%; background: #ecebe5;
+  display: grid; place-items: center; font-size: 12px; font-family: Georgia, serif;
+}
+.step.rule .num { background: var(--amber-soft); color: var(--amber); }
+.step .body { flex: 1; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; z-index: 60; opacity: 0; transition: opacity .2s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+.loading { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
+
+/* ---------- 报告与后台补充 ---------- */
+.grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .grid.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.bar-inline { display: flex; align-items: center; gap: 8px; }
+.bar-inline .bar-track { flex: 1; min-width: 60px; }
+
+.bar-list { margin: 4px 0 10px; }
+.bar-row { grid-template-columns: 176px 1fr 96px 1fr; }
+.bar-row .bl { color: var(--ink-2); font-size: 12.5px; }
+.bar-row .hintline { font-size: 11.5px; }
+
+.tbl-scroll { overflow: auto; max-height: 520px; }
+
+.evidence {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  font-size: 12px; color: var(--muted); padding: 8px 0 4px;
+}
+.evidence b { color: var(--ink-2); font-weight: 600; }
+
+.plan { margin-top: 12px; padding: 14px 16px; background: #fbfaf6; border: 1px solid var(--line); border-radius: 12px; }
+.plan-title { font-size: 13px; font-weight: 600; color: var(--amber); margin-bottom: 8px; letter-spacing: .3px; }
+.rule-card {
+  background: #fff; border: 1px solid var(--amber-soft); border-left: 3px solid var(--amber);
+  border-radius: 0 10px 10px 0; padding: 12px 14px; margin-bottom: 10px;
+}
+.rule-card strong { display: block; font-size: 13px; margin-bottom: 4px; }
+.rule-card p { margin: 0; font-size: 13px; color: var(--ink-2); white-space: pre-line; }
+
+.opt .txt { padding-right: 20px; }
+
+textarea.input { min-height: 62px; resize: vertical; width: 100%; }
+
+/* ---------- 手机 ---------- */
+@media (max-width: 720px) {
+  .topbar { padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+  .nav { overflow-x: auto; }
+  .app { padding: 22px 16px 56px; }
+  .hero-main { padding: 24px 20px; }
+  .hero-main h1 { font-size: 26px; }
+  .qcard { padding: 20px 18px; }
+  .toolbar { flex-wrap: wrap; top: 0; gap: 10px; }
+  .bar-row { grid-template-columns: 120px 1fr 76px; }
+  .bar-row .hintline { display: none; }
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark">SD</span>
+    <span class="brand-text">
+      <strong>SAT 语法诊断</strong>
+      <em>信息价值定向探针 · 动态降级变体引擎</em>
+    </span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#/" data-nav="home">开始测评</a>
+    <a href="#/report" data-nav="report">能力画像</a>
+    <a href="#/teacher" data-nav="teacher">教师追问台</a>
+    <a href="#/admin" data-nav="admin">数据后台</a>
+  </nav>
+</header>
+
+<div style="background:#10233f;color:#cfe0ff;font-size:12.5px;line-height:1.7;padding:8px 20px;border-bottom:1px solid #1d3457">
+  <strong style="color:#fff">GitHub Pages 静态演示版</strong>
+  · 作答记录、选项轨迹、耗时都存在<b>本机浏览器 localStorage</b>，换设备或清缓存会重置（可在「数据后台」一键导出 CSV/JSON 备份）
+  · 完整服务端版（Node + SQLite + 云端落库）源码在
+  <a href="https://github.com/StyxFerry/sat-diagnostic" target="_blank" rel="noopener" style="color:#8fc1ff">github.com/StyxFerry/sat-diagnostic</a>
+</div>
+
+<main id="app" class="app"></main>
+
+<footer class="foot">
+  <span>题目素材：College Board 官方 SAT 练习册（Practice Test 5–10），题干与选项为官方原文，未做改写。</span>
+  <span class="foot-dot">·</span>
+  <span>归因结论仅为初步证据，需学生自述 + 教师追问双签确认。</span>
+</footer>
+
+<script>
+/* 自动生成，请勿直接编辑。源码见 public/js/ 与 public/css/app.css */
+"use strict";
+
+const BANK = [{"id": "PT10-M1-Q20", "skill_group": "SG1", "micro_skill": "1.3", "micro_skill_name": "逗号＋并列连词连接主句", "topic_id": "T1", "topic_order": 1, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "mother", "difficulty": "hard", "passage": "The Alvarez theory, developed in 1980 by physicist Luis Walter Alvarez and his geologist son Walter Alvarez, maintained that the secondary effects of an asteroid impact caused many dinosaurs and other animals to die <<BLANK>> it left unexplored the question of whether unrelated volcanic activity might have also contributed to the mass extinctions.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "out but"}, {"label": "B", "text": "out, but"}, {"label": "C", "text": "out"}, {"label": "D", "text": "out,"}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 52, "rationale": "B 用「逗号 + but」把两个主句（Alvarez 理论主张…／它没解决…）合法连接，并标明第二句是对第一句的转折补充。", "distractor_notes": {"A": "缺连词前的逗号：两个较长主句并列时，并列连词前必须有逗号。", "C": "既无连词也无标点，两个主句直接相接，属于融合句（run-on）。", "D": "只有逗号没有连词，属于逗号粘连（comma splice）。"}, "official_note": ". The convention being tested is the coordination of main clauses within a sentence. This choice correctly uses a comma and the coordinating conjunction “but” to join the first main clause (“the Alvarez…out”) and the second main clause (“it left…extinctions”). Choice A is incorrect because when coordinating two longer main clauses such as these, it’s conventional to use a comma before the coordinating conjunction. Ch", "source": {"test": "SAT Practice Test #10", "locator": "Module 1, Question 20", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"}}, {"id": "PT10-M1-Q21", "skill_group": "SG1", "micro_skill": "1.3", "micro_skill_name": "逗号＋并列连词连接主句", "topic_id": "T1", "topic_order": 1, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "easy", "difficulty": "easy", "passage": "Typically, underlines, scribbles, and notes left in the margins by a former owner lower a book’s <<BLANK>> when the former owner is a famous poet like Walt Whitman, such markings, known as marginalia, can be a gold mine to literary scholars.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "value, but"}, {"label": "B", "text": "value"}, {"label": "C", "text": "value,"}, {"label": "D", "text": "value but"}], "correct": "A", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 37, "rationale": "A 用「逗号 + but」连接两个独立句，结构与母题同型，只是句子更短、词汇更常见。", "distractor_notes": {}, "official_note": ". The convention being tested is the coordination of independent clauses within a sentence. An independent clause is a phrase containing a subject and a verb that can stand on its own as a sentence. This choice uses a comma and the coordinating conjunction “but” to join the first independent clause (“underlines…lower a book’s value”) and the second independent clause (“such markings…can be a gold mine to scholars”) t", "source": {"test": "SAT Practice Test #10", "locator": "Module 1, Question 21", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"}}, {"id": "PT7-M1-Q22", "skill_group": "SG1", "micro_skill": "1.3", "micro_skill_name": "逗号＋并列连词连接主句", "topic_id": "T1", "topic_order": 1, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "Many mechanical calculators were powered by a notched cylinder mechanism called the Leibniz wheel. Leibniz wheel calculators were popular in the first half of the twentieth <<BLANK>> these ingenious devices were eventually replaced by electronic calculators.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "century"}, {"label": "B", "text": "century,"}, {"label": "C", "text": "century, but"}, {"label": "D", "text": "century that"}], "correct": "C", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 35, "rationale": "C 用「逗号 + but」连接「Leibniz wheel 计算器曾很流行」与「这些装置最终被电子计算器取代」两个主句。", "distractor_notes": {}, "official_note": ". The convention being tested is the coordination of main clauses within a sentence. This choice correctly uses a comma and a coordinating conjunction (“but”) to join the first main clause (“Leibniz...century”) and the second main clause (“these ingenious...calculators”). Choice A is incorrect because it results in a run-on sentence. The two main clauses are fused without punctuation and/or a conjunction. Choice B is", "source": {"test": "SAT Practice Test #7", "locator": "Module 1, Question 22", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"}}, {"id": "PT8-M2-Q21", "skill_group": "SG1", "micro_skill": "1.4", "micro_skill_name": "分号／句号连接独立句", "topic_id": "T1", "topic_order": 1, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "After the United Kingdom began rolling out taxes equivalent to a few cents on single-use plastic grocery bags in 2011, plastic-bag consumption decreased by up to ninety <<BLANK>> taxes are subject to what economists call the “rebound effect”: as the change became normalized, plastic-bag use started to creep back up.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "percent, such"}, {"label": "B", "text": "percent and such"}, {"label": "C", "text": "percent. Such"}, {"label": "D", "text": "percent such"}], "correct": "C", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 48, "rationale": "C 用句号切断两个句子，Such 另起一句，回指前句的「反弹效应」。", "distractor_notes": {}, "official_note": ". The convention being tested is punctuation use between sentences. In this choice, the period after “percent” is used correctly to mark the boundary between one sentence (“After…percent”) and another (“Such… up”). Choice A is incorrect because it results in a comma splice. A comma can’t be used in this way to mark the boundary between sentences. Choice B is incorrect. Without a comma preceding it, the conjunction “a", "source": {"test": "SAT Practice Test #8", "locator": "Module 2, Question 21", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT6-M1-Q25", "skill_group": "SG1", "micro_skill": "1.4", "micro_skill_name": "分号／句号连接独立句", "topic_id": "T1", "topic_order": 1, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "Consider the mechanics of the pinhole camera: light passes through a small hole, resulting in a focused projected image. A ray diagram reveals how this <<BLANK>> the hole’s small size restricts light to a single ray, all light passing through the hole can only arrive at a single destination, eliminating diffraction and ensuring a clear image.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "works because"}, {"label": "B", "text": "works. Because"}, {"label": "C", "text": "works, it’s because"}, {"label": "D", "text": "works: it’s because"}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 50, "rationale": "B 先用句号把「针孔相机如何成像」收束成一句，Because 引导的从句属于下一句。", "distractor_notes": {}, "official_note": ". The convention being tested is punctuation use between sentences. In this choice, the period is used to correctly mark the boundary between one sentence (“A ray...works”) and another (“Because...image”). Choice A is incorrect because it results in a run-on sentence. The two sentences (“A ray…works” and “Because…image”) are fused without punctuation and/or a conjunction. Choice C is incorrect because it results in a", "source": {"test": "SAT Practice Test #6", "locator": "Module 1, Question 25", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"}}, {"id": "PT7-M1-Q24", "skill_group": "SG1", "micro_skill": "1.4", "micro_skill_name": "分号／句号连接独立句", "topic_id": "T1", "topic_order": 1, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "Increasing the heat on an uncovered boiling pot of water does not increase the temperature of the water. What increases is the rate at which the water turns to <<BLANK>> a pressure cooker pot, though, an airtight seal traps the vapor in the pot, creating pressure that allows the temperature of the water to increase past its boiling point.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "vapor. With"}, {"label": "B", "text": "vapor with"}, {"label": "C", "text": "vapor, with"}, {"label": "D", "text": "vapor and with"}], "correct": "A", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 58, "rationale": "A 用句号切断，With 引导的介词短语修饰新句「在压力锅里…」。", "distractor_notes": {}, "official_note": ". The convention being tested is punctuation use between sentences. In this choice, the period is used correctly to mark the boundary between one sentence (“What…vapor”) and another (“With…point”). SAT ANSWER EXPLANATIONS n READING AND WRITING: MODULE 1 14 SAT PRACTICE TEST #7 ANSWER EXPLANATIONS Choice B is incorrect because it results in a run-on sentence. The sentences (“What…vapor” and “with…point”) are fused wit", "source": {"test": "SAT Practice Test #7", "locator": "Module 1, Question 24", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"}}, {"id": "PT9-M1-Q22", "skill_group": "SG2", "micro_skill": "2.5", "micro_skill_name": "连接副词 however／though 的标点", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "mother", "difficulty": "hard", "passage": "Journalists have dubbed Gil Scott-Heron the “godfather of rap,” a title that has appeared in hundreds of articles about him since the 1990s. Scott- Heron himself resisted the godfather <<BLANK>> feeling that it didn’t encapsulate his devotion to the broader African American blues music tradition as well as “bluesologist,” the moniker he preferred.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "nickname, however"}, {"label": "B", "text": "nickname, however;"}, {"label": "C", "text": "nickname, however,"}, {"label": "D", "text": "nickname; however,"}], "correct": "C", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 51, "rationale": "C 用一对逗号把插入语 however 同时与前面的主句、后面的补充短语隔开，这是连接副词作插入语的标准写法。", "distractor_notes": {"A": "只隔开了 however 前面，它与后面的 feeling 短语仍然粘连。", "B": "分号不能用来连接「副词 + 补充短语」这种非主句成分。", "D": "分号不能把主句和「however + 短语」这样切开。"}, "official_note": ". The convention being tested is punctuation use between a main clause and two supplementary elements. In this choice, the commas after “nickname” and “however” are correctly used to separate the supplementary adverb “however” from the main clause (“Scott-Heron… nickname”) on one side and the supplementary participial phrase (“feeling… bluesologist”) on the other. Choice A is incorrect because it fails to mark the bo", "source": {"test": "SAT Practice Test #9", "locator": "Module 1, Question 22", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"}}, {"id": "PT6-M2-Q24", "skill_group": "SG2", "micro_skill": "2.5", "micro_skill_name": "连接副词 however／though 的标点", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "easy", "difficulty": "easy", "passage": "Latin America is known to have dozens, if not hundreds, of popular dance forms. Only five of these dances are included in international ballroom dance <<BLANK>> rumba, samba, cha-cha-cha, paso doble, and jive—the last of which is grouped with the other Latin dances despite not having Latin roots.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "competitions, however:"}, {"label": "B", "text": "competitions, however,"}, {"label": "C", "text": "competitions, however;"}, {"label": "D", "text": "competitions; however,"}], "correct": "A", "lexical_load": 3, "lexical_label": "中", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 49, "rationale": "A 用逗号隔开插入语 however，再用冒号引出后面五项舞蹈名单。", "distractor_notes": {}, "official_note": ". The convention being tested is the punctuation of supplementary elements within a sentence. This choice correctly uses a comma to separate the supplementary adverb “however” from the preceding main clause (“only...competitions”), and it uses a colon to introduce the list of dances that follows (“rumba…jive”). Further, placing the colon after “however” rather than before indicates that the information in the precedi", "source": {"test": "SAT Practice Test #6", "locator": "Module 2, Question 24", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"}}, {"id": "PT8-M1-Q24", "skill_group": "SG2", "micro_skill": "2.5", "micro_skill_name": "连接副词 however／though 的标点", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "During the English neoclassical period (1660–1789), many writers imitated the epic poetry and satires of ancient Greece and Rome. They were not the first in England to adopt the literary modes of classical <<BLANK>> some of the most prominent figures of the earlier Renaissance period were also influenced by ancient Greek and Roman literature.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "antiquity, however"}, {"label": "B", "text": "antiquity, however,"}, {"label": "C", "text": "antiquity, however;"}, {"label": "D", "text": "antiquity; however,"}], "correct": "C", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 53, "rationale": "C 前用逗号隔开 however、后用分号切开两个主句，两处都合法。", "distractor_notes": {}, "official_note": ". The convention being tested is the punctuation of a supplementary phrase following a clause. This choice uses a comma to separate the supplementary adverb phrase “however” from the independent clause it modifies (“They…antiquity”) and uses a semicolon to join the first independent clause (“They…antiquity”) and the second independent clause (“some…literature”). SAT ANSWER EXPLANATIONS n READING AND WRITING: MODULE 1", "source": {"test": "SAT Practice Test #8", "locator": "Module 1, Question 24", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT8-M2-Q26", "skill_group": "SG2", "micro_skill": "2.5", "micro_skill_name": "连接副词 however／though 的标点", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "Jetties—long, narrow structures that extend from a landmass into the water—are often constructed to protect coastlines from erosion. Jetties can sometimes have the opposite <<BLANK>> obstructing the natural flow of sand along the shore can lead to increased erosion in some areas.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "effect, though;"}, {"label": "B", "text": "effect, though"}, {"label": "C", "text": "effect; though"}, {"label": "D", "text": "effect, though,"}], "correct": "A", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 43, "rationale": "A 用逗号隔开副词 though，再用分号引出后面的解释。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of punctuation within a sentence. This choice correctly uses a comma to separate the supplementary adverb “though” from the preceding main clause (“Jetties can sometimes have the opposite effect”) and uses a semicolon to join the next main clause (“obstructing…areas”) to the rest of the sentence. Further, placing the semicolon after “though” logically indicates that the inform", "source": {"test": "SAT Practice Test #8", "locator": "Module 2, Question 26", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT8-M1-Q22", "skill_group": "SG2", "micro_skill": "2.5", "micro_skill_name": "连接副词 however／though 的标点", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "In 1943, in the midst of World War II, mathematics professor Grace Hopper was recruited by the US military to help the war effort by solving complex equations. Hopper’s subsequent career would involve more than just <<BLANK>> as a pioneering computer programmer, Hopper would help usher in the digital age.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "equations, though:"}, {"label": "B", "text": "equations, though,"}, {"label": "C", "text": "equations. Though,"}, {"label": "D", "text": "equations though"}], "correct": "A", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 48, "rationale": "A 用逗号隔开 though，再用冒号引出同位语式的补充说明。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of punctuation to mark boundaries between supplements and clauses. The comma after “equations” is used to separate the independent clause (“Hopper’s… equation”) from the supplementary adverb phrase “though.” The colon after “though” is used to mark the boundary between the clause ending with “though” and the following clause (“as…age”). A colon used in this way introduces info", "source": {"test": "SAT Practice Test #8", "locator": "Module 1, Question 22", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT9-M1-Q24", "skill_group": "SG3", "micro_skill": "2.1", "micro_skill_name": "冒号引出解释与列举", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "mother", "difficulty": "hard", "passage": "As cheesemaking practices spread throughout Europe and Asia during and after the Neolithic, divergent strategies for preserving milk <<BLANK>> whereas rennet-coagulated cheesemaking became key to milk preservation in Europe and Southwest Asia, acid-heat coagulation methods became common among nomadic herding populations of the northeastern Eurasian steppe.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "emerged"}, {"label": "B", "text": "emerged and"}, {"label": "C", "text": "emerged:"}, {"label": "D", "text": "emerged,"}], "correct": "C", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 46, "rationale": "C 用冒号引出对前文「分化出不同保存策略」的具体展开：后面 wherea​s 一句正是这两种策略的对照。", "distractor_notes": {"A": "没有冒号，两个主句直接相接，形成融合句。", "B": "and 只能并列，无法建立这里需要的「解释／展开」关系。", "D": "只有逗号没有连词，属于逗号粘连。"}, "official_note": ". The convention being tested is punctuation use within a sentence. A colon can be used between two main clauses to signal that what follows is an elaboration of what came before. In this choice, the colon correctly introduces the following explanation of the divergent milk preservation strategies that emerged. Choice A is incorrect because it results in a run-on sentence. The main clause (“As…emerged”) and the subor", "source": {"test": "SAT Practice Test #9", "locator": "Module 1, Question 24", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"}}, {"id": "PT10-M1-Q25", "skill_group": "SG3", "micro_skill": "2.1", "micro_skill_name": "冒号引出解释与列举", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "easy", "difficulty": "easy", "passage": "Along with carbon dioxide concentration and temperature, light intensity affects the chemical reaction rate of <<BLANK>> as light intensity increases, so does the rate at which the reactants (water and carbon dioxide) are converted into their products (glucose and oxygen).", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "photosynthesis and"}, {"label": "B", "text": "photosynthesis,"}, {"label": "C", "text": "photosynthesis:"}, {"label": "D", "text": "photosynthesis"}], "correct": "C", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 40, "rationale": "C 用冒号引出对「光合作用速率随光强上升」的具体解释。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of punctuation in a sentence. In this choice, a colon is correctly used to mark the boundary between one main clause (“Along with...photosynthesis”) and another main clause (“as light...oxygen”) and to introduce the following explanation of how light intensity affects photosynthesis. Choice A is incorrect because when coordinating two longer main clauses such as these, it’s co", "source": {"test": "SAT Practice Test #10", "locator": "Module 1, Question 25", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"}}, {"id": "PT8-M2-Q24", "skill_group": "SG3", "micro_skill": "2.1", "micro_skill_name": "冒号引出解释与列举", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "Over twenty years ago, in a landmark experiment in the psychology of choice, professor Sheena Iyengar set up a jam-tasting booth at a grocery store. The number of jams available for tasting <<BLANK>> some shoppers had twenty-four different options, others only six. Interestingly, the shoppers with fewer jams to choose from purchased more jam.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "varied:"}, {"label": "B", "text": "varied,"}, {"label": "C", "text": "varied, while"}, {"label": "D", "text": "varied while"}], "correct": "A", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 51, "rationale": "A 用冒号引出具体数字：有的顾客面对 24 种果酱，有的只有 6 种。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of a colon within a sentence. In this choice, the colon is used in a conventional way to introduce the following description of how the number of jams available varied. Choice B is incorrect because it creates a comma splice. A comma can’t be used in this way to join two main clauses (“the number…varied” and “some…six”). Choice C is incorrect because it results in an illogical", "source": {"test": "SAT Practice Test #8", "locator": "Module 2, Question 24", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT5-M2-Q22", "skill_group": "SG3", "micro_skill": "2.1", "micro_skill_name": "冒号引出解释与列举", "topic_id": "T2", "topic_order": 2, "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "tier": "parallel", "difficulty": "medium", "passage": "On March 23, 2021, a gust of wind wreaked havoc on global trade. Ever Given, an international shipping container vessel, became lodged in Egypt’s Suez Canal, a major shipping route between Europe and Asia. The vessel took six days to <<BLANK>> it’s as heavy as two thousand blue whales when fully loaded.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "dislodge in part due to its sheer size,"}, {"label": "B", "text": "dislodge, in part due to its sheer size:"}, {"label": "C", "text": "dislodge, in part due to its sheer size,"}, {"label": "D", "text": "dislodge, in part, due to its sheer size"}], "correct": "B", "lexical_load": 3, "lexical_label": "中", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 48, "rationale": "B 先用逗号插入「部分因为体积」，再用冒号引出对体积的具体说明（和两千头蓝鲸一样重）。", "distractor_notes": {}, "official_note": ". The convention being tested is punctuation between main clauses and a supplementary element. This choice correctly uses a comma to mark the boundary between the main clause (“The vessel took six days to dislodge”) and the supplementary element (“in part due to its sheer size”) that provides additional information on why the vessel was difficult to dislodge. Additionally, this choice correctly uses a colon to introd", "source": {"test": "SAT Practice Test #5", "locator": "Module 2, Question 22", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"}}, {"id": "PT8-M1-Q23", "skill_group": "SG4", "micro_skill": "3.1", "micro_skill_name": "插入语／长修饰语干扰的主谓一致", "topic_id": "T3", "topic_order": 3, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "mother", "difficulty": "hard", "passage": "Increased gender diversity is revitalizing the field of economics, according to Harvard’s Claudia Goldin. The trailblazing accomplishments of Goldin, winner of the 2023 Nobel Prize in Economics for her work on women in the labor force, <<BLANK>> to the value of scholars of diverse backgrounds in spurring research into previously unexplored, but vitally important, topics.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "attests"}, {"label": "B", "text": "has attested"}, {"label": "C", "text": "is attesting"}, {"label": "D", "text": "attest"}], "correct": "D", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 54, "rationale": "D 复数主语是 accomplishments，中间的「winner of the 2023 Nobel Prize…」整段是同位语干扰，谓语要用复数 attest。", "distractor_notes": {"A": "attests 是单数，与复数主语 accomplishments 不一致（被同位语带偏）。", "B": "has attested 是单数，同样被同位语带偏。", "C": "is attesting 是单数，且进行体在这里也不需要。"}, "official_note": ". The convention being tested is subject-verb agreement. The plural verb “attest” agrees in number with the plural subject “trailblazing accomplishments.” Choice A is incorrect because the singular verb “attests” doesn’t agree in number with the plural subject “trailblazing accomplishments.” Choice B is incorrect because the singular verb “has attested” doesn’t agree in number with the plural subject “trailblazing ac", "source": {"test": "SAT Practice Test #8", "locator": "Module 1, Question 23", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT9-M1-Q20", "skill_group": "SG4", "micro_skill": "3.1", "micro_skill_name": "插入语／长修饰语干扰的主谓一致", "topic_id": "T3", "topic_order": 3, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "easy", "difficulty": "easy", "passage": "The classic children’s board game Chutes and Ladders is a version of an ancient Nepalese game, Paramapada Sopanapata. In both games, players encounter “good” or “bad” spaces while traveling along a path; landing on one of the good spaces <<BLANK>> a player to skip ahead and arrive closer to the end goal.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "allows"}, {"label": "B", "text": "are allowing"}, {"label": "C", "text": "have allowed"}, {"label": "D", "text": "allow"}], "correct": "A", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 49, "rationale": "A 主语中心词是单数的 landing，谓语用单数 allows。", "distractor_notes": {}, "official_note": ". The convention being tested is subject–verb agreement. The singular verb “allows” agrees in number with the singular subject “landing.” Choice B is incorrect because the plural verb “are allowing” doesn’t agree in number with the singular subject “landing.” Choice C is incorrect because the plural verb “have allowed” doesn’t agree in number with the singular subject “landing.” Choice D is incorrect because the plur", "source": {"test": "SAT Practice Test #9", "locator": "Module 1, Question 20", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"}}, {"id": "PT5-M1-Q22", "skill_group": "SG4", "micro_skill": "3.1", "micro_skill_name": "插入语／长修饰语干扰的主谓一致", "topic_id": "T3", "topic_order": 3, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "An online content creator who uses copyrighted songs without permission risks being demonetized (prohibited from including paid advertisements in content). The best way to avoid demonetization is to choose music from the public domain. Using one of these noncopyrighted songs <<BLANK>> a creator won’t lose advertising revenue.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "are ensuring"}, {"label": "B", "text": "have ensured"}, {"label": "C", "text": "ensure"}, {"label": "D", "text": "ensures"}], "correct": "D", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 46, "rationale": "D 主语是动名词短语 Using one of these noncopyrighted songs，视为单数，用 ensures。", "distractor_notes": {}, "official_note": ". The convention being tested is subject-verb agreement. The singular verb “ensures” agrees in number with the singular subject “using.” Choice A is incorrect because the plural verb “are ensuring” doesn’t agree in number with the singular subject “using.” Choice B is incorrect because the plural verb “have ensured” doesn’t agree in number with the singular subject “using.” Choice C is incorrect because the plural ve", "source": {"test": "SAT Practice Test #5", "locator": "Module 1, Question 22", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"}}, {"id": "PT6-M1-Q23", "skill_group": "SG4", "micro_skill": "3.1", "micro_skill_name": "插入语／长修饰语干扰的主谓一致", "topic_id": "T3", "topic_order": 3, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "In a painting titled “The Milkmaid” by Johannes Vermeer, the artist prominently features a bread basket, milk pitcher, and bowl. Such quotidian objects, depicted in exquisite detail by Vermeer, a painter celebrated for his naturalism, <<BLANK>> the daily minutiae of a seventeenth-century Dutch household.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "was revealing"}, {"label": "B", "text": "has revealed"}, {"label": "C", "text": "reveals"}, {"label": "D", "text": "reveal"}], "correct": "D", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 40, "rationale": "D 主语中心词是复数 objects，中间的「depicted in exquisite detail…」是分词干扰，谓语用 reveal。", "distractor_notes": {}, "official_note": ". The convention being tested is subject-verb agreement. The plural verb “reveal” agrees in number with the plural subject “objects.” Choice A is incorrect because the singular verb “was revealing” doesn’t agree in number with the plural subject “objects.” Choice B is incorrect because the singular verb “has revealed” doesn’t agree in number with the plural subject “objects.” Choice C is incorrect because the singula", "source": {"test": "SAT Practice Test #6", "locator": "Module 1, Question 23", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"}}, {"id": "PT9-M1-Q26", "skill_group": "SG4", "micro_skill": "3.1", "micro_skill_name": "插入语／长修饰语干扰的主谓一致", "topic_id": "T3", "topic_order": 3, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "Researchers studying the “terra-cotta army,” the thousands of life-size statues of warriors found interred near the tomb of Emperor Qin Shi Huang of China, were shocked to realize that the shape of each statue’s ears, like the shape of each person’s ears, <<BLANK>> unique.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "are"}, {"label": "B", "text": "is"}, {"label": "C", "text": "were"}, {"label": "D", "text": "have been"}], "correct": "B", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 44, "rationale": "B 主语中心词是单数 the shape，like the shape of each person's ears 是插入语，谓语用 is。", "distractor_notes": {}, "official_note": ". The convention being tested is subject-verb agreement. The singular verb “is” agrees in number with the singular subject “the shape.” Choice A is incorrect because the plural verb “are” doesn’t agree in number with the singular subject “the shape.” Choice C is incorrect because the plural verb “were” doesn’t agree in number with the singular subject “the shape.” Choice D is incorrect because the plural verb “have b", "source": {"test": "SAT Practice Test #9", "locator": "Module 1, Question 26", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"}}, {"id": "PT9-M1-Q25", "skill_group": "SG5", "micro_skill": "4.1", "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "mother", "difficulty": "hard", "passage": "Recent pollen analyses of the Aran Islands have led some researchers to propose that the now treeless islands were once wooded. This hypothesis <<BLANK>> that certain trees, such as P. sylvestris, survived without interruption or human intervention throughout the Holocene cannot stand, researchers Michael O’Connell and Karen Molloy counter, unless other explanations can first be ruled out.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "suggesting"}, {"label": "B", "text": "suggested"}, {"label": "C", "text": "suggests"}, {"label": "D", "text": "has suggested"}], "correct": "A", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 56, "rationale": "A 用现在分词 suggesting 构成限制性分词短语，主句谓语仍是 cannot stand；一个主句只能有一个限定谓语。", "distractor_notes": {"B": "suggested 是限定动词，会让句子出现第二个谓语，结构不成立。", "C": "suggests 同样是限定动词，造成双谓语。", "D": "has suggested 也是限定动词，同样破坏句子结构。"}, "official_note": ". The convention being tested is the use of verb forms within a sentence. The nonfinite present participle “suggesting” is correctly used to form a restrictive participial phrase (“suggesting...Holocene”) within the main clause (“This hypothesis...cannot stand...”). This participial phrase functions as part of the sentence’s subject (“This...Holocene”), providing essential identifying information about what the hypot", "source": {"test": "SAT Practice Test #9", "locator": "Module 1, Question 25", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"}}, {"id": "PT8-M2-Q19", "skill_group": "SG5", "micro_skill": "4.1", "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "easy", "difficulty": "easy", "passage": "To survive when water is scarce, embryos inside African turquoise killifish eggs <<BLANK>> a dormant state known as diapause. In this state, embryonic development is paused for as long as two years—longer than the life span of an adult killifish.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "enter"}, {"label": "B", "text": "to enter"}, {"label": "C", "text": "having entered"}, {"label": "D", "text": "entering"}], "correct": "A", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 40, "rationale": "A 主句需要限定动词，enter 直接作谓语。", "distractor_notes": {}, "official_note": ". The convention being tested is finite and nonfinite verb forms within a sentence. A main clause requires a finite verb to perform the action of the subject (in this case, “embryos”), and this choice supplies the clause with the finite present tense verb “enter” to indicate how the embryos achieve diapause. 27 SAT PRACTICE TEST #8 ANSWER EXPLANATIONS SAT ANSWER EXPLANATIONS n READING AND WRITING: MODULE 2 Choice B i", "source": {"test": "SAT Practice Test #8", "locator": "Module 2, Question 19", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT8-M1-Q20", "skill_group": "SG5", "micro_skill": "4.1", "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "In order to prevent nonnative fish species from moving freely between the Mediterranean and Red Seas, marine biologist Bella Galil has proposed that a saline lock system be installed along the Suez Canal in Egypt’s Great Bitter Lakes. The lock would increase the salinity of the lakes and <<BLANK>> a natural barrier of water most marine creatures would be unable to cross.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "creates"}, {"label": "B", "text": "create"}, {"label": "C", "text": "creating"}, {"label": "D", "text": "created"}], "correct": "B", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 60, "rationale": "B 与前面的 increase 并列，情态动词 would 之后要用原形 create。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of non-finite (untensed) verb forms in a sentence. The modal “would,” which indicates the future from a perspective in the past, should be accompanied by a non-finite plain form verb. In this choice, the non-finite plain form verb “create” is used correctly in conjunction with the non-finite plain form verb “increase” to describe what the lock would do. Choice A is incorrect b", "source": {"test": "SAT Practice Test #8", "locator": "Module 1, Question 20", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT10-M1-Q22", "skill_group": "SG5", "micro_skill": "4.1", "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "In winter, the diets of Japanese macaques, also known as snow monkeys, are influenced more by food availability than by food preference. Although the monkeys prefer to eat vegetation and land-dwelling invertebrates, those food sources may become unavailable because of extensive snow and ice cover, <<BLANK>> the monkeys to hunt for marine animals in any streams that have not frozen over.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "forces"}, {"label": "B", "text": "to force"}, {"label": "C", "text": "forcing"}, {"label": "D", "text": "forced"}], "correct": "C", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 61, "rationale": "C 用现在分词 forcing 作结果状语，主句谓语是 may become。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of finite and nonfinite verb forms within a sentence. The nonfinite present participle “forcing” is correctly used to form a participial phrase that supplements the main clause “those...cover,” describing the effects on monkeys of the lack of food sources. Choice A is incorrect because the finite present tense verb “forces” can’t be used in this way to supplement the main clau", "source": {"test": "SAT Practice Test #10", "locator": "Module 1, Question 22", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"}}, {"id": "PT5-M2-Q18", "skill_group": "SG5", "micro_skill": "4.1", "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "How did whales, once no bigger than seals, evolve to become the largest animals on Earth? Brazilian biologist Mariana Nery believes the answer might be found in whales’ DNA. In January 2023, Nery and her colleagues <<BLANK>> a study showing changes over time in four whale genes associated with body size.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "published"}, {"label": "B", "text": "publishing"}, {"label": "C", "text": "having published"}, {"label": "D", "text": "to publish"}], "correct": "A", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 49, "rationale": "A 主句需要限定动词，published 作谓语，与 In January 2023 匹配。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of verb forms within a sentence. A main clause requires a finite (tensed) verb to perform the action of the subject (in this case, Nery and her colleagues), and this choice supplies the finite past tense verb “published” to indicate that these biologists shared their findings about changes in whale genes associated with body size. Choice B is incorrect because it results in an", "source": {"test": "SAT Practice Test #5", "locator": "Module 2, Question 18", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"}}, {"id": "PT7-M1-Q19", "skill_group": "SG5", "micro_skill": "4.1", "micro_skill_name": "限定动词与非限定动词（谓语只能有一个）", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "One of the earliest known maps is a Babylonian clay tablet thought to be almost 4,500 years old. The map <<BLANK>> the area of a plot of land, shows a river valley, and includes the cardinal directions.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "describes"}, {"label": "B", "text": "describe"}, {"label": "C", "text": "have described"}, {"label": "D", "text": "are describing"}], "correct": "A", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 33, "rationale": "A 主句谓语 describes 与后面的 shows、includes 并列。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of verb forms within a sentence. The singular verb “describes” agrees in number with the singular subject “map.” Choice B is incorrect because the plural verb “describe” doesn’t agree in number with the singular subject “map.” Choice C is incorrect because the plural verb “have described” doesn’t agree in number with the singular subject “map.” Choice D is incorrect because th", "source": {"test": "SAT Practice Test #7", "locator": "Module 1, Question 19", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"}}, {"id": "PT8-M2-Q20", "skill_group": "SG6", "micro_skill": "4.3", "micro_skill_name": "过去完成时与时间界标", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "mother", "difficulty": "hard", "passage": "Formed in 1967 to foster political and economic stability within the Asia-Pacific region, the Association of Southeast Asian Nations was originally made up of five members: Thailand, the Philippines, Singapore, Malaysia, and Indonesia. By the end of the 1990s, the organization <<BLANK>> its initial membership.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "has doubled"}, {"label": "B", "text": "had doubled"}, {"label": "C", "text": "doubles"}, {"label": "D", "text": "will double"}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 43, "rationale": "B by the end of the 1990s 是过去时间界标，扩员动作在该界标之前已完成，用过去完成时 had doubled。", "distractor_notes": {"A": "现在完成时 has doubled 把锚点放在现在，与过去的界标冲突。", "C": "一般现在时 doubles 无法表达「在过去某时之前完成」。", "D": "将来时 will double 与 1990s 的时间定位冲突。"}, "official_note": ". The convention being tested is the use of verbs to express tense. In this choice, the past perfect verb “had doubled” properly indicates that the doubling of the organization’s initial membership occurred during a specific period before the present (between the organization’s founding in 1967 and the end of the 1990s). Choice A is incorrect because the present perfect verb “has doubled” doesn’t indicate that the or", "source": {"test": "SAT Practice Test #8", "locator": "Module 2, Question 20", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT7-M2-Q20", "skill_group": "SG6", "micro_skill": "4.3", "micro_skill_name": "过去完成时与时间界标", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "easy", "difficulty": "easy", "passage": "The Globe Theatre in London is a reconstruction of the famed venue where many of Shakespeare’s plays were first performed. In 1613, a prop cannon <<BLANK>> during a performance and ignited the Globe’s thatched roof. No one was hurt, but in two hours the original Globe was gone.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "malfunctions"}, {"label": "B", "text": "will malfunction"}, {"label": "C", "text": "has malfunctioned"}, {"label": "D", "text": "malfunctioned"}], "correct": "D", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 44, "rationale": "D 与 In 1613、was gone 一致，用一般过去时 malfunctioned。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of verbs to express tense. In this choice, the past tense verb “malfunctioned” is consistent with the other past tense verbs (“ignited” and “was”) used to describe the destruction of the original Globe Theatre. Choice A is incorrect because the present tense verb “malfunctions” isn’t consistent with the other past tense verbs used to describe the destruction of the original Gl", "source": {"test": "SAT Practice Test #7", "locator": "Module 2, Question 20", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"}}, {"id": "PT10-M1-Q24", "skill_group": "SG6", "micro_skill": "4.3", "micro_skill_name": "过去完成时与时间界标", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "Food and the sensation of taste are central to Monique Truong’s novels. In The Book of Salt, for example, the exiled character of Bình connects to his native Saigon through the food he prepares, while in Bitter in the Mouth, the character of Linda <<BLANK>> a form of synesthesia whereby the words she hears evoke tastes.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "experienced"}, {"label": "B", "text": "had experienced"}, {"label": "C", "text": "experiences"}, {"label": "D", "text": "will be experiencing"}], "correct": "C", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 55, "rationale": "C 小说情节描述惯用现在时，与前半句 connects 保持一致，用 experiences。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of verbs to express tense. In this choice, the present tense verb “experiences” is consistent with the other present tense verbs (e.g., “connects” and “prepares”) used to describe the events in Truong’s novels. Furthermore, it’s conventional to use the present tense when discussing a literary work. Choice A is incorrect because the past tense verb “experienced” isn’t consisten", "source": {"test": "SAT Practice Test #10", "locator": "Module 1, Question 24", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"}}, {"id": "PT7-M1-Q21", "skill_group": "SG6", "micro_skill": "4.3", "micro_skill_name": "过去完成时与时间界标", "topic_id": "T4", "topic_order": 4, "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "tier": "parallel", "difficulty": "medium", "passage": "The Dust Bowl was a period of severe drought that plagued the Great Plains of the US during the 1930s. During this time, dust storms <<BLANK>> over 100 million acres of land. They even reached as far east as New York City.", "stem": "Which choice completes the text so that it conforms to the conventions of Standard English?", "options": [{"label": "A", "text": "are affecting"}, {"label": "B", "text": "will have affected"}, {"label": "C", "text": "will affect"}, {"label": "D", "text": "affected"}], "correct": "D", "lexical_load": 2, "lexical_label": "较低", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 39, "rationale": "D 与 The Dust Bowl was、during the 1930s 一致，用一般过去时 affected。", "distractor_notes": {}, "official_note": ". The convention being tested is the use of verbs to express tense in a sentence. In this choice, the past tense verb “affected,” used in conjunction with the phrase “during this time,” correctly indicates that the dust storms occurred in the 1930s. Choice A is incorrect because the present progressive tense verb “are affecting” doesn’t indicate that the dust storms occurred in the 1930s. Choice B is incorrect becaus", "source": {"test": "SAT Practice Test #7", "locator": "Module 1, Question 21", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"}}, {"id": "PT8-M2-Q29", "skill_group": "SG7", "micro_skill": "7.1", "micro_skill_name": "转折与对比", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "mother", "difficulty": "hard", "passage": "At two weeks old, the time their critical socialization period begins, wolves can smell but cannot yet see or hear. Domesticated dogs,<<BLANK>> can see, hear, and smell by the end of two weeks. This relative lack of sensory input may help explain why wolves behave so differently around humans than dogs do: from a very young age, wolves are more wary and less exploratory.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "in other words,"}, {"label": "B", "text": "for instance,"}, {"label": "C", "text": "by contrast,"}, {"label": "D", "text": "accordingly,"}], "correct": "C", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 64, "rationale": "C by contrast 标明后句（狗两周内能看能听能嗅）与前句（狼同年龄只能嗅）构成对照。", "distractor_notes": {"A": "in other words 表示同义改写，两句并非同义。", "B": "for instance 表示举例，狗并不是狼的例子。", "D": "accordingly 表示结果，狗的能力并非狼的能力造成的结果。"}, "official_note": ". “By contrast” logically signals that the information in this sentence—that dogs can see, hear, and smell by the end of two weeks— contrasts with the preceding information (that wolves can smell but not see or hear at the same age). Choice A is incorrect because “in other words” illogically signals that the information about domesticated dogs in this sentence paraphrases the information about wolves in the previous ", "source": {"test": "SAT Practice Test #8", "locator": "Module 2, Question 29", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT5-M1-Q28", "skill_group": "SG7", "micro_skill": "7.1", "micro_skill_name": "转折与对比", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "easy", "difficulty": "easy", "passage": "Historians agree that the jazz pianist Jelly Roll Morton was exaggerating when he claimed to have invented jazz music. No one can deny, <<BLANK>> that Morton’s innovative compositions and remarkable improvisational skills helped shape jazz as a genre during its early years.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "therefore,"}, {"label": "B", "text": "in the second place,"}, {"label": "C", "text": "in other words,"}, {"label": "D", "text": "though,"}], "correct": "D", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 41, "rationale": "D though 作插入语表示让步转折：不能否认 Morton 的贡献确实塑造了早期爵士。", "distractor_notes": {}, "official_note": ". “Though” logically signals that the claim in the sentence—that Morton’s improvisational skills helped shape jazz as a genre during its early years (“No one can deny” it)—is true despite the previous information about Morton’s exaggerated claim to have invented jazz. Choice A is incorrect because “therefore” illogically signals that the claim in the sentence is a result of the previous information about Morton’s cla", "source": {"test": "SAT Practice Test #5", "locator": "Module 1, Question 28", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"}}, {"id": "PT8-M2-Q30", "skill_group": "SG7", "micro_skill": "7.1", "micro_skill_name": "转折与对比", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "parallel", "difficulty": "medium", "passage": "Upon first approaching artist Kurt Wenner’s Dies Irae, a colorful scene painted on the surface of a cobblestone street in Mantua, Italy, one might assume a deep hole filled with life-sized, classically styled sculptures had opened up in the street. <<BLANK>> by expertly applying the principles of perspective, Wenner created merely the illusion of depth.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "Additionally,"}, {"label": "B", "text": "On the contrary,"}, {"label": "C", "text": "As a result,"}, {"label": "D", "text": "Next,"}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 52, "rationale": "B On the contrary 标明后句「只是错觉」与前句「以为街上有个深洞」正好相反。", "distractor_notes": {}, "official_note": ". “On the contrary” logically signals that the information in this sentence—that Dies Irae’s appearance of depth is merely an illusion—contrasts with the previous statement about a viewer’s possible assumption regarding the street painting. Choice A is incorrect because “additionally” illogically signals that this sentence is simply additional information about a viewer’s possible assumption regarding the street pain", "source": {"test": "SAT Practice Test #8", "locator": "Module 2, Question 30", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}, {"id": "PT10-M1-Q30", "skill_group": "SG8", "micro_skill": "7.2", "micro_skill_name": "因果与结果", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "mother", "difficulty": "hard", "passage": "If the formation of Earth’s mantle had been purely a product of core differentiation—whereby heavier elements sink toward the core and lighter elements rise—the upper mantle would be depleted of heavy siderophile elements. Siderophiles are much more abundant in the mantle than predicted in that model, however. <<BLANK>> extraterrestrial material containing siderophiles, likely from asteroid or comet impacts, almost certainly accreted to Earth following core differentiation.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "That said,"}, {"label": "B", "text": "Hence,"}, {"label": "C", "text": "For example,"}, {"label": "D", "text": "Likewise,"}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 67, "rationale": "B Hence 标明后句结论由前两句推出：地幔亲铁元素比模型预测的更丰富，所以必然有地外物质加入。", "distractor_notes": {"A": "that said 表示让步或例外，这里不是例外而是推论。", "C": "for example 表示举例，后句是结论不是例子。", "D": "likewise 表示类比，两句不是并列同类关系。"}, "official_note": ". “Hence” correctly signals that the claim in this sentence regarding extraterrestrial material follows logically from the information in the previous sentences. The previous sentences establish that siderophile elements in the mantle are more abundant than predicted in the core- differentiation model. This sentence claims, logically, that these elements came from extraterrestrial material that accreted to Earth afte", "source": {"test": "SAT Practice Test #10", "locator": "Module 1, Question 30", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-answers-digital.pdf"}}, {"id": "PT5-M1-Q27", "skill_group": "SG8", "micro_skill": "7.2", "micro_skill_name": "因果与结果", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "easy", "difficulty": "easy", "passage": "Celebrated Tewa potter Maria Martinez (1887–1980) made her signature all-black ceramic vessels using a heating technique called reduction firing. This technique involves smothering the flame surrounding the clay vessel. <<BLANK>> the vessel takes on a shiny, black hue.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "On the contrary,"}, {"label": "B", "text": "For example,"}, {"label": "C", "text": "Previously,"}, {"label": "D", "text": "As a result,"}], "correct": "D", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 35, "rationale": "D As a result 标明后句（陶器变黑）是前句还原烧制的结果。", "distractor_notes": {}, "official_note": ". “As a result” logically signals that the information in this sentence—the vessel turning black—is a result of the heating technique discussed in the previous sentence. Choice A is incorrect because “on the contrary” illogically signals that the information in this sentence directly opposes the heating technique in the previous sentence. Instead, the vessel turns black as a result of that technique. Choice B is inco", "source": {"test": "SAT Practice Test #5", "locator": "Module 1, Question 27", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-answers-digital.pdf"}}, {"id": "PT9-M1-Q29", "skill_group": "SG8", "micro_skill": "7.2", "micro_skill_name": "因果与结果", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "parallel", "difficulty": "medium", "passage": "The more diverse and wide ranging an animal’s behaviors, the larger and more energy demanding the animal’s brain tends to be. <<BLANK>> from an evolutionary perspective, animals that perform only basic actions should allocate fewer resources to growing and maintaining brain tissue. The specialized subtypes of ants within colonies provide an opportunity to explore this hypothesis.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "Subsequently,"}, {"label": "B", "text": "Besides,"}, {"label": "C", "text": "Nevertheless,"}, {"label": "D", "text": "Thus,"}], "correct": "D", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 56, "rationale": "D Thus 标明后句是由前句原理推出的推论：只做基本动作的动物应少分配脑组织资源。", "distractor_notes": {}, "official_note": ". “Thus” logically signals that the claim in this sentence—that animals performing only basic actions should allocate relatively few resources to their brain tissue—is a consequence of the previous sentence’s claim about the energy demands of animal brains (namely, that the more diverse an animal’s behaviors, the more energy its brain needs). Choice A is incorrect because “subsequently” illogically signals that the c", "source": {"test": "SAT Practice Test #9", "locator": "Module 1, Question 29", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"}}, {"id": "PT9-M1-Q28", "skill_group": "SG9", "micro_skill": "7.3", "micro_skill_name": "递进与补充", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "mother", "difficulty": "hard", "passage": "Some members of the US Supreme Court have resisted calls to televise the court’s oral arguments, concerned that the participants would be tempted to perform for the cameras (and thus lower the quality of the discourse). <<BLANK>> the justices worry that most viewers would not even watch the full deliberations, only short clips that could be misinterpreted and mischaracterized.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "However,"}, {"label": "B", "text": "Additionally,"}, {"label": "C", "text": "In comparison,"}, {"label": "D", "text": "For example,"}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 2, "syntax_label": "较低", "word_count": 59, "rationale": "B Additionally 标明后句补充了大法官们的第二重担忧（观众只看被曲解的片段），与前一重担忧同向叠加。", "distractor_notes": {"A": "however 表示转折，但两句担忧是同向的。", "C": "in comparison 表示比较，这里没有可比对象。", "D": "for example 表示举例，后句不是前句的例子。"}, "official_note": ". “Additionally” logically signals that the claim in this sentence—that some Supreme Court justices worry that viewers (of televised court arguments) would watch only short, misleading clips—adds to the information in the previous sentence. Specifically, the previous sentence indicates one concern raised by those opposed to televising the court’s oral arguments, and the claim that follows indicates a second, addition", "source": {"test": "SAT Practice Test #9", "locator": "Module 1, Question 28", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-answers-digital.pdf"}}, {"id": "PT6-M1-Q29", "skill_group": "SG9", "micro_skill": "7.3", "micro_skill_name": "递进与补充", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "easy", "difficulty": "easy", "passage": "The Inca of South America used intricately knotted string devices called quipus to record countable information, like population data and payments. <<BLANK>> they may have used quipus to record more complex information, like stories and myths, according to researchers.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "As a result,"}, {"label": "B", "text": "In other words,"}, {"label": "C", "text": "In addition,"}, {"label": "D", "text": "For example,"}], "correct": "C", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 39, "rationale": "C In addition 标明后句补充了 quipus 的另一种用途（记录故事与神话）。", "distractor_notes": {}, "official_note": ". “In addition” logically signals that the claim in this sentence—that the Inca of South America may have used quipus to record more complex information—is an additional point related to the previous statement about the Inca using quipus to record countable information. Choice A is incorrect because “as a result” illogically signals that the claim in the sentence is a consequence or result of the previous statement a", "source": {"test": "SAT Practice Test #6", "locator": "Module 1, Question 29", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"}}, {"id": "PT7-M1-Q27", "skill_group": "SG9", "micro_skill": "7.3", "micro_skill_name": "递进与补充", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "parallel", "difficulty": "medium", "passage": "Guard cells are specialized cells that are part of a plant’s pores. These cells help regulate the amount of carbon dioxide a plant takes in. <<BLANK>> they help regulate a plant’s water loss.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "Additionally,"}, {"label": "B", "text": "Previously,"}, {"label": "C", "text": "In conclusion,"}, {"label": "D", "text": "Instead,"}], "correct": "A", "lexical_load": 3, "lexical_label": "中", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 30, "rationale": "A Additionally 标明后句补充 guard cells 的第二项功能：调节水分流失。", "distractor_notes": {}, "official_note": ". “Additionally” logically signals that guard cells’ role in regulating water loss is an additional function of these specialized plant cells that is separate from the function of regulating carbon dioxide intake. Choice B is incorrect because “previously” illogically signals that the activity described in this sentence occurs earlier in a chronological sequence of events SAT ANSWER EXPLANATIONS n READING AND WRITING", "source": {"test": "SAT Practice Test #7", "locator": "Module 1, Question 27", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"}}, {"id": "PT6-M2-Q29", "skill_group": "SG9", "micro_skill": "7.3", "micro_skill_name": "递进与补充", "topic_id": "T7", "topic_order": 7, "official_domain": "Expression of Ideas", "official_skill": "Transitions", "tier": "parallel", "difficulty": "medium", "passage": "Biographer Michael Gorra notes that the novelist Henry James “lived in a world of second thoughts,” frequently tinkering with his novels and stories after their initial publication. However, the differences between the 1881 first edition and the 1908 edition of his novel A Portrait of a Lady are extreme, even by James’s standards; <<BLANK>> some critics regard the two editions as two different novels altogether.", "stem": "Which choice completes the text with the most logical transition?", "options": [{"label": "A", "text": "by contrast,"}, {"label": "B", "text": "in fact,"}, {"label": "C", "text": "nevertheless,"}, {"label": "D", "text": "in other words,"}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 60, "rationale": "B in fact 标明后句是对「差异极大」这一判断的强化确认。", "distractor_notes": {}, "official_note": ". “In fact” logically signals that the critics’ claim at the end of this sentence—that the two editions are essentially two different novels altogether—offers additional emphasis in support of the previous claim that the differences between the editions are extreme. Choice A is incorrect because “by contrast” illogically signals that the claim at the end of this sentence contrasts with the previous claim about the di", "source": {"test": "SAT Practice Test #6", "locator": "Module 2, Question 29", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"}}, {"id": "PT6-M2-Q30", "skill_group": "SG10", "micro_skill": "8.2", "micro_skill_name": "差异／相似关系的精确表达", "topic_id": "T8", "topic_order": 8, "official_domain": "Expression of Ideas", "official_skill": "Rhetorical Synthesis", "tier": "mother", "difficulty": "hard", "passage": "While researching a topic, a student has taken the following notes: • In World War I, US soldiers who were members of the Choctaw Nation in Oklahoma participated in the Choctaw Code Talkers program. • The Choctaw Code Talkers were trained to relay coded military information in their native language. • In World War II, the US Army recruited Navajo (Diné) soldiers to transmit coded messages in their native language. • These soldiers were known as the Navajo Code Talkers.", "stem": "The student wants to emphasize a similarity between the Choctaw Code Talkers and the Navajo Code Talkers. Which choice most effectively uses relevant information from the notes to accomplish this goal?", "options": [{"label": "A", "text": "US soldiers who were members of the Choctaw Nation in Oklahoma used their native language to relay coded information."}, {"label": "B", "text": "In World War II, one group of Navajo (Diné) soldiers was known as the Navajo Code Talkers."}, {"label": "C", "text": "Both the Choctaw Code Talkers and the Navajo Code Talkers transmitted coded military messages in the soldiers’ native languages."}, {"label": "D", "text": "The Choctaw Code Talkers, not the Navajo Code Talkers, served in World War I."}], "correct": "C", "lexical_load": 4, "lexical_label": "较高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 73, "rationale": "C 同时点到 Choctaw 与 Navajo 两组人，并点出共同点：都用母语传递编码军情，符合「强调相似」的目标。", "distractor_notes": {"A": "只讲 Choctaw 一组，无法完成「两者相似」的比较目标。", "B": "只讲 Navajo 一组，同样缺一半对象。", "D": "强调两组「不同」（服役于不同战争），与目标的「相似」相反。"}, "official_note": ". The sentence emphasizes a similarity between the Choctaw Code Talkers and the Navajo Code Talkers by explaining that both groups used their native languages to transmit coded messages for the military. 33 SAT PRACTICE TEST #6 ANSWER EXPLANATIONS SAT ANSWER EXPLANATIONS n READING AND WRITING: MODULE 2 Choice A is incorrect. The sentence describes the Choctaw Code Talkers; it doesn’t emphasize a similarity between th", "source": {"test": "SAT Practice Test #6", "locator": "Module 2, Question 30", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"}}, {"id": "PT7-M1-Q30", "skill_group": "SG10", "micro_skill": "8.2", "micro_skill_name": "差异／相似关系的精确表达", "topic_id": "T8", "topic_order": 8, "official_domain": "Expression of Ideas", "official_skill": "Rhetorical Synthesis", "tier": "easy", "difficulty": "easy", "passage": "While researching a topic, a student has taken the following notes: • The Royal Alcázar of Seville is a historic royal palace in Andalucía, Spain. • The palace is famous for its intricate tilework. • The palace features majolica and arista tiles. • In the majolica style, designs are painted directly on the ceramic tiles. • In the arista style, designs are stamped into the ceramic tiles. The student wants to contrast the two styles of tiles.", "stem": "Which choice most effectively uses relevant information from the notes to accomplish this goal?", "options": [{"label": "A", "text": "Tiles in the majolica and arista styles can be found in the Royal Alcázar of Seville in Andalucía, Spain."}, {"label": "B", "text": "Featuring tiles in the majolica and arista styles, the Royal Alcázar of Seville in Spain is famous for its intricate tilework."}, {"label": "C", "text": "In the arista style, designs are stamped into the ceramic tiles, whereas in the majolica style, the designs are painted directly on them."}, {"label": "D", "text": "Among the famous tilework of the Royal Alcázar of Seville are majolica style tiles, made by painting designs directly on the ceramic tiles."}], "correct": "C", "lexical_load": 3, "lexical_label": "中", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 70, "rationale": "C 用 whereas 把 arista（图案压印）与 majolica（图案手绘）并列对照，完成「对比两种风格」的目标。", "distractor_notes": {}, "official_note": ". The sentence contrasts the two styles of tiles, noting that tiles in the arista style have designs stamped into them, whereas tiles in the majolica style have designs painted directly on them. Choice A is incorrect because the sentence indicates that the two styles of tile can be found in the same location; it doesn’t contrast the two styles of tile. Choice B is incorrect because the sentence indicates that the Roy", "source": {"test": "SAT Practice Test #7", "locator": "Module 1, Question 30", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"}}, {"id": "PT6-M2-Q31", "skill_group": "SG10", "micro_skill": "8.2", "micro_skill_name": "差异／相似关系的精确表达", "topic_id": "T8", "topic_order": 8, "official_domain": "Expression of Ideas", "official_skill": "Rhetorical Synthesis", "tier": "parallel", "difficulty": "medium", "passage": "While researching a topic, a student has taken the following notes: • Meteorites found on Earth are divided into two categories. • A meteorite that was observed falling to Earth before being recovered is known as a meteorite fall. • All other meteorites found on Earth are known as meteorite finds. • There have been about 1,200 recorded meteorite falls. • There have been over 60,000 recorded meteorite finds. The student wants to contrast the number of meteorite falls with the number of meteorite finds.", "stem": "Which choice most effectively uses relevant information from the notes to accomplish this goal?", "options": [{"label": "A", "text": "A meteorite that was observed falling to Earth before being recovered is known as a meteorite fall; all others are known as meteorite finds."}, {"label": "B", "text": "Meteorites found on Earth are divided into two categories: meteorite falls and meteorite finds."}, {"label": "C", "text": "There have been about 1,200 recorded meteorite falls, or meteorites observed falling to Earth."}, {"label": "D", "text": "While there have been only about 1,200 recorded meteorite falls, there have been over 60,000 meteorite finds."}], "correct": "D", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 74, "rationale": "D 用 while 把 1,200 与 60,000 两个数字并置，形成数量对比。", "distractor_notes": {}, "official_note": ". The sentence contrasts the number of meteorite falls with the number of meteorite finds, noting that there have been over 60,000 meteorite finds but only about 1,200 recorded meteorite falls. Choice A is incorrect. While the sentence explains the difference between meteorite falls and meteorite finds, it doesn’t contrast the number of meteorite falls and meteorite finds. Choice B is incorrect. The sentence indicate", "source": {"test": "SAT Practice Test #6", "locator": "Module 2, Question 31", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-answers-digital.pdf"}}, {"id": "PT7-M1-Q31", "skill_group": "SG10", "micro_skill": "8.2", "micro_skill_name": "差异／相似关系的精确表达", "topic_id": "T8", "topic_order": 8, "official_domain": "Expression of Ideas", "official_skill": "Rhetorical Synthesis", "tier": "parallel", "difficulty": "medium", "passage": "While researching a topic, a student has taken the following notes: • Musicians around the world have used protest songs to raise awareness about human rights violations. • US folk singer Aunt Molly Jackson released the protest song “Poor Miner’s Farewell” in 1932. • It exposed the unlivable wages and dangerous working conditions coal miners faced in Kentucky during the 1920s and 1930s. • South African singer-songwriter Hugh Masekela released the protest song “Bring Him Back Home” in 1987. • It called on the South African government to free Nelson Mandela, an anti-apartheid leader who’d been unjustly imprisoned. The student wants to contrast the song “Poor Miner’s Farewell” with the song “Bring Him Back Home.”", "stem": "Which choice most effectively uses relevant information from the notes to accomplish this goal?", "options": [{"label": "A", "text": "The songs “Poor Miner’s Farewell” and “Bring Him Back Home” both raised awareness about human rights violations."}, {"label": "B", "text": "While both are protest songs, “Poor Miner’s Farewell” is about coal miners in Kentucky, whereas “Bring Him Back Home” is about the anti-apartheid leader Nelson Mandela."}, {"label": "C", "text": "Hugh Masekela’s song “Bring Him Back Home,” released in 1987, called on the South African government to free Nelson Mandela."}, {"label": "D", "text": "Released in 1932 by Aunt Molly Jackson, the song “Poor Miner’s Farewell” was a protest against the unlivable wages and dangerous working conditions faced by Kentucky coal miners."}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 104, "rationale": "B 用 whereas 对比两首歌的题材（肯塔基煤矿工人 vs 南非曼德拉）。", "distractor_notes": {}, "official_note": ". The sentence contrasts the two songs, noting that “Poor Miner’s Farewell” is about coal miners in Kentucky, whereas “Bring Him Back Home” is about Nelson Mandela. Choice A is incorrect. The sentence emphasizes a similarity between “Poor Miner’s Farewell” and “Bring Him Back Home”; it doesn’t contrast the two songs. Choice C is incorrect. While the sentence provides a description of the song “Bring Him Back Home,” i", "source": {"test": "SAT Practice Test #7", "locator": "Module 1, Question 31", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-answers-digital.pdf"}}, {"id": "PT8-M2-Q32", "skill_group": "SG10", "micro_skill": "8.2", "micro_skill_name": "差异／相似关系的精确表达", "topic_id": "T8", "topic_order": 8, "official_domain": "Expression of Ideas", "official_skill": "Rhetorical Synthesis", "tier": "parallel", "difficulty": "medium", "passage": "While researching a topic, a student has taken the following notes: • Some sandstone arches in Utah’s Arches National Park have been defaced by tourists’ carvings. • Park rangers can smooth away some carvings using power grinders. • For deep carvings, power grinding is not always feasible because it can greatly alter or damage the rock. • Park rangers can use an infilling technique, which involves filling in carvings with ground sandstone and a bonding agent. • This technique is minimally invasive.", "stem": "The student wants to explain an advantage of the infilling technique. Which choice most effectively uses relevant information from the notes to accomplish this goal?", "options": [{"label": "A", "text": "To remove carvings from sandstone arches in Utah’s Arches National Park, power grinding is not always feasible."}, {"label": "B", "text": "Filling in carvings with ground sandstone and a bonding agent is less invasive than smoothing them away with a power grinder, which can greatly alter or damage the sandstone arches."}, {"label": "C", "text": "Park rangers can use a power grinding technique to smooth away carvings or fill them in with ground sandstone and a bonding agent."}, {"label": "D", "text": "As methods for removing carvings from sandstone, power grinding and infilling differ in their level of invasiveness. STOP If you finish before time is called, you may check your work on this module only. Do not turn to any other module in the test."}], "correct": "B", "lexical_load": 5, "lexical_label": "高", "syntactic_complexity": 1, "syntax_label": "低", "word_count": 74, "rationale": "B 点明 infilling 的优势（比电动打磨侵入性更小），并与 power grinding 对照。", "distractor_notes": {}, "official_note": ". The sentence effectively explains an advantage of infilling: it’s less invasive than using a power grinder. Choice A is incorrect. The sentence identifies a disadvantage of power grinding; it doesn’t explain an advantage of infilling. Choice C is incorrect. The sentence identifies the two techniques park rangers use; it doesn’t explain an advantage of infilling. Choice D is incorrect. The sentence indicates that po", "source": {"test": "SAT Practice Test #8", "locator": "Module 2, Question 32", "pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf", "answer_pdf": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-answers-digital.pdf"}}];
+
+const TAXONOMY = {"topics": [{"id": "T1", "name": "句子结构与边界", "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "order": 1, "skills": [{"id": "1.1", "name": "逗号粘连（comma splice）", "active": true}, {"id": "1.2", "name": "融合句（run-on）", "active": false}, {"id": "1.3", "name": "逗号＋并列连词连接主句", "active": true}, {"id": "1.4", "name": "分号／句号连接独立句", "active": true}, {"id": "1.5", "name": "从属从句与主句的边界", "active": false}]}, {"id": "T2", "name": "标点功能", "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "order": 2, "skills": [{"id": "2.1", "name": "冒号引出解释与列举", "active": true}, {"id": "2.2", "name": "破折号成对包裹补充成分", "active": false}, {"id": "2.3", "name": "非限制性补充成分的逗号", "active": false}, {"id": "2.4", "name": "复杂系列中的分号", "active": false}, {"id": "2.5", "name": "连接副词 however／though 的标点", "active": true}]}, {"id": "T3", "name": "主谓一致", "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "order": 3, "skills": [{"id": "3.1", "name": "插入语／长修饰语干扰的主谓一致", "active": true}, {"id": "3.2", "name": "复合主语与就近一致", "active": false}, {"id": "3.3", "name": "倒装句与存在句的一致", "active": false}, {"id": "3.4", "name": "不定代词与数量短语的一致", "active": false}]}, {"id": "T4", "name": "动词形式与时态", "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "order": 4, "skills": [{"id": "4.1", "name": "限定动词与非限定动词（谓语只能有一个）", "active": true}, {"id": "4.2", "name": "分词短语作修饰成分", "active": false}, {"id": "4.3", "name": "过去完成时与时间界标", "active": true}, {"id": "4.4", "name": "段落内时态一致", "active": false}]}, {"id": "T5", "name": "代词与限定词", "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "order": 5, "skills": [{"id": "5.1", "name": "代词与先行词一致", "active": false}, {"id": "5.2", "name": "代词格与指代不明", "active": false}, {"id": "5.3", "name": "限定词与所有格限定词", "active": false}]}, {"id": "T6", "name": "修饰语与平行结构", "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "order": 6, "skills": [{"id": "6.1", "name": "悬垂修饰语", "active": false}, {"id": "6.2", "name": "修饰语位置与被修饰对象", "active": false}, {"id": "6.3", "name": "平行结构", "active": false}]}, {"id": "T7", "name": "句间逻辑连接", "official_domain": "Expression of Ideas", "official_skill": "Transitions", "order": 7, "skills": [{"id": "7.1", "name": "转折与对比", "active": true}, {"id": "7.2", "name": "因果与结果", "active": true}, {"id": "7.3", "name": "递进与补充", "active": true}, {"id": "7.4", "name": "举例与具体化", "active": false}, {"id": "7.5", "name": "时间顺序与阶段转换", "active": false}]}, {"id": "T8", "name": "信息价值与取舍", "official_domain": "Expression of Ideas", "official_skill": "Rhetorical Synthesis", "order": 8, "skills": [{"id": "8.1", "name": "按写作目标筛选信息", "active": false}, {"id": "8.2", "name": "差异／相似关系的精确表达", "active": true}, {"id": "8.3", "name": "冗余与简洁性", "active": false}]}], "rule_cards": {"1.3": "两个主句之间只有三种合法接法：①逗号＋并列连词（for/and/but/or/yet/so）；②分号；③句号另起一句。只有逗号没有连词＝逗号粘连；连词和标点都没有＝融合句。", "1.4": "两个完整句子之间必须出现边界标记：句号、分号、问号或感叹号。逗号不具备切断两个独立句的能力。", "2.1": "冒号的作用是「预告」：后面必须是对前面的解释、展开或清单，且冒号前必须是完整主句。冒号不能用来替代逗号连接两个从句。", "2.5": "however／though 这类连接副词不是连词，不能靠它把两个主句粘在一起；它作插入语时要用一对逗号（或分号＋逗号）与两侧成分隔开。", "3.1": "找主语要穿过三层干扰：介词短语、同位语、分词短语。谓语只看中心名词的单复数。", "4.1": "一个主句只能有一个限定谓语动词。第二个动作如果出现在补充说明里，必须降级为非限定形式（-ing／-ed／to do）。", "4.3": "遇到 by the end of / by 1990 / before that 这类过去时间界标，先判断动作是否在界标之前已完成；是则用过去完成时 had done。", "7.1": "转折题的判据只有一条：后句是否否定、反转或对照前句。同义改写（in other words）、举例（for instance）、结果（accordingly）都不算转折。", "7.2": "因果题要求后句能由前句「推出来」。如果后句只是补充一条并列信息，就不是因果。", "7.3": "递进题里，后句在同一方向上追加新信息；如果后句是对前句的举例或反例，就不是递进。", "8.2": "先圈出目标动词：emphasize／contrast／explain an advantage。对比类选项必须同时出现两个对象并点明差异；只讲一个对象的选项再正确也不完成任务。"}};
+
+const SELFCHECK = {"default": {"prompt": "这次选错，更接近下面哪一种？", "options": [{"value": "A", "label": "有几个词我不确定意思或词性", "hint": "词汇负荷：词义/词性识别拖慢了我"}, {"value": "B", "label": "句子太长，我没拆开结构", "hint": "句法解析：主句、从句、补充成分没分清"}, {"value": "C", "label": "这条语法规则我本来就不熟", "hint": "核心规则：不知道该用哪种标点/形式"}, {"value": "D", "label": "我没判清两句之间的逻辑关系", "hint": "逻辑关系：转折/因果/递进没看出来"}]}, "1.3": {"prompt": "这道题你没选对，下面哪种更接近你当时的卡点？", "options": [{"value": "A", "label": "句子里有几个词我不确定意思", "hint": "比如 Alvarez theory、siderophile 这类词"}, {"value": "B", "label": "我没看出这里是两个完整句子", "hint": "句子太长，主句边界没切出来"}, {"value": "C", "label": "我不知道「逗号＋并列连词」这条规则", "hint": "只记得要加逗号，不知道还得有 and/but"}, {"value": "D", "label": "我没判清前后两句是转折还是因果", "hint": "所以连词选错"}]}, "1.4": {"prompt": "这道题没选对，你更接近哪种情况？", "options": [{"value": "A", "label": "句子里的词我不太熟，读得慢", "hint": "读到一半就忘了前半句在说什么"}, {"value": "B", "label": "我没意识到这里是句子边界", "hint": "把两个句子当成一个在读"}, {"value": "C", "label": "我不知道句号/分号在这里必须出现", "hint": "靠逗号硬连两个句子"}, {"value": "D", "label": "我没看清后一句和前一句的逻辑关系", "hint": "所以不知道该不该断句"}]}, "2.1": {"prompt": "冒号这一题，你当时的卡点更接近哪一个？", "options": [{"value": "A", "label": "冒号前后的词我有一半不认识", "hint": "读不懂后面到底在解释什么"}, {"value": "B", "label": "我没看出冒号后面是对前面的展开", "hint": "把两句当成并列在理解"}, {"value": "C", "label": "我不知道冒号可以这样用（或不能这样用）", "hint": "只记得冒号是列举，不知道还能引出解释"}, {"value": "D", "label": "我没判断出后面是在解释还是转折", "hint": "逻辑关系没定，标点就选不准"}]}, "2.5": {"prompt": "however / though 这类词，你当时是怎么处理的？", "options": [{"value": "A", "label": "我没认出 however 是连接副词，不是连词", "hint": "以为它能像 but 一样直接连两句"}, {"value": "B", "label": "我看不出 however 后面那一大串是补充成分", "hint": "结构没拆开，逗号就不知道该放哪"}, {"value": "C", "label": "我不知道「一对逗号／分号＋逗号」的处理方式", "hint": "规则本身不熟"}, {"value": "D", "label": "我知道规则，但没判清这里的转折落点", "hint": "逻辑关系判断错"}]}, "3.1": {"prompt": "主谓一致这题，你当时是被什么带偏的？", "options": [{"value": "A", "label": "主语前后的词我不熟，读不出哪个是主语", "hint": "词汇负荷影响定位"}, {"value": "B", "label": "主语和谓语之间插了太长的一段，我断了线", "hint": "同位语／分词短语把我绕进去了"}, {"value": "C", "label": "我知道规则，但没找到真正的主语中心词", "hint": "规则会，执行时找错主语"}, {"value": "D", "label": "我看错了句子想表达的单复数含义", "hint": "比如把 accomplishments 当单数"}]}, "4.1": {"prompt": "动词形式这题，你的卡点在哪一层？", "options": [{"value": "A", "label": "句子里有几个动词我不确定是谓语还是分词", "hint": "词形相近，读起来糊"}, {"value": "B", "label": "句子结构太复杂，我没数清有几个主句", "hint": "拆句失败"}, {"value": "C", "label": "我不知道「一个主句只能有一个限定动词」", "hint": "规则不熟"}, {"value": "D", "label": "我误以为这里要表达因果或结果关系", "hint": "逻辑判断影响了形式选择"}]}, "4.3": {"prompt": "时态这题，你当时是怎么判断的？", "options": [{"value": "A", "label": "时间词我看到了，但句子读得慢没抓住", "hint": "by the end of the 1990s 被我读过去了"}, {"value": "B", "label": "句子太长，我没看出动作发生在哪个时间点", "hint": "结构没拆开"}, {"value": "C", "label": "我不知道过去完成时要用在这个位置", "hint": "规则不熟"}, {"value": "D", "label": "我没判清前后动作的先后关系", "hint": "逻辑时间线没理清"}]}, "7.1": {"prompt": "这道过渡词题，你当时是怎么排除的？", "options": [{"value": "A", "label": "有几个过渡词我不确定确切意思", "hint": "比如 accordingly、in other words"}, {"value": "B", "label": "两句太长，我没抓住它们之间的关系", "hint": "读到后句忘了前句"}, {"value": "C", "label": "我知道词义，但没判断出这里是转折", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我是按语感选的，没有回看前一句", "hint": "缺少回看习惯"}]}, "7.2": {"prompt": "因果类过渡词，你当时是怎么判断的？", "options": [{"value": "A", "label": "过渡词本身我不太确定意思", "hint": "hence、thus、accordingly 分不清"}, {"value": "B", "label": "前两句信息太多，我没接上后句的推论", "hint": "结构／信息负荷问题"}, {"value": "C", "label": "我没意识到后句是由前句推出来的", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我把它当成了举例或补充", "hint": "关系类型误判"}]}, "7.3": {"prompt": "递进类过渡词，你当时的判断依据是什么？", "options": [{"value": "A", "label": "几个过渡词意思我不确定", "hint": "additionally / in fact / moreover 的差别"}, {"value": "B", "label": "句子信息量大，我没读完就选了", "hint": "负荷问题"}, {"value": "C", "label": "我没判断出后句是同一方向的补充", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我把补充当成了转折", "hint": "关系类型误判"}]}, "8.2": {"prompt": "信息取舍这题，你当时是怎么选掉的？", "options": [{"value": "A", "label": "笔记里有些词我不太确定，读得慢", "hint": "词汇负荷"}, {"value": "B", "label": "选项太长，我没逐项比对目标", "hint": "信息负荷／结构"}, {"value": "C", "label": "我没按题干的目标（对比/强调）去筛信息", "hint": "目标意识缺失"}, {"value": "D", "label": "我看不出哪一项同时点到了两个对象", "hint": "对比关系的表达没抓住"}]}};
+
+/* ---------- js/ui.js ---------- */
+/** ui.js —— 通用渲染工具：转义、题干标记、标签、提示 */
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/** 把题干里的 <<BLANK>> / <<U>>…<</U>> / • 笔记列表渲染成 HTML */
+function passageHtml(text) {
+  if (!text) return "";
+  const mark = (s) =>
+    s
+      .replace(/&lt;&lt;BLANK&gt;&gt;/g, '<span class="blank">blank</span>')
+      .replace(/&lt;&lt;U&gt;&gt;/g, "<u>")
+      .replace(/&lt;&lt;\/U&gt;&gt;/g, "</u>");
+
+  if (text.includes("•")) {
+    const idx = text.indexOf("•");
+    const intro = text.slice(0, idx).trim();
+    const items = text.slice(idx).split("•").map((x) => x.trim()).filter(Boolean);
+    return `<div class="passage">${mark(esc(intro))}<ul class="notes">${items
+      .map((i) => `<li>${mark(esc(i))}</li>`)
+      .join("")}</ul></div>`;
+  }
+  return `<div class="passage">${mark(esc(text))}</div>`;
+}
+
+function meter(score, label, color = "blue") {
+  const dots = Array.from({ length: 5 }, (_, i) => i + 1);
+  return `<span class="meter" title="${esc(label)}">${dots
+    .map((d) => `<i class="${d <= score ? "on " + color : ""}"></i>`)
+    .join("")}</span>`;
+}
+
+const fmtSec = (ms) => (ms / 1000).toFixed(1);
+const pct = (v) => (v === null || v === undefined ? "—" : `${Math.round(v * 100)}%`);
+const clock = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+
+let toastEl;
+function toast(msg) {
+  if (!toastEl) {
+    toastEl = document.createElement("div");
+    toastEl.className = "toast";
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+}
+
+const tierLabel = (t) => ({ mother: "母题", easy: "降维变体", parallel: "平行新题" }[t] || t);
+const badge = (kind, text) => `<span class="badge ${kind}">${esc(text)}</span>`;
+
+/** 把归因标签（可能是英文键，也可能是中文最终标签）统一归到 4 个病理桶 */
+function pathBucket(label) {
+  const s = String(label || "");
+  const raw = { core_rule: "core_rule", logic: "logic", lexical: "lexical", syntax: "syntax", lexical_or_syntax: "mixed" }[s];
+  if (raw === "core_rule") return { key: "core_rule", name: "核心规则不会", note: "规则本身没建立，降级也救不了" };
+  if (raw === "logic") return { key: "logic", name: "逻辑关系误判", note: "句间关系读反或读不出" };
+  if (raw === "mixed") return { key: "mixed", name: "词汇 + 句法（未分离）", note: "两项负荷同时超标" };
+  if (raw === "lexical") return { key: "lexical", name: "词汇卡壳", note: "词义/词性不认识导致读偏" };
+  if (raw === "syntax") return { key: "syntax", name: "句法断层", note: "长句结构拆不开" };
+  if (s.includes("核心规则")) return { key: "core_rule", name: "核心规则不会", note: "规则本身没建立，降级也救不了" };
+  if (s.includes("逻辑")) return { key: "logic", name: "逻辑关系误判", note: "句间关系读反或读不出" };
+  if (s.includes("词汇") && s.includes("长难句")) return { key: "mixed", name: "词汇 + 句法（未分离）", note: "两项负荷同时超标" };
+  if (s.includes("词汇") || s === "lexical") return { key: "lexical", name: "词汇卡壳", note: "词义/词性不认识导致读偏" };
+  if (s.includes("句法") || s === "syntax") return { key: "syntax", name: "句法断层", note: "长句结构拆不开" };
+  return { key: "other", name: s || "未归因", note: "" };
+}
+
+/* ---------- js/demo/api.js ---------- */
+/**
+ * demo/api.js —— 纯浏览器版数据层（GitHub Pages 静态演示用）
+ *
+ * 与 server/index.js 的 REST 接口一一对应，但不走 HTTP：
+ * 直接读写 localStorage 里的一份 JSON 数据库（11 张"表"的数组形态）。
+ * 服务端版（Node + SQLite）与本文件接口形状保持一致，前端视图无需改动。
+ */
+
+/* ---------- 本地数据库 ---------- */
+
+const LS_KEY = "sat_diagnostic_demo_v1";
+
+const EMPTY = () => ({
+  students: [],
+  sessions: [],
+  responses: [],
+  events: [],
+  exposures: [],
+  attributions: [],
+  plans: [],
+  seq: 0,
+});
+
+let DB = (() => {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return EMPTY();
+    const parsed = JSON.parse(raw);
+    return { ...EMPTY(), ...parsed };
+  } catch {
+    return EMPTY();
+  }
+})();
+
+function save() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(DB));
+  } catch (e) {
+    // 配额满了也不能让页面崩掉
+    console.warn("demo storage full", e);
+  }
+}
+
+const now = () => new Date().toISOString();
+const uid = (p) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}${(DB.seq = (DB.seq || 0) + 1)}`;
+
+/* ---------- 题库静态数据（构建时注入） ---------- */
+/* global BANK, TAXONOMY, SELFCHECK */
+
+const SKILLS = Object.fromEntries((TAXONOMY.topics || []).flatMap((t) => (t.skills || []).map((s) => [s.id, { ...s, topic_id: t.id }])));
+const TOPICS = Object.fromEntries((TAXONOMY.topics || []).map((t) => [t.id, t]));
+const ITEMS = Object.fromEntries(BANK.map((i) => [i.id, i]));
+const RULE_CARDS = TAXONOMY.rule_cards || {};
+
+function skillName(id) {
+  return (SKILLS[id] && SKILLS[id].name) || id;
+}
+function topicName(id) {
+  return (TOPICS[id] && TOPICS[id].name) || id;
+}
+
+/* ---------- 题目下发 ---------- */
+
+function withMeta(item) {
+  const t = TOPICS[item.topic_id];
+  return {
+    ...item,
+    options: item.options,
+    micro_skill_name: skillName(item.micro_skill),
+    topic_name: topicName(item.topic_id),
+    official_domain: t ? t.official_domain : "",
+    official_skill: t ? t.official_skill : "",
+    correct_label: item.correct,
+    source: item.source,
+  };
+}
+
+function publicItem(item) {
+  const { correct, correct_label, rationale, distractor_notes, official_note, lexical_label, syntax_label, ...rest } = withMeta(item);
+  return rest;
+}
+
+function fullItem(item) {
+  return {
+    ...withMeta(item),
+    distractor_notes: item.distractor_notes || {},
+    official_note: (item.official_note || "").replace(/^[.。·\s]+/, ""),
+  };
+}
+
+/* ---------- 曝光 ---------- */
+
+function isExposed(studentId, itemId) {
+  const row = DB.exposures.find((e) => e.student_id === studentId && e.item_id === itemId);
+  return !!row && row.is_exposed === 1;
+}
+
+function markExposed(studentId, itemId, sessionId) {
+  const row = DB.exposures.find((e) => e.student_id === studentId && e.item_id === itemId);
+  if (row) {
+    row.times_seen += 1;
+    row.last_seen_at = now();
+    row.last_session_id = sessionId;
+    row.is_exposed = 1;
+  } else {
+    DB.exposures.push({
+      student_id: studentId,
+      item_id: itemId,
+      first_seen_at: now(),
+      last_seen_at: now(),
+      times_seen: 1,
+      last_session_id: sessionId,
+      is_exposed: 1,
+    });
+  }
+  save();
+}
+
+/* ---------- 选型 ---------- */
+
+function pickMotherSet(studentId, limit = 10) {
+  const mothers = BANK.filter((i) => i.tier === "mother").sort((a, b) => a.id.localeCompare(b.id));
+  const picked = [];
+  const notes = [];
+  for (const m of mothers.slice(0, limit)) {
+    if (!isExposed(studentId, m.id)) {
+      picked.push(m);
+    } else {
+      const alt = BANK.filter((x) => x.skill_group === m.skill_group && x.tier !== "mother")
+        .sort((a, b) => a.word_count - b.word_count)
+        .find((x) => !isExposed(studentId, x.id));
+      if (alt) {
+        picked.push(alt);
+        notes.push(`${m.id} 已做过的原题，已替换为同考点新题 ${alt.id}`);
+      }
+    }
+  }
+  return { picked, notes };
+}
+
+function scoreCandidates(mother, studentId) {
+  const all = BANK.filter(
+    (c) => c.skill_group === mother.skill_group && c.id !== mother.id && !isExposed(studentId, c.id)
+  );
+  const same = all.filter((c) => c.micro_skill === mother.micro_skill);
+  const pool = same.length ? same : all;
+  return pool
+    .map((c) => {
+      const ruleMatch = c.micro_skill === mother.micro_skill ? 1 : 0.7;
+      const loadDiff = mother.lexical_load + mother.syntactic_complexity - (c.lexical_load + c.syntactic_complexity);
+      const loadGain = Math.max(0, Math.min(1, loadDiff / 8));
+      const tierPref = c.tier === "easy" ? 1 : c.tier === "parallel" ? 0.6 : 0.2;
+      const score = +(0.45 * ruleMatch + 0.3 * loadGain + 0.15 * tierPref + 0.1).toFixed(3);
+      return { item: c, score };
+    })
+    .sort((a, b) => b.score - a.score || a.item.lexical_load - b.item.lexical_load);
+}
+
+function describeSelection(mother, variant) {
+  const loadDiff = mother.lexical_load + mother.syntactic_complexity - (variant.lexical_load + variant.syntactic_complexity);
+  const tierPref = variant.tier === "easy" ? 1 : variant.tier === "parallel" ? 0.6 : 0.2;
+  const ruleMatch = variant.micro_skill === mother.micro_skill ? 1 : 0.7;
+  const score = +(0.45 * ruleMatch + 0.3 * Math.max(0, Math.min(1, loadDiff / 8)) + 0.15 * tierPref + 0.1).toFixed(3);
+  return {
+    score,
+    rule_match: ruleMatch,
+    lexical_drop: mother.lexical_load - variant.lexical_load,
+    syntax_drop: mother.syntactic_complexity - variant.syntactic_complexity,
+    mother_lex: mother.lexical_load,
+    mother_syn: mother.syntactic_complexity,
+    variant_lex: variant.lexical_load,
+    variant_syn: variant.syntactic_complexity,
+    same_skill: variant.micro_skill === mother.micro_skill,
+  };
+}
+
+/* ---------- 归因 ---------- */
+
+const HYPOTHESIS_TEXT = {
+  lexical_or_syntax: "词汇负荷 / 长难句解析障碍",
+  lexical: "词汇负荷（词义与词性识别）",
+  syntax: "句法解析（长难句结构拆解）",
+  core_rule: "核心语法规则 / 逻辑推理盲区",
+};
+
+function initialHypothesis(mother, variant, variantCorrect) {
+  if (variantCorrect) {
+    const lex = mother.lexical_load >= 4;
+    const syn = mother.syntactic_complexity >= 4;
+    if (lex && !syn) return { hypothesis: "lexical", branch: "mother_wrong_variant_right" };
+    if (syn && !lex) return { hypothesis: "syntax", branch: "mother_wrong_variant_right" };
+    return { hypothesis: "lexical_or_syntax", branch: "mother_wrong_variant_right" };
+  }
+  return { hypothesis: "core_rule", branch: "mother_wrong_variant_wrong" };
+}
+
+function reconcile(hypothesis, choice) {
+  const self = { A: "lexical", B: "syntax", C: "core_rule", D: "logic" }[choice] || null;
+  if (!self) return { status: "pending", note: "尚未填写自述" };
+  const behaviorCore = hypothesis === "core_rule";
+  const selfCore = self === "core_rule" || self === "logic";
+  if (behaviorCore === selfCore) {
+    const fine = {
+      logic: "逻辑关系误判",
+      core_rule: "核心规则不会",
+      lexical: HYPOTHESIS_TEXT.lexical,
+      syntax: HYPOTHESIS_TEXT.syntax,
+    }[self];
+    return {
+      status: "consistent",
+      note:
+        self === hypothesis
+          ? "行为证据与自述一致，可锁定最终归因"
+          : "同为非核心规则分支，按学生自述细化，可锁定最终归因",
+      final_label: fine || HYPOTHESIS_TEXT[hypothesis],
+    };
+  }
+  return {
+    status: "conflict",
+    note: "行为证据与自述不一致（例如降级题做对了却说规则不会），需教师追问裁定",
+    final_label: null,
+  };
+}
+
+/* ---------- 恢复训练 ---------- */
+
+function buildRecoveryPath(attr) {
+  const mother = ITEMS[attr.mother_item_id];
+  const studentId = attr.student_id;
+  const unseen = BANK.filter((x) => x.skill_group === mother.skill_group && x.tier !== "mother" && !isExposed(studentId, x.id));
+  const load = (x) => x.lexical_load + x.syntactic_complexity;
+
+  if (attr.hypothesis === "core_rule") {
+    const drills = unseen.sort((a, b) => a.syntactic_complexity - b.syntactic_complexity).slice(0, 3);
+    return {
+      path_type: "core_rule",
+      steps: [
+        { kind: "rule_card", title: "规则拆解卡片", text: RULE_CARDS[mother.micro_skill] || "" },
+        ...drills.map((d, i) => ({ kind: "item", order: i + 1, item_id: d.id, tier: d.tier })),
+      ],
+      shortage: drills.length < 3 ? `同考点未曝光新题仅剩 ${drills.length} 道` : null,
+    };
+  }
+
+  const motherLoad = mother.lexical_load + mother.syntactic_complexity;
+  const pool = unseen.sort((a, b) => load(a) - load(b));
+  let easy = pool.filter((x) => load(x) < motherLoad).slice(0, 2);
+  let fallback = false;
+  if (!easy.length) {
+    // 同族里确实没有更低负荷的题时，取同族最低负荷的两道，仍然保持「先降维再回原难度」的阶梯
+    easy = pool.slice(0, 2);
+    fallback = true;
+  }
+  const used = new Set(easy.map((x) => x.id));
+  const parallel = pool
+    .filter((x) => !used.has(x.id))
+    .sort((a, b) => load(b) - load(a))
+    .slice(0, 3);
+  const steps = [
+    ...easy.map((d, i) => ({ kind: "item", stage: "过渡", order: i + 1, item_id: d.id, tier: d.tier })),
+    ...parallel.map((d, i) => ({ kind: "item", stage: "原难度", order: easy.length + i + 1, item_id: d.id, tier: d.tier })),
+  ];
+  const shortage =
+    easy.length < 2 || parallel.length < 3
+      ? `降维过渡题 ${easy.length}/2、原难度平行题 ${parallel.length}/3（题库余量不足，按上限推送）`
+      : fallback
+        ? "同族内没有更低负荷的题，过渡题改取同族最低负荷的两道（仍为未曝光新题）"
+        : null;
+  return { path_type: "lexical_syntax", steps, shortage };
+}
+
+/* ---------- 报告 ---------- */
+
+function buildReport(sessionId) {
+  const session = DB.sessions.find((s) => s.id === sessionId);
+  if (!session) return null;
+  const student = DB.students.find((s) => s.id === session.student_id);
+
+  const all = DB.responses.filter((r) => r.session_id === sessionId).sort((a, b) => a.seq - b.seq);
+  const mothers = all.filter((r) => r.phase === "mother");
+  const variants = all.filter((r) => r.phase === "variant");
+  const valid = session.status === "invalid" ? [] : mothers.filter((r) => r.is_valid === 1);
+
+  const layer1 = {};
+  for (const r of valid) {
+    const item = ITEMS[r.item_id];
+    const key = `${item.topic_id}||${item.micro_skill}`;
+    if (!layer1[key]) layer1[key] = { topic_id: item.topic_id, micro_skill: item.micro_skill, attempts: 0, correct: 0, total_ms: 0 };
+    layer1[key].attempts += 1;
+    layer1[key].correct += r.is_correct;
+    layer1[key].total_ms += r.elapsed_ms;
+  }
+  const layer1Rows = Object.values(layer1).map((x) => ({
+    ...x,
+    accuracy: +(x.correct / x.attempts).toFixed(3),
+    avg_seconds: +(x.total_ms / x.attempts / 1000).toFixed(1),
+  }));
+
+  const attrs = session.status === "invalid" ? [] : DB.attributions.filter((a) => a.session_id === sessionId);
+  const pathology = {};
+  for (const a of attrs) {
+    const label = a.locked ? a.final_label || a.hypothesis : a.hypothesis;
+    pathology[label] = (pathology[label] || 0) + 1;
+  }
+
+  return {
+    session,
+    student,
+    started_at: session.started_at,
+    summary: {
+      total: mothers.length,
+      valid: valid.length,
+      invalid: mothers.length - valid.length,
+      correct: valid.filter((r) => r.is_correct === 1).length,
+      accuracy: valid.length ? +(valid.filter((r) => r.is_correct === 1).length / valid.length).toFixed(3) : null,
+      avg_seconds: valid.length ? +(valid.reduce((s, r) => s + r.elapsed_ms, 0) / valid.length / 1000).toFixed(1) : null,
+      status: session.status,
+      invalid_reason: session.invalid_reason,
+      variant_attempts: variants.length,
+    },
+    layer1: layer1Rows,
+    layer2: Object.entries(pathology).map(([label, count]) => ({
+      label,
+      count,
+      share: attrs.length ? +(count / attrs.length).toFixed(3) : 0,
+    })),
+    attributions: attrs,
+    responses: mothers,
+    variants,
+  };
+}
+
+/* ---------- 自检题 ---------- */
+
+function selfCheckFor(microSkill) {
+  return SELFCHECK[microSkill] || SELFCHECK.default;
+}
+
+/* ---------- 路由实现 ---------- */
+
+function fail(msg) {
+  throw new Error(msg);
+}
+
+function studentOf(session) {
+  return DB.students.find((s) => s.id === session.student_id);
+}
+
+function upsertResponse(sessionId, studentId, payload) {
+  const { item_id, phase = "mother", seq, selected, elapsed_ms = 0, first_view_ms = 0, review_count = 0, answer_changes = 0, events = [] } = payload;
+  const item = ITEMS[item_id] || fail("题目不存在");
+  const existing = DB.responses.find((r) => r.session_id === sessionId && r.item_id === item_id && r.phase === phase);
+  const isCorrect = selected === item.correct ? 1 : 0;
+  const isVisible = Math.round(elapsed_ms) >= 3000 ? 1 : 0;
+  const row = existing || {
+    id: uid("res"),
+    session_id: sessionId,
+    student_id: studentId,
+    item_id,
+    phase,
+    seq,
+    created_at: now(),
+  };
+  Object.assign(row, {
+    selected_label: selected || null,
+    correct_label: item.correct,
+    is_correct: isCorrect,
+    elapsed_ms: Math.round(elapsed_ms),
+    first_view_ms: Math.round(first_view_ms),
+    review_count,
+    answer_changes,
+    is_valid: isVisible,
+    invalid_reason: isVisible ? null : `作答 ${Math.round(elapsed_ms)}ms < 3000ms，判为秒选`,
+    seq,
+  });
+  if (!existing) DB.responses.push(row);
+
+  DB.events = DB.events.filter((e) => e.response_id !== row.id);
+  for (const ev of events.slice(0, 60)) {
+    DB.events.push({
+      id: uid("evt"),
+      response_id: row.id,
+      type: ev.type,
+      payload: JSON.stringify(ev.payload || {}),
+      at_ms: Math.round(ev.at_ms || 0),
+      created_at: now(),
+    });
+  }
+
+  const session = DB.sessions.find((s) => s.id === sessionId);
+  if (session) {
+    session.answered_count = new Set(
+      DB.responses.filter((r) => r.session_id === sessionId && r.phase === "mother" && r.selected_label).map((r) => r.item_id)
+    ).size;
+  }
+  markExposed(studentId, item_id, sessionId);
+  save();
+  return row;
+}
+
+function submitSession(sessionId) {
+  const session = DB.sessions.find((s) => s.id === sessionId);
+  if (!session) fail("会话不存在");
+  const student = studentOf(session);
+  const rows = DB.responses.filter((r) => r.session_id === sessionId && r.phase === "mother").sort((a, b) => a.seq - b.seq);
+  const answered = rows.filter((r) => r.selected_label).length;
+  const half = session.planned_count / 2;
+
+  let status = "submitted";
+  let invalid_reason = null;
+  if (answered < half) {
+    status = "invalid";
+    invalid_reason = `计划 ${session.planned_count} 题，实际作答 ${answered} 题（不足一半），本次样本不计入正式档案`;
+  }
+  session.status = status;
+  session.invalid_reason = invalid_reason;
+  session.submitted_at = now();
+
+  const valid = rows.filter((r) => r.is_valid === 1);
+  const correct = valid.filter((r) => r.is_correct === 1).length;
+  const accuracy = valid.length ? +(correct / valid.length).toFixed(3) : null;
+  const high = accuracy !== null && accuracy >= 0.9;
+
+  const review = rows.map((r) => ({
+    response_id: r.id,
+    seq: r.seq,
+    item: fullItem(ITEMS[r.item_id]),
+    selected: r.selected_label,
+    is_correct: r.is_correct === 1,
+    is_valid: r.is_valid === 1,
+    invalid_reason: r.invalid_reason,
+    elapsed_ms: r.elapsed_ms,
+    first_view_ms: r.first_view_ms,
+    review_count: r.review_count,
+    answer_changes: r.answer_changes,
+    probe_required: status !== "invalid" && r.is_valid === 1 && r.is_correct === 0,
+    trigger_reason: high && r.is_valid === 1 && r.is_correct === 0 ? "high_accuracy_slip" : "wrong_probe",
+  }));
+
+  save();
+  return {
+    session: { id: session.id, status, invalid_reason, started_at: session.started_at, answered_count: answered },
+    student,
+    accuracy,
+    high_accuracy: high,
+    review,
+  };
+}
+
+function snapshot(sessionId) {
+  const rows = DB.responses.filter((r) => r.session_id === sessionId && r.phase === "mother");
+  const answered = rows.length;
+  const invalid = rows.filter((r) => r.is_valid === 0);
+  const wrong = rows.filter((r) => r.is_valid === 1 && r.is_correct === 0);
+  const signals = [];
+  if (wrong.length) {
+    const first = wrong[0];
+    signals.push({
+      title: "第一处卡点信号",
+      text: `你在「${skillName(ITEMS[first.item_id].micro_skill)}」这一考点上出现了第一处失误，系统没有直接给解析——这正是需要复核的地方。`,
+    });
+  }
+  if (rows.length) {
+    const slowest = rows.slice().sort((a, b) => b.elapsed_ms - a.elapsed_ms)[0];
+    signals.push({
+      title: "停留最久的一题",
+      text: `第 ${slowest.seq} 题你用了 ${(slowest.elapsed_ms / 1000).toFixed(1)} 秒，回看 ${slowest.review_count} 次。停留时长本身就是一种证据。`,
+    });
+  }
+  if (invalid.length) {
+    signals.push({
+      title: "无效样本已拦截",
+      text: `${invalid.length} 题作答不足 3 秒：可以看解析，但不计入档案、不触发变体。`,
+    });
+  }
+  return { ready: answered >= 4, answered, signals };
+}
+
+function createProbe(sessionId, motherItemId, triggerReason) {
+  const session = DB.sessions.find((s) => s.id === sessionId) || fail("会话不存在");
+  const mother = ITEMS[motherItemId] || fail("母题不存在");
+
+  const exist = DB.attributions.find((a) => a.session_id === sessionId && a.mother_item_id === motherItemId);
+  if (exist && exist.variant_item_id) {
+    const v = ITEMS[exist.variant_item_id];
+    return { attribution_id: exist.id, variant: publicItem(v), select: describeSelection(mother, v), reused: true };
+  }
+
+  const ranked = scoreCandidates(mother, session.student_id);
+  if (!ranked.length) return { unavailable: true, reason: "该考点族内已无未曝光的变体题，探针无法继续" };
+
+  const pick = ranked[0];
+  const id = exist ? exist.id : uid("att");
+  if (!exist) {
+    DB.attributions.push({
+      id,
+      session_id: sessionId,
+      student_id: session.student_id,
+      mother_item_id: motherItemId,
+      variant_item_id: pick.item.id,
+      behavior_branch: "pending",
+      hypothesis: "pending",
+      confidence: "initial",
+      trigger_reason: triggerReason || "wrong_probe",
+      self_check_choice: null,
+      self_check_text: null,
+      self_check_at: null,
+      variant_selected: null,
+      variant_is_correct: null,
+      variant_answered_at: null,
+      reconcile_status: null,
+      reconcile_note: null,
+      teacher_note: null,
+      teacher_note_at: null,
+      final_label: null,
+      locked: 0,
+      created_at: now(),
+    });
+  } else {
+    exist.variant_item_id = pick.item.id;
+  }
+  markExposed(session.student_id, pick.item.id, sessionId);
+  save();
+  return { attribution_id: id, variant: publicItem(pick.item), select: describeSelection(mother, pick.item) };
+}
+
+function answerProbe(attrId, payload) {
+  const attr = DB.attributions.find((a) => a.id === attrId) || fail("归因记录不存在");
+  const variant = ITEMS[attr.variant_item_id];
+  const mother = ITEMS[attr.mother_item_id];
+  const elapsed = Math.round(payload.elapsed_ms || 0);
+  const isCorrect = payload.selected === variant.correct ? 1 : 0;
+
+  upsertResponse(attr.session_id, attr.student_id, { ...payload, item_id: variant.id, phase: "variant", seq: 99 });
+
+  if (elapsed < 3000) {
+    return { invalid: true, reason: "变体作答不足 3 秒，视为秒选：本次不作归因证据，需要正常速度重做一道变体题。" };
+  }
+
+  const h = initialHypothesis(mother, variant, isCorrect === 1);
+  Object.assign(attr, {
+    behavior_branch: h.branch,
+    hypothesis: h.hypothesis,
+    confidence: "initial",
+    variant_selected: payload.selected || null,
+    variant_is_correct: isCorrect,
+    variant_answered_at: now(),
+  });
+  save();
+
+  return {
+    invalid: false,
+    is_correct: isCorrect === 1,
+    correct_label: variant.correct,
+    hypothesis: h.hypothesis,
+    hypothesis_text: HYPOTHESIS_TEXT[h.hypothesis],
+    branch: h.branch,
+    rationale: variant.rationale,
+    official_note: (variant.official_note || "").replace(/^[.。·\s]+/, ""),
+    self_check: selfCheckFor(mother.micro_skill),
+  };
+}
+
+function finalize(attr) {
+  if (!attr.self_check_choice || !attr.teacher_note) {
+    attr.locked = 0;
+    return attr;
+  }
+  const rec = reconcile(attr.hypothesis, attr.self_check_choice);
+  attr.final_label = attr.final_label || rec.final_label || HYPOTHESIS_TEXT[attr.hypothesis];
+  attr.locked = 1;
+  attr.confidence = "confirmed";
+  return attr;
+}
+
+function selfCheck(attrId, choice, text) {
+  const attr = DB.attributions.find((a) => a.id === attrId) || fail("归因记录不存在");
+  attr.self_check_choice = choice || null;
+  attr.self_check_text = text || "";
+  attr.self_check_at = now();
+  const rec = reconcile(attr.hypothesis, choice);
+  attr.reconcile_status = rec.status;
+  attr.reconcile_note = rec.note;
+  finalize(attr);
+  save();
+  return { ...rec, attribution: attr };
+}
+
+function teacherNote(attrId, note, finalLabel) {
+  const attr = DB.attributions.find((a) => a.id === attrId) || fail("归因记录不存在");
+  attr.teacher_note = note;
+  attr.teacher_note_at = now();
+  if (finalLabel) attr.final_label = finalLabel;
+  const rec = reconcile(attr.hypothesis, attr.self_check_choice);
+  attr.reconcile_status = rec.status;
+  attr.reconcile_note = rec.note;
+  finalize(attr);
+  save();
+  return { attribution: attr };
+}
+
+function recovery(attrId) {
+  const attr = DB.attributions.find((a) => a.id === attrId) || fail("归因记录不存在");
+  const exist = DB.plans.find((p) => p.attribution_id === attrId);
+  if (exist) return { plan: { ...exist, steps: JSON.parse(exist.steps_json) } };
+
+  const path = buildRecoveryPath(attr);
+  const plan = {
+    id: uid("plan"),
+    attribution_id: attrId,
+    session_id: attr.session_id,
+    student_id: attr.student_id,
+    path_type: path.path_type,
+    steps_json: JSON.stringify(path.steps),
+    note: path.shortage,
+    created_at: now(),
+  };
+  DB.plans.push(plan);
+  save();
+
+  const steps = path.steps.map((s) => (s.kind === "item" ? { ...s, item: publicItem(ITEMS[s.item_id]) } : s));
+  return { plan: { id: plan.id, path_type: path.path_type, steps, note: path.shortage } };
+}
+
+function teacherQueue() {
+  const rows = DB.attributions
+    .slice()
+    .sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""))
+    .slice(0, 50)
+    .map((a) => {
+      const student = DB.students.find((s) => s.id === a.student_id) || {};
+      const mother = ITEMS[a.mother_item_id] || {};
+      return {
+        ...a,
+        student_name: student.name || "—",
+        skill_name: skillName(mother.micro_skill),
+        topic_name: topicName(mother.topic_id),
+      };
+    });
+  return { queue: rows };
+}
+
+/* ---------- 导出 ---------- */
+
+function csvEsc(v) {
+  if (v === null || v === undefined) return "";
+  const s = String(v).replace(/"/g, '""');
+  return /[",\n]/.test(s) ? `"${s}"` : s;
+}
+
+function buildCSV() {
+  const rows = DB.responses
+    .slice()
+    .sort((a, b) => (a.created_at || "").localeCompare(b.created_at || ""))
+    .map((r) => {
+      const item = ITEMS[r.item_id] || {};
+      const student = DB.students.find((s) => s.id === r.student_id) || {};
+      const attr = DB.attributions.find((a) => a.mother_item_id === r.item_id && a.session_id === r.session_id) || {};
+      const trace = DB.events
+        .filter((e) => e.response_id === r.id)
+        .sort((a, b) => a.at_ms - b.at_ms)
+        .map((e) => `${e.type}@${e.at_ms}ms ${e.payload}`)
+        .join(" | ");
+      return {
+        created_at: r.created_at,
+        student_name: student.name,
+        session_id: r.session_id,
+        phase: r.phase,
+        seq: r.seq,
+        item_id: r.item_id,
+        source_test: item.source ? item.source.test : "",
+        source_locator: item.source ? item.source.locator : "",
+        topic_id: item.topic_id,
+        micro_skill: item.micro_skill,
+        tier: item.tier,
+        selected_label: r.selected_label,
+        correct_label: r.correct_label,
+        is_correct: r.is_correct,
+        elapsed_ms: r.elapsed_ms,
+        first_view_ms: r.first_view_ms,
+        review_count: r.review_count,
+        answer_changes: r.answer_changes,
+        is_valid: r.is_valid,
+        invalid_reason: r.invalid_reason,
+        attribution_id: attr.id || "",
+        variant_item_id: attr.variant_item_id || "",
+        variant_is_correct: attr.variant_is_correct,
+        behavior_branch: attr.behavior_branch || "",
+        hypothesis: attr.hypothesis || "",
+        trigger_reason: attr.trigger_reason || "",
+        self_check_choice: attr.self_check_choice || "",
+        self_check_text: attr.self_check_text || "",
+        reconcile_status: attr.reconcile_status || "",
+        teacher_note: attr.teacher_note || "",
+        locked: attr.locked ?? "",
+        final_label: attr.final_label || "",
+        events_trace: trace,
+      };
+    });
+  const cols = Object.keys(rows[0] || { created_at: "" });
+  return "\uFEFF" + [cols.join(","), ...rows.map((r) => cols.map((c) => csvEsc(r[c])).join(","))].join("\n");
+}
+
+window.__demoExportCSV = buildCSV;
+
+function download(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  }, 5000);
+}
+
+// 静态页里 <a href="/api/export/csv"> 不能真的请求服务器：拦下来改成浏览器下载
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a");
+  if (!a) return;
+  const href = a.getAttribute("href") || "";
+  if (!href.startsWith("/api/export/")) return;
+  e.preventDefault();
+  if (href.includes("csv")) {
+    download(buildCSV(), `sat-diagnostic-log-${Date.now()}.csv`, "text/csv;charset=utf-8");
+  }
+  else
+    download(
+      JSON.stringify(
+        {
+          exported_at: now(),
+          students: DB.students,
+          sessions: DB.sessions,
+          responses: DB.responses,
+          answer_events: DB.events,
+          exposures: DB.exposures,
+          attributions: DB.attributions,
+          recovery_plans: DB.plans,
+        },
+        null,
+        2
+      ),
+      `sat-diagnostic-${Date.now()}.json`,
+      "application/json"
+    );
+});
+
+/* ---------- 后台 ---------- */
+
+const SCHEMA = [
+  ["topics", "id TEXT · name TEXT · official_domain TEXT · official_skill TEXT · sort INTEGER"],
+  ["micro_skills", "id TEXT · topic_id TEXT · name TEXT · active INTEGER"],
+  ["items", "id TEXT · skill_group TEXT · micro_skill TEXT · topic_id TEXT · tier TEXT · difficulty TEXT · passage TEXT · stem TEXT · options_json TEXT · correct_label TEXT · lexical_load INTEGER · syntactic_complexity INTEGER · rationale TEXT · distractor_notes_json TEXT · official_note TEXT · source_test TEXT · source_locator TEXT"],
+  ["students", "id TEXT · name TEXT · created_at TEXT"],
+  ["sessions", "id TEXT · student_id TEXT · planned_count INTEGER · started_at TEXT · submitted_at TEXT · status TEXT · invalid_reason TEXT · answered_count INTEGER"],
+  ["responses", "id TEXT · session_id TEXT · student_id TEXT · item_id TEXT · phase TEXT · seq INTEGER · selected_label TEXT · correct_label TEXT · is_correct INTEGER · elapsed_ms INTEGER · first_view_ms INTEGER · review_count INTEGER · answer_changes INTEGER · is_valid INTEGER · invalid_reason TEXT"],
+  ["answer_events", "id TEXT · response_id TEXT · type TEXT · payload TEXT · at_ms INTEGER"],
+  ["exposures", "student_id TEXT · item_id TEXT · first_seen_at TEXT · times_seen INTEGER · last_session_id TEXT · is_exposed INTEGER"],
+  ["attributions", "id TEXT · session_id TEXT · mother_item_id TEXT · variant_item_id TEXT · behavior_branch TEXT · hypothesis TEXT · variant_is_correct INTEGER · trigger_reason TEXT · self_check_choice TEXT · reconcile_status TEXT · teacher_note TEXT · final_label TEXT · locked INTEGER"],
+  ["recovery_plans", "id TEXT · attribution_id TEXT · path_type TEXT · steps_json TEXT · note TEXT"],
+  ["audit_log", "id TEXT · actor TEXT · action TEXT · target TEXT · payload TEXT · created_at TEXT"],
+];
+
+function adminSummary() {
+  return {
+    counts: {
+      students: DB.students.length,
+      sessions: DB.sessions.length,
+      responses: DB.responses.length,
+      answer_events: DB.events.length,
+      exposures: DB.exposures.length,
+      attributions: DB.attributions.length,
+      recovery_plans: DB.plans.length,
+      items: BANK.length,
+    },
+    recent: DB.sessions
+      .slice()
+      .sort((a, b) => (b.started_at || "").localeCompare(a.started_at || ""))
+      .slice(0, 12)
+      .map((s) => {
+        const st = DB.students.find((x) => x.id === s.student_id) || {};
+        return { id: s.id, name: st.name, status: s.status, answered_count: s.answered_count, planned_count: s.planned_count, started_at: s.started_at };
+      }),
+    db_path: "localStorage://sat_diagnostic_demo_v1",
+    taxonomy: TAXONOMY,
+  };
+}
+
+function adminSchema() {
+  return {
+    db_path: "localStorage://sat_diagnostic_demo_v1",
+    tables: SCHEMA.map(([name, cols]) => ({
+      name,
+      rows:
+        name === "items" ? BANK.length
+        : name === "topics" ? TAXONOMY.topics.length
+        : name === "micro_skills" ? Object.keys(SKILLS).length
+        : name === "answer_events" ? DB.events.length
+        : name === "recovery_plans" ? DB.plans.length
+        : (DB[name] || []).length,
+      columns: cols.split(" · ").map((c) => ({ name: c.split(" ")[0], type: c.split(" ").slice(1).join(" ") })),
+    })),
+  };
+}
+
+function bankIndex() {
+  return {
+    topics: TAXONOMY.topics.map((t) => ({
+      id: t.id,
+      name: t.name,
+      official_domain: t.official_domain,
+      official_skill: t.official_skill,
+      sort: t.order,
+    })),
+    skills: Object.values(SKILLS).map((s) => ({ id: s.id, topic_id: s.topic_id, name: s.name, active: s.active ? 1 : 0 })),
+    items: BANK.map((i) => ({
+      id: i.id,
+      micro_skill: i.micro_skill,
+      topic_id: i.topic_id,
+      tier: i.tier,
+      lexical_load: i.lexical_load,
+      syntactic_complexity: i.syntactic_complexity,
+      micro_skill_name: skillName(i.micro_skill),
+    })),
+  };
+}
+
+/* ---------- 对外 api（与 server 的路由一一对应） ---------- */
+
+async function handle(method, url, body = {}) {
+  const path = url.split("?")[0];
+
+  if (method === "POST" && path === "/api/session/start") {
+    const name = String(body.name || "").trim() || fail("请填写姓名");
+    const student = { id: uid("stu"), name, created_at: now() };
+    DB.students.push(student);
+    const { picked, notes } = pickMotherSet(student.id);
+    const session = {
+      id: uid("ses"),
+      student_id: student.id,
+      planned_count: picked.length,
+      started_at: now(),
+      submitted_at: null,
+      status: "active",
+      invalid_reason: null,
+      answered_count: 0,
+    };
+    DB.sessions.push(session);
+    save();
+    return { session_id: session.id, student, planned_count: picked.length, items: picked.map(publicItem), notes };
+  }
+
+  if (method === "POST" && path === "/api/responses") {
+    const session = DB.sessions.find((s) => s.id === body.session_id) || fail("会话不存在");
+    upsertResponse(session.id, session.student_id, body);
+    return { ok: true };
+  }
+
+  if (method === "GET" && path.startsWith("/api/snapshot/")) {
+    return snapshot(path.split("/").pop());
+  }
+
+  if (method === "POST" && /^\/api\/sessions\/[^/]+\/submit$/.test(path)) {
+    return submitSession(path.split("/")[3]);
+  }
+
+  if (method === "POST" && path === "/api/probes") {
+    return createProbe(body.session_id, body.mother_item_id, body.trigger_reason);
+  }
+
+  if (method === "POST" && /^\/api\/probes\/[^/]+\/answer$/.test(path)) {
+    return answerProbe(path.split("/")[3], body);
+  }
+
+  if (method === "POST" && /^\/api\/attributions\/[^/]+\/self-check$/.test(path)) {
+    return selfCheck(path.split("/")[3], body.choice, body.text);
+  }
+
+  if (method === "POST" && /^\/api\/attributions\/[^/]+\/teacher-note$/.test(path)) {
+    return teacherNote(path.split("/")[3], body.note, body.final_label);
+  }
+
+  if (method === "POST" && /^\/api\/attributions\/[^/]+\/recovery$/.test(path)) {
+    return recovery(path.split("/")[3]);
+  }
+
+  if (method === "GET" && path.startsWith("/api/reports/")) {
+    const rep = buildReport(path.split("/").pop()) || fail("会话不存在");
+    return rep;
+  }
+
+  if (method === "GET" && path === "/api/bank") return bankIndex();
+  if (method === "GET" && path === "/api/teacher/queue") return teacherQueue();
+  if (method === "GET" && path === "/api/admin/summary") return adminSummary();
+  if (method === "GET" && path === "/api/admin/schema") return adminSchema();
+
+  fail(`演示版未实现：${method} ${path}`);
+}
+
+const api = {
+  get: (url) => handle("GET", url),
+  post: (url, body) => handle("POST", url, body || {}),
+};
+
+window.__SAT_DEMO__ = true;
+const demoInfo = { mode: "static", storage: LS_KEY };
+
+/* ---------- js/views/home.js ---------- */
+const homeView = (function () {
+/** home.js —— 首页：唯一入口，输入姓名即可开始诊断 */
+
+async function render(app) {
+  app.root.innerHTML = `
+  <section class="hero">
+    <div class="hero-main">
+      <h1>不做套卷，<br/>先查清你到底卡在哪一步。</h1>
+      <p>10 道官方母题摸底，答错立刻用一道<b>同考点、更低负荷</b>的真题追问：如果降级题做对了，卡的是词汇或长难句；降级题仍错，卡的是规则本身。结论只算初步证据，必须配合你的自述和老师的追问才锁定。</p>
+      <form class="inline-form" id="startForm">
+        <input class="input" id="nameInput" placeholder="输入姓名或学号，用于建立你的诊断档案" autocomplete="off" />
+        <button class="btn primary" type="submit">开始 10 题诊断 →</button>
+      </form>
+      <div class="pill-row">
+        <span class="pill blue">45 道 College Board 官方真题</span>
+        <span class="pill">10 个母题考点族</span>
+        <span class="pill">单题 &lt;3 秒自动拦截</span>
+        <span class="pill">原题不再重做</span>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="stat">
+        <div class="k">诊断链条</div>
+        <div class="v" style="font-size:17px;font-family:inherit;font-weight:500;line-height:1.6">母题 → 降级变体 →<br/>行为归因 → 自述复核 → 教师锁定</div>
+        <div class="n">单向线性动线，不跳出去看解析</div>
+      </div>
+      <div class="stat">
+        <div class="k">第一条有效反馈</div>
+        <div class="v">第 4 题</div>
+        <div class="n">答完 4 题即可看到第一处卡点信号，不用等全部做完</div>
+      </div>
+      <div class="stat">
+        <div class="k">题库真实性</div>
+        <div class="v">0 编造</div>
+        <div class="n">题干、选项、答案全部来自官方练习册 PDF</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>这套原型为什么不是「刷题」</h3>
+      <span class="sub">ECD 病因剥离</span>
+    </div>
+    <div class="grid c3">
+      <div>
+        <strong>1. 先测后规划</strong>
+        <p style="color:#71767f;font-size:13.5px;margin:6px 0 0">没有任何测评数据时，系统不会生成学习计划。报告里的每一条建议都挂在一道真实作答上。</p>
+      </div>
+      <div>
+        <strong>2. 用变体剥离病因</strong>
+        <p style="color:#71767f;font-size:13.5px;margin:6px 0 0">同一考点、同一条逻辑结构，只降低词汇与句法负荷。做对了说明规则会、只是读不动；仍错说明规则没建立。</p>
+      </div>
+      <div>
+        <strong>3. 不靠行为单方面定性</strong>
+        <p style="color:#71767f;font-size:13.5px;margin:6px 0 0">系统只给「初步证据」，学生自述与教师追问两者齐备，才写入最终归因。</p>
+      </div>
+    </div>
+    <div class="split-note">题库来源：College Board 官方 SAT Practice Test #5–#10 纸质版（Reading &amp; Writing 模块）。每题在数据后台可追溯到具体 Test / Module / Question 与官方解析页。</div>
+  </section>`;
+
+  const form = app.root.querySelector("#startForm");
+  const input = app.root.querySelector("#nameInput");
+  input.focus();
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) return app.toast("请先填写姓名或学号");
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    btn.textContent = "正在装载题目…";
+    try {
+      const data = await app.api.post("/api/session/start", { name });
+      app.state.session = { id: data.session_id, student: data.student, planned: data.planned_count };
+      app.state.items = data.items;
+      localStorage.setItem("last_session", data.session_id);
+      app.state.exam = examInit(data);
+      app.go("#/exam");
+    } catch (err) {
+      app.toast(err.message);
+      btn.disabled = false;
+      btn.textContent = "开始 10 题诊断 →";
+    }
+  });
+}
+
+function examInit(data) {
+  return {
+    index: 0,
+    timerLeft: data.planned_count * 78,
+    timerRunning: false,
+    items: data.items.map((item) => ({
+      item,
+      selected: null,
+      strikes: [],
+      firstViewMs: null,
+      answerChanges: 0,
+      reviewCount: 0,
+      committed: false,
+      elapsedMs: 0,
+      enterAt: null,
+      pausedMs: 0,
+      pauseAt: null,
+      events: [],
+    })),
+    snapshot: null,
+    snapshotAt: -1,
+    submitted: false,
+    notes: data.notes || [],
+  };
+}
+return { render };
+})();
+
+/* ---------- js/views/exam.js ---------- */
+const examView = (function () {
+/** exam.js —— 机考界面：倒计时、选项排除划线、逐题计时、第 4 题早期反馈 */
+
+let appRef, stRef, tickTimer = null, visWired = false;
+
+function wireVisibility() {
+  if (visWired) return;
+  visWired = true;
+  document.addEventListener("visibilitychange", () => {
+    const st = stRef;
+    if (!st || st.submitted) return;
+    const cur = st.items[st.index];
+    if (!cur || !cur.enterAt) return;
+    if (document.hidden) cur.pauseAt = performance.now();
+    else if (cur.pauseAt) {
+      cur.pausedMs = (cur.pausedMs || 0) + (performance.now() - cur.pauseAt);
+      cur.pauseAt = null;
+    }
+  });
+}
+
+async function render(app) {
+  const st = app.state.exam;
+  appRef = app;
+  stRef = st;
+  if (!st) {
+    app.root.innerHTML = `<div class="empty">还没有开始测评。<br/><br/><a class="btn primary" href="#/">返回首页开始</a></div>`;
+    return;
+  }
+  wireVisibility();
+  if (!st.items[st.index].enterAt) enterItem(st, st.index);
+  draw(app);
+  startTicking();
+}
+
+function startTicking() {
+  clearInterval(tickTimer);
+  tickTimer = setInterval(() => {
+    const st = stRef;
+    if (!st || st.submitted) return;
+    if (document.hidden) return;
+    st.timerLeft -= 0.1;
+    const t = document.querySelector("#timerVal");
+    const box = document.querySelector("#timerBox");
+    if (t) t.textContent = clock(Math.max(0, st.timerLeft));
+    if (box) box.classList.toggle("warn", st.timerLeft < 120);
+    if (st.timerLeft <= 0) {
+      clearInterval(tickTimer);
+      submitAll(appRef, true);
+    }
+  }, 100);
+}
+
+function accumulate(st) {
+  const cur = st.items[st.index];
+  if (cur.enterAt) {
+    const now = performance.now();
+    const paused = cur.pauseAt ? now - cur.pauseAt : 0;
+    cur.accumMs = (cur.accumMs || 0) + (now - cur.enterAt - (cur.pausedMs || 0) - paused);
+    cur.enterAt = null;
+    cur.pausedMs = 0;
+    cur.pauseAt = null;
+  }
+}
+
+function enterItem(st, i) {
+  accumulate(st);
+  const cur = st.items[i];
+  if ((cur.accumMs || 0) > 0) cur.reviewCount += 1;
+  cur.enterAt = performance.now();
+  cur.pausedMs = 0;
+  st.index = i;
+}
+
+function elapsedOf(cur) {
+  if (!cur.enterAt) return Math.round(cur.accumMs || 0);
+  const now = performance.now();
+  const paused = cur.pauseAt ? now - cur.pauseAt : 0;
+  return Math.round((cur.accumMs || 0) + (now - cur.enterAt - (cur.pausedMs || 0) - paused));
+}
+
+function draw(app) {
+  const st = app.state.exam;
+  const cur = st.items[st.index];
+  const item = cur.item;
+  const answered = st.items.filter((x) => x.selected).length;
+  const progress = Math.round(((st.index + 1) / st.items.length) * 100);
+
+  app.root.innerHTML = `
+  <div class="toolbar">
+    <div class="timer" id="timerBox">
+      <span class="t" id="timerVal">${clock(st.timerLeft)}</span>
+      <span class="l">剩余时间</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress"><i style="width:${progress}%"></i></div>
+      <div class="progress-label">第 ${st.index + 1} / ${st.items.length} 题 · 已作答 ${answered} 题${
+        cur.accumMs ? ` · 本题回看 ${cur.reviewCount} 次` : ""
+      }</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn sm" id="prevBtn" ${st.index === 0 ? "disabled" : ""}>上一题</button>
+      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">提前交卷</button>'}
+      <button class="btn sm primary" id="nextBtn">${st.index === st.items.length - 1 ? "交卷" : "下一题"}</button>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <div class="qmeta">
+      <span class="pill blue">${esc(item.micro_skill_name)}</span>
+      <span class="pill">${esc(item.official_skill)}</span>
+      <span class="pill">词汇负荷 ${item.lexical_load}/5</span>
+      <span class="pill">句法复杂度 ${item.syntactic_complexity}/5</span>
+    </div>
+    ${passageHtml(item.passage)}
+    <div class="stem">${esc(item.stem)}</div>
+    <div class="options" id="options">
+      ${item.options
+        .map(
+          (o) => `
+        <div class="opt ${cur.selected === o.label ? "sel" : ""} ${cur.strikes.includes(o.label) ? "struck" : ""}" data-label="${o.label}">
+          <span class="lab">${o.label}</span>
+          <span class="txt">${esc(o.text)}</span>
+          <button class="strike-btn" data-strike="${o.label}" title="划线排除（不计入作答）">✕</button>
+        </div>`
+        )
+        .join("")}
+    </div>
+    <div class="qfoot">
+      <span class="hintline">右上角 ✕ 可划线排除选项；作答不足 3 秒会被判为秒选，不计入档案。</span>
+      <span class="hintline" id="liveTime">本题用时 ${fmtSec(elapsedOf(cur))}s</span>
+    </div>
+  </div>
+
+  ${renderSnapshot(st)}`;
+
+  bind(app, st);
+  updateLiveTime(st);
+}
+
+function renderSnapshot(st) {
+  if (!st.snapshot || !st.snapshot.ready) return "";
+  const sigs = st.snapshot.signals || [];
+  if (!sigs.length) return "";
+  return `
+  <div class="feedback">
+    <h4>第 ${st.snapshot.answered} 题完成 · 第一条有效反馈</h4>
+    ${sigs
+      .map(
+        (s) => `<div class="sig"><strong style="font-size:13px">${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`
+      )
+      .join("")}
+    <p style="margin-top:6px;color:#8a6d3b;font-size:12px">这只是行为信号，不是结论。全部做完后进入错题复核，用变体题把它拆开。</p>
+  </div>`;
+}
+
+function updateLiveTime(st) {
+  const el = document.querySelector("#liveTime");
+  if (!el) return;
+  clearInterval(updateLiveTime._t);
+  updateLiveTime._t = setInterval(() => {
+    const cur = stRef?.items?.[stRef.index];
+    if (cur) el.textContent = `本题用时 ${fmtSec(elapsedOf(cur))}s`;
+  }, 300);
+}
+
+function bind(app, st) {
+  const cur = st.items[st.index];
+
+  document.querySelectorAll(".opt").forEach((node) => {
+    node.addEventListener("click", (e) => {
+      if (e.target.dataset.strike) return;
+      const label = node.dataset.label;
+      if (cur.firstViewMs === null) cur.firstViewMs = elapsedOf(cur);
+      if (cur.selected && cur.selected !== label) cur.answerChanges += 1;
+      cur.selected = label;
+      cur.committed = false;
+      cur.events.push({ type: "select", payload: { label }, at_ms: elapsedOf(cur) });
+      draw(app);
+    });
+  });
+
+  document.querySelectorAll("[data-strike]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const label = btn.dataset.strike;
+      if (cur.strikes.includes(label)) {
+        cur.strikes = cur.strikes.filter((x) => x !== label);
+        cur.events.push({ type: "strike_undo", payload: { label }, at_ms: elapsedOf(cur) });
+      } else {
+        cur.strikes.push(label);
+        cur.events.push({ type: "strike", payload: { label }, at_ms: elapsedOf(cur) });
+      }
+      draw(app);
+    });
+  });
+
+  document.querySelector("#prevBtn")?.addEventListener("click", () => {
+    commit(app, st, st.index);
+    enterItem(st, Math.max(0, st.index - 1));
+    draw(app);
+  });
+
+  document.querySelector("#submitEarly")?.addEventListener("click", (e) => {
+    if (e.currentTarget.dataset.armed) return submitAll(app);
+    e.currentTarget.dataset.armed = "1";
+    e.currentTarget.textContent = "确认交卷？";
+    app.toast("再点一次确认交卷；作答不足一半会被判为无效样本");
+  });
+
+  document.querySelector("#nextBtn")?.addEventListener("click", () => {
+    if (!cur.selected) return app.toast("先选一个答案再看下一题（也可以留空，交卷时按未作答处理）");
+    commit(app, st, st.index);
+    if (st.index === st.items.length - 1) return submitAll(app);
+    enterItem(st, st.index + 1);
+    draw(app);
+  });
+}
+
+async function commit(app, st, i) {
+  const cur = st.items[i];
+  if (!cur.selected) return;
+  const elapsed = elapsedOf(cur);
+  try {
+    await app.api.post("/api/responses", {
+      session_id: app.state.session.id,
+      item_id: cur.item.id,
+      phase: "mother",
+      seq: i + 1,
+      selected: cur.selected,
+      elapsed_ms: elapsed,
+      first_view_ms: cur.firstViewMs || 0,
+      review_count: cur.reviewCount,
+      answer_changes: cur.answerChanges,
+      events: cur.events,
+    });
+    cur.committed = true;
+    cur.elapsedMs = elapsed;
+    cur.events = [];
+    if (i + 1 >= 4 && st.snapshotAt < 4) {
+      st.snapshotAt = 4;
+      const snap = await app.api.get(`/api/snapshot/${app.state.session.id}`);
+      st.snapshot = snap;
+      if (snap.ready) draw(app);
+    }
+  } catch (err) {
+    app.toast(err.message);
+  }
+}
+
+async function submitAll(app, auto = false) {
+  const st = app.state.exam;
+  if (st.submitted) return;
+  st.submitted = true;
+  clearInterval(tickTimer);
+  const cur = st.items[st.index];
+  if (cur.selected) await commit(app, st, st.index);
+  try {
+    const result = await app.api.post(`/api/sessions/${app.state.session.id}/submit`, {});
+    app.state.result = result;
+    app.state.reviewIndex = 0;
+    app.go("#/result");
+  } catch (err) {
+    st.submitted = false;
+    startTicking();
+    app.toast(err.message);
+  }
+}
+
+function _stop() {
+  clearInterval(tickTimer);
+  clearInterval(updateLiveTime._t);
+}
+return { render };
+})();
+
+/* ---------- js/views/result.js ---------- */
+const resultView = (function () {
+/** result.js —— 交卷结果：先看全貌，再进入错题复核动线 */
+
+async function render(app) {
+  const r = app.state.result;
+  if (!r) {
+    app.root.innerHTML = `
+      <div class="empty">
+        还没有本次测评的结果。<br/><br/>
+        <a class="btn" href="#/">开始一次诊断</a>
+        ${app.state.reportSessionId ? `<a class="btn" href="#/report">查看上一次报告</a>` : ""}
+      </div>`;
+    return;
+  }
+
+  const s = r.session;
+  const invalidSession = s.status === "invalid";
+  const valid = invalidSession ? [] : r.review.filter((x) => x.is_valid);
+  const correct = valid.filter((x) => x.is_correct).length;
+  const invalidCount = r.review.length - valid.length;
+  const wrongValid = r.review.filter((x) => x.is_valid && !x.is_correct);
+  // 复核动线只走「错题 + 无效样本」，做对的题不进队列
+  const reviewList = invalidSession ? r.review : r.review.filter((x) => !x.is_valid || !x.is_correct);
+  app.state.reviewList = reviewList;
+
+  app.root.innerHTML = `
+  <div class="page-head">
+    <h1>${s.status === "invalid" ? "本次样本无效" : "交卷完成，先别急着看解析"}</h1>
+    <p>${
+      s.status === "invalid"
+        ? esc(s.invalid_reason)
+        : `有效作答 ${valid.length} 题，正确 ${correct} 题。下面每一道错题都会被要求做一次变体复核——这才是这次测评真正的产出。`
+    }</p>
+  </div>
+
+  <div class="grid c3" style="margin-bottom:18px">
+    <div class="stat">
+      <div class="k">有效作答</div>
+      <div class="v">${valid.length}<span style="font-size:14px;color:#71767f"> / ${r.review.length}</span></div>
+      <div class="n">${invalidSession ? "提前交卷：作答不足一半" : invalidCount ? `${invalidCount} 题因秒选被判无效` : "无秒选样本"}</div>
+    </div>
+    <div class="stat">
+      <div class="k">有效正确率</div>
+      <div class="v">${invalidSession ? "—" : pct(r.accuracy)}</div>
+      <div class="n">${invalidSession ? "样本无效，不做正确率统计" : r.high_accuracy ? "≥90%：单点失误同样强制触发探针" : "未达 90%，按常规触发探针"}</div>
+    </div>
+    <div class="stat">
+      <div class="k">${invalidSession ? "可查看解析" : "待复核错题"}</div>
+      <div class="v">${wrongValid.length}</div>
+      <div class="n">${invalidSession ? "样本无效：只看解析，不触发变体" : "每题配一道同考点降级变体"}</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>逐题记录</h3>
+      <span class="sub">单题 &lt;3 秒判为秒选：可看解析，但不写入档案、不触发变体</span>
+    </div>
+    ${r.review
+      .map(
+        (x, idx) => `
+      <div class="list-row">
+        <span class="idx">${String(x.seq).padStart(2, "0")}</span>
+        <div class="mid">
+          <strong>${esc(x.item.micro_skill_name)}</strong>
+          <span>${esc(x.item.source.test)} · ${esc(x.item.source.locator)} · 用时 ${fmtSec(x.elapsed_ms)}s${
+          x.review_count ? ` · 回看 ${x.review_count} 次` : ""
+        }</span>
+        </div>
+        ${x.is_valid ? (x.is_correct ? badge("ok", "正确") : badge("bad", "错")) : badge("invalid", "无效样本")}
+      </div>`
+      )
+      .join("")}
+    <div class="qfoot" style="margin-top:20px">
+      <span class="hintline">${invalidSession ? "本次样本无效，只能查看解析；不写入正式档案，也不触发变体。" : wrongValid.length ? "复核时不允许跳题，按顺序一条条走完。" : "本次没有需要复核的错题。"}</span>
+      ${
+        wrongValid.length
+          ? `<button class="btn primary" id="startReview">${invalidSession ? "查看题目解析（不触发变体）" : "进入错题复核 →"}</button>`
+          : `<a class="btn" href="#/report">查看能力画像</a>`
+      }
+    </div>
+  </section>`;
+
+  app.root.querySelector("#startReview")?.addEventListener("click", () => {
+    app.state.reviewIndex = 0;
+    app.go("#/review");
+  });
+}
+return { render };
+})();
+
+/* ---------- js/views/review.js ---------- */
+const reviewView = (function () {
+/** review.js —— 错题复核动线：错因 → 降级变体探针 → 行为归因 → 学生自述 → 待教师锁定 */
+
+const store = {};
+
+async function render(app) {
+  const r = app.state.result;
+  if (!r) {
+    app.root.innerHTML = `<div class="empty">没有可复核的记录。<br/><br/><a class="btn" href="#/">开始一次诊断</a></div>`;
+    return;
+  }
+  const list = app.state.reviewList || r.review.filter((y) => !y.is_valid || !y.is_correct);
+  const idx = app.state.reviewIndex || 0;
+  const x = list[idx];
+  if (!x) {
+    app.root.innerHTML = `<div class="empty">复核已结束。<br/><br/><a class="btn primary" href="#/report">查看能力画像 →</a></div>`;
+    return;
+  }
+
+  const key = x.response_id;
+  if (!store[key]) store[key] = { probe: null, probeResult: null, selfChoice: null, selfText: "", loading: false };
+  const local = store[key];
+
+  // 自动弹出降级变体（错且有效才触发）
+  if (x.probe_required && !local.probe && !local.loading) {
+    local.loading = true;
+    app.root.innerHTML = shell(app, r, idx, x, local, `<div class="loading">正在按信息增益挑选降级变体题…</div>`, list.length);
+    try {
+      const probe = await app.api.post("/api/probes", {
+        session_id: r.session.id,
+        mother_item_id: x.item.id,
+        trigger_reason: x.trigger_reason,
+      });
+      local.probe = probe;
+      local.attributionId = probe.attribution_id || null;
+    } catch (err) {
+      local.probe = { unavailable: true, reason: err.message };
+    }
+    local.loading = false;
+    return render(app);
+  }
+
+  app.root.innerHTML = shell(app, r, idx, x, local, null, list.length);
+  bind(app, r, idx, x, local);
+}
+
+function shell(app, r, idx, x, local, override, total) {
+  const prevBtn = `<button class="btn sm" id="prevR" ${idx === 0 ? "disabled" : ""}>← 上一题</button>`;
+  const nextLabel = idx === total - 1 ? "完成复核，看报告 →" : "下一题 →";
+
+  return `
+  <div class="page-head" style="margin-bottom:18px">
+    <h1 style="font-size:24px">错题复核 · 第 ${idx + 1} / ${total} 题</h1>
+    <p>这一条动线不跳出去：看完错因，立刻做一道同考点、更低负荷的真题，再回到你自己的卡点。</p>
+  </div>
+
+  <div class="toolbar" style="top:62px">
+    <div class="progress-wrap" style="max-width:520px">
+      <div class="progress"><i style="width:${Math.round(((idx + 1) / total) * 100)}%"></i></div>
+      <div class="progress-label">${esc(x.item.micro_skill_name)} · ${tierLabel("mother")} · ${esc(x.item.source.locator)}</div>
+    </div>
+    <div style="display:flex;gap:8px">${prevBtn}
+      <button class="btn sm primary" id="nextR">${nextLabel}</button>
+    </div>
+  </div>
+
+  ${override || `
+  <div class="qcard">
+    <div class="qmeta">
+      <span class="pill blue">${esc(x.item.micro_skill_name)}</span>
+      <span class="pill">${esc(x.item.official_domain)} / ${esc(x.item.official_skill)}</span>
+      ${x.is_correct ? badge("ok", "答对") : badge("bad", "答错")}
+      ${!x.is_valid ? badge("invalid", "无效样本") : ""}
+      ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "高正确率单点失误·强制探针") : ""}
+    </div>
+    ${passageHtml(x.item.passage)}
+    <div class="stem">${esc(x.item.stem)}</div>
+    <div class="options">
+      ${x.item.options
+        .map((o) => {
+          const cls =
+            o.label === x.item.correct_label ? "correct" : o.label === x.selected ? "wrong" : "";
+          return `<div class="opt ${cls}">
+            <span class="lab">${o.label}</span>
+            <span class="txt">${esc(o.text)}${o.label === x.selected ? ' <em style="font-style:normal;font-size:12px;color:#b91c1c">← 你选的</em>' : ""}</span>
+          </div>`;
+        })
+        .join("")}
+    </div>
+    <div class="qfoot">
+      <span class="hintline">用时 ${fmtSec(x.elapsed_ms)}s · 首次作答反应 ${fmtSec(x.first_view_ms)}s · 改答 ${x.answer_changes} 次 · 回看 ${x.review_count} 次</span>
+    </div>
+
+    <div class="explain">
+      <h4>为什么正确答案是 ${x.item.correct_label}</h4>
+      <div class="row"><span class="lab" style="color:#166534">✓</span><span>${esc(x.item.rationale)}</span></div>
+      ${
+        Object.keys(x.item.distractor_notes || {}).length
+          ? `<h4 style="margin-top:14px">逐项干扰项错因</h4>` +
+            Object.entries(x.item.distractor_notes)
+              .sort()
+              .map(
+                ([lab, note]) => `<div class="row"><span class="lab" style="color:#b91c1c">${lab}</span><span>${esc(note)}</span></div>`
+              )
+              .join("")
+          : ""
+      }
+      <div class="row" style="color:#71767f;font-size:12px"><span class="lab">i</span><span>官方解析原文存档：${esc(
+        (x.item.official_note || "").slice(0, 180)
+      )}…</span></div>
+    </div>
+  </div>
+
+  ${!x.is_valid ? invalidBlock(x) : ""}
+  ${x.is_correct ? correctBlock(x) : ""}
+  ${x.is_valid && !x.is_correct ? probeBlock(x, local) : ""}
+  `}
+  `;
+}
+
+function invalidBlock(x) {
+  return `
+  <div class="card" style="margin-top:18px;background:#fafaf7">
+    <div class="card-head"><h3>本题被判为无效样本</h3>${badge("invalid", "不写入档案")}</div>
+    <p style="color:#3d424a;font-size:13.5px;margin:0">${esc(x.invalid_reason || "作答时间过短")}。你可以查看解析，但这道题不会计入正式历史档案，也不会触发变体追问——秒选不能作为诊断证据。</p>
+  </div>`;
+}
+
+function correctBlock(x) {
+  return `
+  <div class="card" style="margin-top:18px;background:#fbfdf9">
+    <div class="card-head"><h3>这道题做对了</h3>${badge("ok", "无需探针")}</div>
+    <p style="color:#3d424a;font-size:13.5px;margin:0">做对不触发变体追问。但如果本次正确率 ≥90%，任何一处失误都会被强制探针——避免「高分掩盖单点盲区」。</p>
+  </div>`;
+}
+
+function probeBlock(x, local) {
+  const p = local.probe;
+  if (!p) return "";
+  if (p.unavailable) {
+    return `<div class="card" style="margin-top:18px"><h3>变体探针不可用</h3><p style="color:#71767f;font-size:13.5px">${esc(
+      p.reason || "该考点族已无未曝光的变体题"
+    )}</p></div>`;
+  }
+
+  const v = p.variant;
+  const sel = p.select;
+  const answered = local.probeResult;
+  const options = v.options
+    .map((o) => {
+      let cls = "";
+      if (answered) {
+        if (o.label === answered.correct_label) cls = "correct";
+        else if (o.label === answered.selected) cls = "wrong";
+      } else if (local.probeChoice === o.label) cls = "sel";
+      return `<div class="opt ${cls}" data-plabel="${o.label}">
+        <span class="lab">${o.label}</span><span class="txt">${esc(o.text)}</span>
+      </div>`;
+    })
+    .join("");
+
+  return `
+  <div class="card" style="margin-top:18px;border-color:#cfd9f0;background:#fcfdff">
+    <div class="card-head">
+      <h3>降级变体 · 同考点、更低负荷</h3>
+      <span class="sub">${tierLabel("easy")} · ${esc(v.source.locator)}</span>
+    </div>
+    <div class="qmeta">
+      <span class="pill blue">${esc(v.micro_skill_name)}</span>
+      <span class="pill">词汇负荷 ${v.lexical_load}/5（母题 ${sel.mother_lex}/5）</span>
+      <span class="pill">句法复杂度 ${v.syntactic_complexity}/5（母题 ${sel.mother_syn}/5）</span>
+      <span class="pill amber">信息增益 ${sel.score}</span>
+    </div>
+    <div style="font-size:12.5px;color:#71767f;background:#f2f5fc;border-radius:9px;padding:10px 12px;margin-bottom:16px">
+      为什么推这道题：考点一致度 ${Math.round(sel.rule_match * 100)}% · 词汇降幅 ${sel.lexical_drop} · 句法降幅 ${sel.syntax_drop} · 未曝光加成 · 综合得分 ${sel.score}（按信息增益排序，不是随机选题）
+    </div>
+    ${passageHtml(v.passage)}
+    <div class="stem">${esc(v.stem)}</div>
+    <div class="options" id="probeOptions">${options}</div>
+    ${
+      answered
+        ? `
+      <div class="attrbox ${answered.hypothesis === "core_rule" ? "conflict" : ""}" style="margin-top:16px;border-left-color:${
+            answered.hypothesis === "core_rule" ? "#b45309" : "#1d4ed8"
+          }">
+        <h4>初步归因（仅行为证据）</h4>
+        <p>母题错 + 变体${answered.is_correct ? "对" : "仍错"} → <strong>${esc(answered.hypothesis_text)}</strong></p>
+        <p style="font-size:13px;color:#3d424a">${esc(answered.rationale)}</p>
+        <div class="lock">⚠ 这只是初步证据，系统不单独下结论。需要你的自述 + 老师追问，两者齐备才锁定最终归因。</div>
+      </div>`
+        : `<div style="margin-top:14px;font-size:12.5px;color:#71767f">直接作答即可，不需要先看解析。作答时间同样会被记录。</div>`
+    }
+    ${selfCheckBlock(x, local, answered)}
+  </div>`;
+}
+
+function selfCheckBlock(x, local, answered) {
+  if (!answered) return "";
+  const sc = answered.self_check;
+  return `
+  <div class="selfcheck">
+    <h4>${esc(sc.prompt)}</h4>
+    <div class="chk">
+      ${sc.options
+        .map(
+          (o) => `<label><input type="radio" name="self" value="${o.value}" ${
+            local.selfChoice === o.value ? "checked" : ""
+          } /><span>${esc(o.label)}<small>${esc(o.hint)}</small></span></label>`
+        )
+        .join("")}
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+      <button class="btn sm primary" id="saveSelf" ${local.selfChoice ? "" : "disabled"}>提交我的自述</button>
+      <span class="hintline">${local.selfStatus || "自述会直接进入教师追问台"}</span>
+    </div>
+  </div>`;
+}
+
+function bind(app, r, idx, x, local) {
+  const p = local.probe;
+  if (p && !p.unavailable) {
+    document.querySelectorAll("[data-plabel]").forEach((node) => {
+      node.addEventListener("click", async () => {
+        if (local.probeResult) return;
+        const label = node.dataset.plabel;
+        local.probeChoice = label;
+        const start = local.probeStart || performance.now();
+        const elapsed = Math.round(performance.now() - start);
+        try {
+          const ans = await app.api.post(`/api/probes/${local.attributionId}/answer`, {
+            selected: label,
+            elapsed_ms: elapsed,
+            first_view_ms: elapsed,
+            review_count: 0,
+            answer_changes: 0,
+            events: [{ type: "select", payload: { label }, at_ms: elapsed }],
+          });
+          if (ans.invalid) {
+            app.toast(ans.reason);
+            local.probeChoice = null;
+            local.probeStart = performance.now();
+            render(app);
+            return;
+          }
+          local.probeResult = { ...ans, selected: label };
+          if (local.attributionId) app.state.lastAttribution = local.attributionId;
+          render(app);
+        } catch (err) {
+          app.toast(err.message);
+        }
+      });
+    });
+    if (!local.probeStart) local.probeStart = performance.now();
+  }
+
+  document.querySelectorAll('input[name="self"]').forEach((el) => {
+    el.addEventListener("change", () => {
+      local.selfChoice = el.value;
+      const btn = document.querySelector("#saveSelf");
+      if (btn) btn.disabled = false;
+    });
+  });
+
+  document.querySelector("#saveSelf")?.addEventListener("click", async () => {
+    if (!local.attributionId) return app.toast("这题没有生成归因记录，自述暂时无处归档");
+    try {
+      const res = await app.api.post(`/api/attributions/${local.attributionId}/self-check`, {
+        choice: local.selfChoice,
+        text: "",
+      });
+      local.selfStatus = res.status === "conflict" ? "与行为证据不一致，已标记为需教师裁定" : "已记录，等待教师追问后锁定";
+      app.toast("自述已提交到教师追问台");
+      render(app);
+    } catch (err) {
+      app.toast(err.message);
+    }
+  });
+
+  document.querySelector("#prevR")?.addEventListener("click", () => {
+    app.state.reviewIndex = Math.max(0, idx - 1);
+    app.go("#/review");
+  });
+  document.querySelector("#nextR")?.addEventListener("click", () => {
+    if (idx === (app.state.reviewList || r.review).length - 1) return app.go("#/report");
+    app.state.reviewIndex = idx + 1;
+    app.go("#/review");
+  });
+}
+return { render };
+})();
+
+/* ---------- js/views/report.js ---------- */
+const reportView = (function () {
+/** report.js —— 双层能力画像（属性层 / 归因层分开呈现）+ 阶梯式恢复训练 */
+
+const plans = {};
+
+async function render(app) {
+  const sid =
+    (app.state.session && app.state.session.id) ||
+    app.state.reportSessionId ||
+    localStorage.getItem("last_session");
+  if (!sid) {
+    app.root.innerHTML = `<div class="empty">还没有任何测评数据。<br/>零数据状态下不会生成学习计划。<br/><br/><a class="btn primary" href="#/">先做一次 10 题诊断</a></div>`;
+    return;
+  }
+  app.state.reportSessionId = sid;
+
+  let report, bank;
+  try {
+    [report, bank] = await Promise.all([app.api.get(`/api/reports/${sid}`), app.api.get("/api/bank")]);
+  } catch (err) {
+    app.root.innerHTML = `<div class="empty">${esc(err.message)}<br/><br/><a class="btn" href="#/teacher">去教师追问台</a></div>`;
+    return;
+  }
+
+  const skillMap = {};
+  (bank.skills || []).forEach((s) => (skillMap[s.id] = s));
+  const topicMap = {};
+  (bank.topics || []).forEach((t) => (topicMap[t.id] = t));
+
+  const s = report.summary;
+  const attrs = report.attributions || [];
+  const locked = attrs.filter((a) => a.locked);
+  const pending = attrs.filter((a) => !a.locked);
+  const buckets = {};
+  attrs.forEach((a) => {
+    const b = pathBucket(a.locked ? a.final_label || a.hypothesis : a.hypothesis);
+    buckets[b.key] = (buckets[b.key] || 0) + 1;
+  });
+
+  const layer1Rows = (report.layer1 || []).slice().sort((x, y) => {
+    const tx = topicMap[x.topic_id]?.sort ?? 99;
+    const ty = topicMap[y.topic_id]?.sort ?? 99;
+    return tx - ty || String(x.micro_skill).localeCompare(String(y.micro_skill));
+  });
+
+  app.root.innerHTML = `
+  <div class="page-head">
+    <h1>${esc(report.student.name)} 的能力画像</h1>
+    <p>${esc(fmtDate(report.started_at))} 开测 · 有效作答 ${s.valid}/${s.total} 题 · 平均 ${s.avg_seconds ?? "—"} 秒/题${
+      s.status === "invalid" ? ` · <span style="color:#b91c1c">样本无效：${esc(s.invalid_reason || "")}</span>` : ""
+    }</p>
+  </div>
+
+  <div class="grid c3" style="margin-bottom:18px">
+    <div class="stat"><div class="k">有效正确率</div><div class="v">${pct(s.accuracy)}</div><div class="n">${s.correct} / ${s.valid} 题</div></div>
+    <div class="stat"><div class="k">已锁定归因</div><div class="v">${locked.length}<span style="font-size:14px;color:#71767f"> / ${attrs.length}</span></div><div class="n">需学生自述 + 教师追问双签</div></div>
+    <div class="stat"><div class="k">无效样本</div><div class="v">${s.invalid}</div><div class="n">秒选不入档、不参与归因</div></div>
+  </div>
+
+  ${s.status === "invalid"
+      ? `<div class="card" style="margin-bottom:18px;border-color:#f3d6d6;background:#fffafa"><strong style="color:#b91c1c">本次样本无效</strong><p style="font-size:13.5px;color:#3d424a;margin:6px 0 0">${esc(
+          s.invalid_reason || "作答不足一半"
+        )}。无效样本不生成学习计划，也不写入正式历史档案——这是防止「提前交卷」污染诊断。</p></div>`
+      : ""}
+
+  <section class="card">
+    <div class="card-head">
+      <h3>第一层 · 题目属性层</h3>
+      <span class="sub">按 Topic / SubTopic 统计正确率与平均用时</span>
+    </div>
+    ${layer1Rows.length
+      ? `<table class="table">
+      <thead><tr><th>主题</th><th>微技能（SubTopic）</th><th style="width:120px">做对 / 作答</th><th style="width:200px">正确率</th><th style="width:90px">平均用时</th></tr></thead>
+      <tbody>
+      ${layer1Rows
+        .map((row) => {
+          const t = topicMap[row.topic_id];
+          const sk = skillMap[row.micro_skill];
+          return `<tr>
+            <td><span class="badge blue">${esc(row.topic_id)}</span> ${esc(t ? t.name : row.topic_id)}</td>
+            <td>${esc(sk ? sk.name : row.micro_skill)}<span class="sub" style="display:block;color:#9aa0a6;font-size:11.5px">${esc(
+            row.micro_skill
+          )}</span></td>
+            <td>${row.correct} / ${row.attempts}</td>
+            <td><div class="bar-inline"><div class="bar-track"><i class="b1" style="width:${Math.round(row.accuracy * 100)}%"></i></div><span>${pct(
+            row.accuracy
+          )}</span></div></td>
+            <td>${row.avg_seconds}s</td>
+          </tr>`;
+        })
+        .join("")}
+      </tbody></table>
+      <div class="split-note">这一层只说「这批题做成什么样」，不做能力概率推断。样本量小（每题 1–2 次作答）时，百分比只作相对参考。</div>`
+      : `<div class="empty">没有有效作答记录。</div>`}
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h3>第二层 · 病理归因层</h3>
+      <span class="sub">只统计探针结论的分布，不与正确率合成</span>
+    </div>
+    ${attrs.length
+      ? `<div class="bar-list">
+        ${["lexical", "syntax", "mixed", "core_rule", "logic"]
+          .filter((k) => buckets[k])
+          .map((k) => {
+            const meta = pathBucket(k);
+            const n = buckets[k];
+            return `<div class="bar-row"><span class="bl" style="width:170px">${esc(meta.name)}</span>
+              <div class="bar-track"><i class="b2" style="width:${Math.round((n / attrs.length) * 100)}%"></i></div>
+              <span>${n} 处 · ${Math.round((n / attrs.length) * 100)}%</span>
+              <span class="hintline" style="width:auto;color:#9aa0a6">${esc(meta.note)}</span></div>`;
+          })
+          .join("")}
+      </div>
+      <div class="split-note">归因层不是分数，是「卡点类型」。系统只提供初步证据：${pending.length} 处仍在等教师追问或学生自述，未锁定前不作为结论。</div>`
+      : `<div class="empty">本次没有触发探针（没有错题，或错题均为无效样本）。</div>`}
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h3>归因明细与阶梯恢复训练</h3>
+      <span class="sub">核心规则不会 → 先看规则卡片；词汇/句法卡壳 → 先降维再回原难度</span>
+    </div>
+    ${attrs.length ? attrs.map((a) => attrRow(a, plans)).join("") : `<div class="empty">暂无归因记录。</div>`}
+  </section>
+
+  <div class="qfoot" style="margin-top:22px">
+    <span class="hintline">导出为全量明细，包含每一题的选项轨迹、耗时、曝光与归因日志。</span>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="/api/export/csv?session_id=${encodeURIComponent(sid)}">导出 CSV</a>
+      <a class="btn" href="/api/export/json?session_id=${encodeURIComponent(sid)}">导出 JSON</a>
+      <a class="btn" href="#/teacher">教师追问台 →</a>
+    </div>
+  </div>`;
+
+  app.root.querySelectorAll("[data-plan]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.plan;
+      btn.disabled = true;
+      try {
+        const res = await app.api.post(`/api/attributions/${id}/recovery`, {});
+        plans[id] = res.plan;
+        render(app);
+      } catch (err) {
+        app.toast(err.message);
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(
+    d.getHours()
+  ).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+const SELF_TEXT = { A: "词汇不认识", B: "句子没拆开", C: "规则本身不会", D: "逻辑关系读反" };
+
+function attrRow(a, plans) {
+  const b = pathBucket(a.locked ? a.final_label || a.hypothesis : a.hypothesis);
+  const plan = plans[a.id];
+  const status = a.locked
+    ? badge("ok", "已锁定")
+    : a.teacher_note
+    ? badge("warn", "待学生自述")
+    : badge("invalid", "待教师追问");
+
+  return `
+  <div class="attrbox" style="margin-bottom:14px;border-left-color:${a.locked ? "#166534" : "#b45309"}">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <div>
+        <strong style="font-size:14.5px">${esc(b.name)}</strong>
+        <span class="sub" style="margin-left:8px;color:#71767f;font-size:12.5px">${esc(a.mother ? a.mother.micro_skill_name : "")} · 母题 ${esc(
+    a.mother_item_id
+  )}</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">${status}
+        <button class="btn sm ${plan ? "" : "primary"}" data-plan="${esc(a.id)}">${plan ? "重新查看方案" : "生成恢复训练"}</button>
+      </div>
+    </div>
+    <div class="evidence">
+      <span>行为证据：母题错 → 变体${a.variant_is_correct === 1 ? "对" : a.variant_is_correct === 0 ? "错" : "未作答"}</span>
+      <span>自述：${a.self_check_choice ? esc(SELF_TEXT[a.self_check_choice] || a.self_check_choice) : "—"}</span>
+      <span>教师：${a.teacher_note ? esc(a.teacher_note) : "—"}</span>
+    </div>
+    ${!a.locked ? `<div class="lock">未锁定：${esc(a.reconcile_note || "需学生自述与教师追问齐备")}</div>` : ""}
+    ${plan ? renderPlan(plan) : ""}
+  </div>`;
+}
+
+function renderPlan(plan) {
+  const steps = plan.steps || [];
+  const cards = steps.filter((s) => s.kind === "rule_card");
+  const items = steps.filter((s) => s.kind === "item");
+  return `
+  <div class="plan">
+    <div class="plan-title">${plan.path_type === "core_rule" ? "路径 A · 规则拆解 → 同考点新题" : "路径 B · 降维过渡 → 原难度平行新题"}</div>
+    ${plan.note ? `<p style="color:#b45309;font-size:12.5px;margin:0 0 10px">${esc(plan.note)}</p>` : ""}
+    ${cards
+      .map(
+        (c) => `<div class="rule-card"><strong>${esc(c.title)}</strong><p>${esc(c.text)}</p></div>`
+      )
+      .join("")}
+    ${items
+      .map(
+        (it, i) => `<div class="list-row" style="padding:9px 0">
+        <span class="idx">${i + 1}</span>
+        <div class="mid"><strong>${esc(it.item ? it.item.micro_skill_name : "")}</strong>
+          <span>${esc(it.item ? `${it.item.source.test} · ${it.item.source.locator}` : "")} · ${tierLabel(it.tier)}${
+          it.stage ? ` · ${it.stage}` : ""
+        }</span></div>
+        <span class="badge blue">词汇 ${it.item ? it.item.lexical_load : "?"} · 句法 ${it.item ? it.item.syntactic_complexity : "?"}</span>
+      </div>`
+      )
+      .join("")}
+    <div class="split-note" style="margin-top:10px">训练题按「未曝光」过滤，已做过的原题不会再次出现。本原型只出方案，不做训练作答落库。</div>
+  </div>`;
+}
+return { render };
+})();
+
+/* ---------- js/views/teacher.js ---------- */
+const teacherView = (function () {
+/** teacher.js —— 教师追问台：把学生自述与教师观察写成最终归因 */
+
+const SELF_MAP = { A: "词汇不认识", B: "句子没拆开", C: "规则本身不会", D: "逻辑关系读反" };
+
+async function render(app) {
+  const data = await app.api.get("/api/teacher/queue");
+  const rows = data.queue || [];
+  const locked = rows.filter((r) => r.locked).length;
+  const waiting = rows.filter((r) => r.self_check_choice && !r.teacher_note).length;
+
+  app.root.innerHTML = `
+  <div class="page-head">
+    <h1>教师追问台</h1>
+    <p>系统只交「初步证据 + 学生自述」，最终归因由你签字。学生自述与你的追问两者齐备才会锁定。</p>
+  </div>
+
+  <div class="grid c3" style="margin-bottom:18px">
+    <div class="stat"><div class="k">待处理</div><div class="v">${rows.length - locked}</div><div class="n">其中 ${waiting} 条已收到学生自述，等你一句话</div></div>
+    <div class="stat"><div class="k">已锁定</div><div class="v">${locked}</div><div class="n">双证据齐备</div></div>
+    <div class="stat"><div class="k">队列容量</div><div class="v">50</div><div class="n">最近 50 条归因记录</div></div>
+  </div>
+
+  ${
+    rows.length
+      ? rows
+          .map((a) => {
+            const b = pathBucket(a.hypothesis);
+            return `
+    <section class="card" style="margin-bottom:14px">
+      <div class="card-head">
+        <h3>${esc(a.student_name)} · ${esc(a.skill_name)}</h3>
+        <div style="display:flex;gap:8px">${a.locked ? badge("ok", "已锁定") : badge("warn", "待裁定")} ${badge(
+              "blue",
+              a.trigger_reason === "high_accuracy_slip" ? "高准确率单点失误" : "常规错题"
+            )}</div>
+      </div>
+      <div class="evidence">
+        <span>母题 <b>${esc(a.mother_item_id)}</b>（${esc(a.topic_name)}）</span>
+        <span>变体：${esc(a.variant_item_id || "无")} → ${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "做错" : "未作答"}</span>
+        <span>行为初判：<b>${esc(b.name)}</b></span>
+      </div>
+      <div class="evidence">
+        <span>学生自述：${a.self_check_choice ? esc(SELF_MAP[a.self_check_choice] || a.self_check_choice) : "（未填写）"}</span>
+        <span>一致性：${esc({ consistent: "一致", conflict: "冲突（需你裁定）", pending: "待自述" }[a.reconcile_status] || "待自述")}${
+          a.reconcile_note ? ` · ${esc(a.reconcile_note)}` : ""
+        }</span>
+      </div>
+      <div style="margin-top:12px">
+        <textarea class="input" data-note="${esc(a.id)}" rows="2" placeholder="写下你的追问结论，例如「能拆句子但把 however 当成因果」">${esc(
+              a.teacher_note || ""
+            )}</textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
+          <select class="input" data-label="${esc(a.id)}" style="max-width:220px">
+            <option value="">按一致性自动判定</option>
+            <option value="词汇卡壳">裁定：词汇卡壳</option>
+            <option value="句法断层">裁定：句法断层</option>
+            <option value="核心规则不会">裁定：核心规则不会</option>
+            <option value="逻辑关系误判">裁定：逻辑关系误判</option>
+          </select>
+          <button class="btn sm primary" data-save="${esc(a.id)}">保存并尝试锁定</button>
+          <span class="hintline" data-msg="${esc(a.id)}">${a.locked ? `已锁定：${esc(a.final_label || "")}` : ""}</span>
+        </div>
+      </div>
+    </section>`;
+          })
+          .join("")
+      : `<div class="empty">还没有归因记录。先让学生做一次诊断，错题会自动进入这里。</div>`
+  }`;
+
+  app.root.querySelectorAll("[data-save]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.save;
+      const note = app.root.querySelector(`[data-note="${id}"]`).value.trim();
+      const final_label = app.root.querySelector(`[data-label="${id}"]`).value || null;
+      if (!note) return app.toast("先写一句追问结论，不能只签字");
+      btn.disabled = true;
+      try {
+        const res = await app.api.post(`/api/attributions/${id}/teacher-note`, { note, final_label });
+        const a = res.attribution;
+        app.toast(a.locked ? "已锁定最终归因" : "已保存，但学生还缺自述，暂不锁定");
+        render(app);
+      } catch (err) {
+        app.toast(err.message);
+        btn.disabled = false;
+      }
+    });
+  });
+}
+return { render };
+})();
+
+/* ---------- js/views/admin.js ---------- */
+const adminView = (function () {
+/** admin.js —— 数据后台：落库计数、曝光表、数据库结构、全量导出 */
+
+const DEMO = typeof window !== "undefined" && !!window.__SAT_DEMO__;
+
+function fmt(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(
+        d.getHours()
+      ).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+async function render(app) {
+  const [summary, schema] = await Promise.all([
+    app.api.get("/api/admin/summary"),
+    app.api.get("/api/admin/schema"),
+  ]);
+
+  const c = summary.counts;
+  const tax = summary.taxonomy || {};
+  const activeSkills = (tax.topics || []).reduce((n, t) => n + (t.skills || []).filter((s) => s.active).length, 0);
+  const totalSkills = (tax.topics || []).reduce((n, t) => n + (t.skills || []).length, 0);
+
+  app.root.innerHTML = `
+  <div class="page-head">
+    <h1>数据后台</h1>
+    ${DEMO
+      ? `<p>所有作答、选项轨迹、耗时与归因都存在本机浏览器 localStorage 里，实时可查、可导出。这是 GitHub Pages 静态演示版，换设备或清缓存会重置。</p>`
+      : `<p>所有作答、选项轨迹、耗时与归因都在服务端 SQLite 里，实时可查、可导出。这里没有「演示假数据」。</p>`}
+  </div>
+
+  <div class="grid c4" style="margin-bottom:18px">
+    ${[
+      ["学生", c.students],
+      ["测评会话", c.sessions],
+      ["作答记录", c.responses],
+      ["选项事件", c.answer_events],
+      ["曝光记录", c.exposures],
+      ["归因记录", c.attributions],
+      ["恢复方案", c.recovery_plans],
+      ["题库条目", c.items],
+    ]
+      .map(
+        ([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${
+          k === "题库条目" ? "45 道官方真题" : DEMO ? "本机浏览器存储" : "已真实落库"
+        }</div></div>`
+      )
+      .join("")}
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>导出</h3>
+      <span class="sub">全量作答 + 选项轨迹 + 归因日志（含 BOM，Excel 直接打开）</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn primary" href="/api/export/csv">导出全部作答与归因日志 CSV</a>
+      <a class="btn" href="/api/export/json">导出 JSON</a>
+    </div>
+    ${DEMO
+      ? `<div class="split-note">存储位置：<code>${esc(summary.db_path)}</code>（浏览器 localStorage，非 SQLite）。CSV 每行是一次作答，右侧拼接该题对应的归因字段（行为分支 / 假设 / 自述 / 教师结论 / 是否锁定）。</div>`
+      : `<div class="split-note">数据库文件：<code>${esc(summary.db_path)}</code>（WAL 模式）。CSV 每行是一次作答，右侧拼接该题对应的归因字段（行为分支 / 假设 / 自述 / 教师结论 / 是否锁定）。</div>`}
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h3>题库与标签体系</h3>
+      <span class="sub">静态层对齐官方，动态层为诊断派生</span>
+    </div>
+    <div class="grid c3">
+      <div><div class="k" style="color:#71767f;font-size:12px">官方 Reading &amp; Writing 领域</div><div style="font-size:22px;font-weight:600;margin-top:4px">4</div><div class="n">Information and Ideas / Craft and Structure / Expression of Ideas / Standard English Conventions</div></div>
+      <div><div class="k" style="color:#71767f;font-size:12px">诊断派生主题 / 微技能</div><div style="font-size:22px;font-weight:600;margin-top:4px">8 / ${totalSkills}</div><div class="n">其中 ${activeSkills} 个微技能有真题样本</div></div>
+      <div><div class="k" style="color:#71767f;font-size:12px">母题池覆盖</div><div style="font-size:22px;font-weight:600;margin-top:4px">6 / 8</div><div class="n">10 个考点族有母题；T5/T6 样本不足未设母题</div></div>
+    </div>
+    <div class="split-note">注意：College Board 官方 R&amp;W 只有 4 个 domain，并不存在官方「8 主题 32 技能」。这里的 8×32 是本原型为诊断拆分出的<b>派生层</b>，每题同时保留 official_domain / official_skill 字段，可随时回到官方口径。</div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h3>数据库表结构（实时读取）</h3>
+      <span class="sub">${esc(schema.db_path)}</span>
+    </div>
+    <div class="tbl-scroll">
+      <table class="table">
+        <thead><tr><th style="width:170px">表名</th><th style="width:80px">行数</th><th>字段</th></tr></thead>
+        <tbody>
+        ${schema.tables
+          .map(
+            (t) => `<tr>
+          <td><strong>${esc(t.name)}</strong></td>
+          <td>${t.rows}</td>
+          <td style="color:#5b6068;font-size:12.5px;line-height:1.7">${t.columns
+              .map((col) => `${esc(col.name)}<span style="color:#b9bec6"> ${esc(col.type || "")}</span>`)
+              .join(" · ")}</td>
+        </tr>`
+          )
+          .join("")}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="card-head"><h3>最近的测评会话</h3><span class="sub">含未完成与无效样本</span></div>
+    ${
+      summary.recent && summary.recent.length
+        ? `<table class="table"><thead><tr><th>学生</th><th>状态</th><th>作答</th><th>开始时间</th><th></th></tr></thead><tbody>
+      ${summary.recent
+        .map(
+          (r) => `<tr><td>${esc(r.name)}</td><td>${
+            r.status === "invalid" ? '<span class="badge invalid">无效</span>' : r.status === "submitted" ? '<span class="badge ok">已交卷</span>' : '<span class="badge blue">进行中</span>'
+          }</td><td>${r.answered_count ?? 0} / ${r.planned_count ?? 10}</td><td>${esc(fmt(r.started_at))}</td>
+          <td>${r.id ? `<a href="#/report" data-sid="${esc(r.id)}" class="btn sm">看报告</a>` : ""}</td></tr>`
+        )
+        .join("")}
+      </tbody></table>`
+        : `<div class="empty">还没有会话。</div>`
+    }
+  </section>`;
+
+  app.root.querySelectorAll("[data-sid]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      app.state.reportSessionId = btn.dataset.sid;
+      app.state.session = null;
+      app.go("#/report");
+    });
+  });
+}
+return { render };
+})();
+
+/* ---------- js/app.js ---------- */
+/** app.js —— 路由与全局状态（视图在 views/ 下，按需替换即可） */
+
+
+
+
+
+
+
+
+
+const app = {
+  root: document.getElementById("app"),
+  api,
+  toast,
+  state: {
+    session: null,
+    items: [],
+    exam: null,
+    result: null,
+    report: null,
+    reportSessionId: localStorage.getItem("last_session") || null,
+    reviewIndex: 0,
+  },
+  go(hash) {
+    if (location.hash === hash) route();
+    else location.hash = hash;
+  },
+};
+
+const routes = [
+  ["#/", homeView],
+  ["#/exam", examView],
+  ["#/result", resultView],
+  ["#/review", reviewView],
+  ["#/report", reportView],
+  ["#/teacher", teacherView],
+  ["#/admin", adminView],
+];
+
+const TITLES = {
+  "#/": "home",
+  "#/report": "report",
+  "#/teacher": "teacher",
+  "#/admin": "admin",
+};
+
+async function route() {
+  const full = location.hash || "#/";
+  const path = full.split("?")[0];
+  const query = new URLSearchParams(full.split("?")[1] || "");
+  const entry = routes.find(([p]) => p === path) || routes[0];
+  const navKey = TITLES[path] || "";
+  document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.nav === navKey));
+
+  app.root.innerHTML = '<div class="loading">载入中…</div>';
+  try {
+    await entry[1].render(app, { query });
+  } catch (err) {
+    console.error(err);
+    app.root.innerHTML = `<div class="empty">出错了：${err.message}</div>`;
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+window.addEventListener("hashchange", route);
+window.addEventListener("DOMContentLoaded", route);
+</script>
+</body>
+</html>

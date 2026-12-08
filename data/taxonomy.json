@@ -1,0 +1,121 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "name": "句子结构与边界",
+      "official_domain": "Standard English Conventions",
+      "official_skill": "Boundaries",
+      "order": 1,
+      "skills": [
+        {"id": "1.1", "name": "逗号粘连（comma splice）", "active": true},
+        {"id": "1.2", "name": "融合句（run-on）", "active": false},
+        {"id": "1.3", "name": "逗号＋并列连词连接主句", "active": true},
+        {"id": "1.4", "name": "分号／句号连接独立句", "active": true},
+        {"id": "1.5", "name": "从属从句与主句的边界", "active": false}
+      ]
+    },
+    {
+      "id": "T2",
+      "name": "标点功能",
+      "official_domain": "Standard English Conventions",
+      "official_skill": "Boundaries",
+      "order": 2,
+      "skills": [
+        {"id": "2.1", "name": "冒号引出解释与列举", "active": true},
+        {"id": "2.2", "name": "破折号成对包裹补充成分", "active": false},
+        {"id": "2.3", "name": "非限制性补充成分的逗号", "active": false},
+        {"id": "2.4", "name": "复杂系列中的分号", "active": false},
+        {"id": "2.5", "name": "连接副词 however／though 的标点", "active": true}
+      ]
+    },
+    {
+      "id": "T3",
+      "name": "主谓一致",
+      "official_domain": "Standard English Conventions",
+      "official_skill": "Form, Structure, and Sense",
+      "order": 3,
+      "skills": [
+        {"id": "3.1", "name": "插入语／长修饰语干扰的主谓一致", "active": true},
+        {"id": "3.2", "name": "复合主语与就近一致", "active": false},
+        {"id": "3.3", "name": "倒装句与存在句的一致", "active": false},
+        {"id": "3.4", "name": "不定代词与数量短语的一致", "active": false}
+      ]
+    },
+    {
+      "id": "T4",
+      "name": "动词形式与时态",
+      "official_domain": "Standard English Conventions",
+      "official_skill": "Form, Structure, and Sense",
+      "order": 4,
+      "skills": [
+        {"id": "4.1", "name": "限定动词与非限定动词（谓语只能有一个）", "active": true},
+        {"id": "4.2", "name": "分词短语作修饰成分", "active": false},
+        {"id": "4.3", "name": "过去完成时与时间界标", "active": true},
+        {"id": "4.4", "name": "段落内时态一致", "active": false}
+      ]
+    },
+    {
+      "id": "T5",
+      "name": "代词与限定词",
+      "official_domain": "Standard English Conventions",
+      "official_skill": "Form, Structure, and Sense",
+      "order": 5,
+      "skills": [
+        {"id": "5.1", "name": "代词与先行词一致", "active": false},
+        {"id": "5.2", "name": "代词格与指代不明", "active": false},
+        {"id": "5.3", "name": "限定词与所有格限定词", "active": false}
+      ]
+    },
+    {
+      "id": "T6",
+      "name": "修饰语与平行结构",
+      "official_domain": "Standard English Conventions",
+      "official_skill": "Form, Structure, and Sense",
+      "order": 6,
+      "skills": [
+        {"id": "6.1", "name": "悬垂修饰语", "active": false},
+        {"id": "6.2", "name": "修饰语位置与被修饰对象", "active": false},
+        {"id": "6.3", "name": "平行结构", "active": false}
+      ]
+    },
+    {
+      "id": "T7",
+      "name": "句间逻辑连接",
+      "official_domain": "Expression of Ideas",
+      "official_skill": "Transitions",
+      "order": 7,
+      "skills": [
+        {"id": "7.1", "name": "转折与对比", "active": true},
+        {"id": "7.2", "name": "因果与结果", "active": true},
+        {"id": "7.3", "name": "递进与补充", "active": true},
+        {"id": "7.4", "name": "举例与具体化", "active": false},
+        {"id": "7.5", "name": "时间顺序与阶段转换", "active": false}
+      ]
+    },
+    {
+      "id": "T8",
+      "name": "信息价值与取舍",
+      "official_domain": "Expression of Ideas",
+      "official_skill": "Rhetorical Synthesis",
+      "order": 8,
+      "skills": [
+        {"id": "8.1", "name": "按写作目标筛选信息", "active": false},
+        {"id": "8.2", "name": "差异／相似关系的精确表达", "active": true},
+        {"id": "8.3", "name": "冗余与简洁性", "active": false}
+      ]
+    }
+  ],
+  "rule_cards": {
+    "1.3": "两个主句之间只有三种合法接法：①逗号＋并列连词（for/and/but/or/yet/so）；②分号；③句号另起一句。只有逗号没有连词＝逗号粘连；连词和标点都没有＝融合句。",
+    "1.4": "两个完整句子之间必须出现边界标记：句号、分号、问号或感叹号。逗号不具备切断两个独立句的能力。",
+    "2.1": "冒号的作用是「预告」：后面必须是对前面的解释、展开或清单，且冒号前必须是完整主句。冒号不能用来替代逗号连接两个从句。",
+    "2.5": "however／though 这类连接副词不是连词，不能靠它把两个主句粘在一起；它作插入语时要用一对逗号（或分号＋逗号）与两侧成分隔开。",
+    "3.1": "找主语要穿过三层干扰：介词短语、同位语、分词短语。谓语只看中心名词的单复数。",
+    "4.1": "一个主句只能有一个限定谓语动词。第二个动作如果出现在补充说明里，必须降级为非限定形式（-ing／-ed／to do）。",
+    "4.3": "遇到 by the end of / by 1990 / before that 这类过去时间界标，先判断动作是否在界标之前已完成；是则用过去完成时 had done。",
+    "7.1": "转折题的判据只有一条：后句是否否定、反转或对照前句。同义改写（in other words）、举例（for instance）、结果（accordingly）都不算转折。",
+    "7.2": "因果题要求后句能由前句「推出来」。如果后句只是补充一条并列信息，就不是因果。",
+    "7.3": "递进题里，后句在同一方向上追加新信息；如果后句是对前句的举例或反例，就不是递进。",
+    "8.2": "先圈出目标动词：emphasize／contrast／explain an advantage。对比类选项必须同时出现两个对象并点明差异；只讲一个对象的选项再正确也不完成任务。"
+  }
+}
