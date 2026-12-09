@@ -88,16 +88,16 @@ public/
     ├── api.js              fetch 封装
     ├── ui.js               esc / passageHtml / toast / badge / pathBucket
     └── views/
-        ├── home.js         首页：输入姓名 → 开始（唯一入口）
+        ├── home.js         首页：匿名开始 → 10 题诊断（唯一入口）
         ├── exam.js         机考：倒计时、划线排除、逐题计时、第 4 题早期反馈
         ├── result.js       交卷结果：有效/无效、逐题记录、进入复核
         ├── review.js       复核动线：错因 → 自动弹变体 → 归因 → 学生自述
-        ├── report.js       双层报告：属性层 / 归因层 + 恢复训练
+        ├── report.js       报告：人话结论 + 这组题表现 + 卡点线索 + 下一步练法
         ├── teacher.js      教师追问台：写结论 → 双签锁定
         └── admin.js        数据后台：落库计数、表结构、导出
 ```
 
-路由：`#/` → `#/exam` → `#/result` → `#/review` → `#/report`，教师与后台是并列入口。
+路由：`#/` → `#/exam` → `#/result` → `#/review` → `#/report`；教师与后台收在页脚「教师入口」折叠项。
 
 **改界面组件的方式**：
 - 改单个视图：只动 `public/js/views/xxx.js`，本地用 `/dev.html` 立即生效。

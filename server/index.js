@@ -106,14 +106,25 @@ const route = (method, pattern, handler) => routes.push({ method, pattern, handl
 
 /* 学生进入 */
 route("POST", "/api/session/start", async (req, res, body) => {
+  // 学生端默认匿名：浏览器生成一个稳定的 anonymous_id，用来延续曝光记录。
+  // 仍保留 name 入参，兼容旧的班级使用方式。
   const name = (body.name || "").trim();
-  if (!name) return send(res, 400, { error: "请先填写姓名或学号" });
-
-  let student = db.get("SELECT * FROM students WHERE name=?", [name]);
-  if (!student) {
-    const id = db.uid("stu");
-    db.run("INSERT INTO students (id,name,created_at) VALUES (?,?,?)", [id, name, db.now()]);
+  const anonymousId = (body.anonymous_id || "").trim();
+  let student;
+  if (name) {
+    student = db.get("SELECT * FROM students WHERE name=?", [name]);
+    if (!student) {
+      const id = db.uid("stu");
+      db.run("INSERT INTO students (id,name,created_at) VALUES (?,?,?)", [id, name, db.now()]);
+      student = db.get("SELECT * FROM students WHERE id=?", [id]);
+    }
+  } else {
+    const id = /^stu_[a-z0-9_]{8,64}$/i.test(anonymousId) ? anonymousId : db.uid("stu");
     student = db.get("SELECT * FROM students WHERE id=?", [id]);
+    if (!student) {
+      db.run("INSERT INTO students (id,name,created_at) VALUES (?,?,?)", [id, "匿名同学", db.now()]);
+      student = db.get("SELECT * FROM students WHERE id=?", [id]);
+    }
   }
 
   const { picked, notes } = engine.pickMotherSet(student.id, 10);
@@ -126,7 +137,7 @@ route("POST", "/api/session/start", async (req, res, body) => {
     [sessionId, student.id, picked.length, db.now(), "active"]);
 
   for (const p of picked) db.markExposed(student.id, p.item.id, sessionId);
-  db.audit(name, "session_start", sessionId, { count: picked.length, notes });
+  db.audit(student.name, "session_start", sessionId, { count: picked.length, notes });
 
   send(res, 200, {
     session_id: sessionId,
@@ -194,8 +205,8 @@ route("POST", "/api/responses", async (req, res, body) => {
 /* 早期反馈快照：答到第 4 题即可拿到第一条有效反馈 */
 route("GET", "/api/snapshot/:session_id", async (req, res, body, params) => {
   const rows = db.all(
-    "SELECT r.*, i.topic_id, i.micro_skill, i.lexical_load, i.syntactic_complexity, i.rationale, i.skill_group " +
-    "FROM responses r JOIN items i ON i.id=r.item_id WHERE r.session_id=? AND r.phase='mother' ORDER BY r.seq",
+    "SELECT r.*, i.topic_id, i.micro_skill, i.lexical_load, i.syntactic_complexity, i.rationale, i.skill_group, m.name AS micro_skill_name " +
+    "FROM responses r JOIN items i ON i.id=r.item_id LEFT JOIN micro_skills m ON m.id=i.micro_skill WHERE r.session_id=? AND r.phase='mother' ORDER BY r.seq",
     [params.session_id]);
   if (rows.length < 4) return send(res, 200, { ready: false, answered: rows.length });
 
@@ -208,8 +219,8 @@ route("GET", "/api/snapshot/:session_id", async (req, res, body, params) => {
   if (firstWrong) {
     signals.push({
       type: "wrong",
-      title: "第一处卡点信号",
-      text: `你在 ${firstWrong.micro_skill} 这一考点上出现了第一处失误，系统没有直接给解析——这正是需要复核的地方。`,
+      title: "第一处值得看的地方",
+      text: `你在「${firstWrong.micro_skill_name || firstWrong.micro_skill}」这个考点上第一次没选对。先记住这里，做完后我们会用一道更简单的同考点题再确认。`,
       micro_skill: firstWrong.micro_skill,
     });
   }
@@ -218,14 +229,14 @@ route("GET", "/api/snapshot/:session_id", async (req, res, body, params) => {
       type: "time",
       title: "停留最久的一题",
       text: `第 ${slowest.seq} 题你用了 ${(slowest.elapsed_ms / 1000).toFixed(1)} 秒，回看 ${slowest.review_count} 次${
-        slowest.is_correct ? "，最终还是做对了" : "，仍然选错"}。停留时长本身就是一种证据。`,
+        slowest.is_correct ? "，最终还是做对了" : "，仍然选错"}。说明你在这里犹豫过，报告会结合追问一起看。`,
     });
   }
   if (invalid.length) {
     signals.push({
       type: "invalid",
-      title: "无效样本已拦截",
-      text: `${invalid.length} 题作答不足 3 秒，已标记为秒选，不计入档案，也不会触发变体追问。`,
+      title: "有题没计入分析",
+      text: `${invalid.length} 题作答不到 3 秒：可以看解析，但不会计入这次分析。`,
     });
   }
 

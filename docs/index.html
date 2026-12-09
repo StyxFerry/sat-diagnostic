@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SAT 语法诊断 · 信息价值定向探针</title>
+<title>SAT 语法诊断 · 一次阅读诊断</title>
 <link rel="icon" href="data:," />
 <style>
 @import url("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap");
@@ -1481,6 +1481,784 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* ==========================================================================
+   2026-12 体验重构：诊断路径、匿名入口、报告说明、页脚工具
+   ========================================================================== */
+
+/* ---------- 开始行：不再要求姓名 / 学号 ---------- */
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: 14px 18px;
+  flex-wrap: wrap;
+  max-width: 620px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.start-btn {
+  padding: 12px 20px;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+}
+.start-note {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 1.7;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+/* ---------- 首页诊断路径 ---------- */
+.path {
+  min-width: 0;
+  padding: 0 0 0 clamp(24px, 3vw, 38px);
+  border-left: 1px solid var(--line-strong);
+}
+.path-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.path-head .label,
+.path-count {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+.path-count { color: var(--muted); white-space: nowrap; }
+.path-list {
+  list-style: none;
+  margin: 0;
+  padding: 18px 0 0 24px;
+  border-left: 1px solid var(--line);
+}
+.path-step {
+  position: relative;
+  padding: 0 0 24px;
+  min-width: 0;
+}
+.path-step::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 0;
+}
+.path-step.path-wrong::before {
+  background: transparent;
+  border-color: var(--accent);
+}
+.path-step.path-gate::before {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.path-step.path-output::before {
+  background: transparent;
+  border-color: var(--ink-2);
+}
+.path-no {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.path-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.path-top h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.path-tag {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.path-copy p {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 10.5px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.path-mile {
+  display: inline-block;
+  margin-top: 8px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--accent);
+  font-family: var(--mono);
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.path-side {
+  margin-top: 9px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line-strong);
+  font-family: var(--serif);
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.path-side b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.path-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+.path-outcome {
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-strong);
+}
+.path-outcome .outcome-k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.path-outcome p {
+  margin-top: 4px;
+  font-size: 10px;
+}
+.path-fine {
+  margin-top: 9px !important;
+  font-family: var(--mono) !important;
+  font-size: 8px !important;
+  letter-spacing: 0.02em;
+}
+.path-step.path-gate {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-strong);
+}
+.path-step.path-output {
+  padding-bottom: 12px;
+}
+.path-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-family: var(--serif);
+  font-size: 9.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- 来源 / 方法折叠 ---------- */
+.source-note p { margin: 0; }
+.source-details {
+  margin-top: 12px;
+  padding-top: 0;
+}
+.source-details summary,
+.about summary {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  list-style-position: outside;
+}
+.source-details p {
+  margin-top: 8px;
+  font-size: 10.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* ---------- 机考页：非考试提示 ---------- */
+.exam-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: -8px 0 18px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.exam-note b { color: var(--ink); font-weight: 500; }
+.exam-note .mono {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.progress-hint {
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 7.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.feedback { scroll-margin-top: calc(var(--topbar-h) + 20px); }
+
+/* ---------- 复核页：解析在追问之后 ---------- */
+.explain-locked {
+  margin-top: 18px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.explain-locked b { color: var(--ink); font-weight: 500; }
+.explain {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px solid var(--line-strong);
+}
+.explain h4:first-child { margin-top: 0; }
+
+/* ---------- 报告首屏：一句人话 + 家长边注 ---------- */
+.report-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 7.4fr) minmax(280px, 4.6fr);
+  gap: clamp(28px, 4vw, 58px);
+  align-items: start;
+  padding: 22px 0 26px;
+  border-top: 2px solid var(--accent);
+}
+.report-kicker {
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.report-summary {
+  margin: 0;
+  max-width: 760px;
+  font-family: var(--serif);
+  font-size: clamp(21px, 2.7vw, 29px);
+  line-height: 1.55;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+.report-summary strong { color: var(--accent); font-weight: 500; }
+.report-boundary {
+  margin: 15px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 720px;
+}
+.report-parent {
+  min-width: 0;
+  padding: 0 0 0 18px;
+  border-left: 2px solid var(--accent);
+}
+.report-parent .label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.report-parent p {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: 11.5px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+.report-parent .question {
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+/* ---------- 报告表格：不再强调百分比 ---------- */
+.report-table .bar-inline span { display: none; }
+.report-table .bar-inline .bar-track { min-width: 80px; }
+.text-block {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-size: 11.5px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+/* ---------- 页脚：工具入口与关于本页 ---------- */
+.foot {
+  display: block;
+  padding: 20px 0 34px;
+}
+.foot-main,
+.foot-tools {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.foot-tools {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.teacher-entry {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+.teacher-entry summary { cursor: pointer; }
+.teacher-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: 10px;
+}
+.teacher-entry a {
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 1px;
+}
+.teacher-entry a:hover { color: var(--accent); border-color: var(--accent); }
+.about { margin-left: auto; }
+.about-body {
+  max-width: 680px;
+  margin-top: 10px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 10.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.about-body p { margin: 0 0 8px; }
+.about-body p:last-child { margin-bottom: 0; }
+.about-body a { color: var(--ink-2); border-bottom: 1px solid var(--line-strong); }
+
+/* ---------- 响应式补充 ---------- */
+@media (max-width: 1100px) {
+  .path { padding-left: 24px; }
+  .report-lead { grid-template-columns: minmax(0, 7fr) minmax(250px, 5fr); gap: 30px; }
+}
+@media (max-width: 920px) {
+  .path {
+    padding: 24px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .path-list { margin-left: 6px; }
+  .report-lead { grid-template-columns: 1fr; gap: 24px; }
+  .report-parent { padding: 16px 0 0; border-left: 0; border-top: 2px solid var(--accent); }
+}
+@media (max-width: 760px) {
+  .topbar-inner { gap: 10px; }
+  .nav { gap: 18px; }
+  .start-row { align-items: flex-start; flex-direction: column; }
+  .start-btn { width: 100%; }
+  .start-note { font-size: 8px; }
+  .path-outcomes { grid-template-columns: 1fr; gap: 10px; }
+  .path-list { padding-left: 20px; }
+  .path-step::before { left: -24px; }
+  .path-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .report-summary { font-size: 21px; }
+  .foot { padding-bottom: 28px; }
+  .about { margin-left: 0; width: 100%; }
+}
+@media (max-width: 460px) {
+  .path-top { display: block; }
+  .path-tag { display: block; margin-top: 2px; }
+  .path-top h3 { font-size: 15px; }
+  .path-step { padding-bottom: 20px; }
+  .path-foot { font-size: 9px; }
+}
+
+/* ---------- 流程图：首页 / 复核 / 结果 / 报告 / 机考 ---------- */
+.flow {
+  min-width: 0;
+  padding-left: clamp(18px, 2.2vw, 26px);
+  border-left: 1px solid var(--line-strong);
+}
+.flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.flow-head .label,
+.flow-count {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .13em;
+  color: var(--muted);
+  font-weight: 400;
+}
+.flow-count { color: var(--accent); white-space: nowrap; }
+.flow-map {
+  position: relative;
+  padding: 4px 0 0 22px;
+}
+.flow-map::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.flow-start {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px -22px;
+  padding: 3px 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: var(--accent);
+}
+.flow-start::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  order: -1;
+  margin-left: -3px;
+}
+.flow-start b { font-weight: 400; color: var(--muted); letter-spacing: .04em; }
+.flow-node {
+  position: relative;
+  margin: 10px 0 0;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .14);
+}
+.flow-node::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  top: 21px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--accent);
+  background: var(--paper);
+  border-radius: 50%;
+}
+.flow-node h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.flow-node p {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.flow-no {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: var(--accent);
+}
+.flow-chips { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 9px; }
+.flow-chips span {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+.flow-link { position: relative; height: 20px; margin-left: -22px; }
+.flow-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-strong);
+}
+.flow-link::after {
+  content: "↓";
+  position: absolute;
+  left: -5px;
+  bottom: -3px;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--faint);
+}
+.flow-decision {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 3px 0 0;
+  padding: 7px 0;
+  font-family: var(--serif);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.flow-diamond { font-family: var(--mono); font-size: 18px; color: var(--accent); line-height: 1; }
+.flow-fork { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; }
+.flow-branch {
+  border: 1px solid var(--line);
+  padding: 10px 11px;
+  background: transparent;
+}
+.flow-branch-tag {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+.flow-branch b { display: block; font-family: var(--serif); font-size: 13px; line-height: 1.5; font-weight: 600; }
+.flow-branch small { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+.flow-branch-good { border-top: 2px solid var(--line-strong); }
+.flow-branch-bad { border-top: 2px solid var(--accent); }
+.flow-merge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+.flow-merge span { color: var(--accent); font-size: 13px; }
+.flow-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.flow-clue { display: flex; align-items: flex-start; gap: 8px; padding: 8px 9px; border-left: 2px solid var(--accent); background: rgba(158, 62, 46, .035); }
+.flow-clue-mark {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent);
+  line-height: 1.5;
+}
+.flow-clue b { display: block; font-family: var(--serif); font-size: 12px; line-height: 1.5; font-weight: 600; }
+.flow-clue small { display: block; margin-top: 2px; font-size: 10px; line-height: 1.55; color: var(--muted); }
+.flow-fine { display: block; margin-top: 8px; font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .02em; }
+.flow-gate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+.flow-gate span { padding: 3px 5px; border: 1px solid var(--line); color: var(--ink-2); }
+.flow-gate i { color: var(--accent); font-style: normal; }
+.flow-gate b { color: var(--accent); font-weight: 400; }
+.flow-node-final { border-color: var(--accent); }
+.flow-node-final::before { background: var(--accent); border-color: var(--accent); }
+.flow-end {
+  display: inline-block;
+  margin-top: 9px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  color: var(--accent);
+}
+.flow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 16px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- 流程轨道：结果 / 复核 / 报告 / 机考 ---------- */
+.flow-rail {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 0 18px;
+  padding: 0 0 10px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.rail-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 0;
+  min-width: 108px;
+  padding: 9px 10px 0;
+  white-space: nowrap;
+}
+.rail-step .rail-no {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  color: var(--faint);
+}
+.rail-step .rail-name {
+  font-family: var(--serif);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.rail-step.done .rail-no { color: var(--accent); }
+.rail-step.done .rail-name { color: var(--ink-2); }
+.rail-step.now { background: rgba(158, 62, 46, .055); }
+.rail-step.now .rail-no { color: var(--accent); }
+.rail-step.now .rail-name { color: var(--accent); font-weight: 600; }
+.rail-step.todo { opacity: .62; }
+.rail-arrow {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 9px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--faint);
+}
+.flow-rail.compact { margin-bottom: 12px; padding-bottom: 4px; }
+.flow-rail.compact .rail-step { min-width: 104px; padding-top: 7px; }
+.flow-rail.compact .rail-name { font-size: 10.5px; }
+
+/* ---------- 教师卡片证据链 ---------- */
+.mini-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 9px 0 2px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+.mini-flow span {
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  line-height: 1.4;
+}
+.mini-flow span.done { color: var(--ink-2); border-color: var(--line-strong); }
+.mini-flow span.now { color: var(--accent); border-color: var(--accent); }
+.mini-flow i { font-style: normal; color: var(--faint); }
+
+@media (max-width: 920px) {
+  .flow {
+    padding: 24px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .flow-map { padding-left: 20px; }
+  .flow-map::before { left: 2px; }
+  .flow-node::before { left: -26px; }
+  .flow-fork { grid-template-columns: 1fr 1fr; }
+  .flow-clues { grid-template-columns: 1fr 1fr; }
+  .flow-foot { flex-direction: column; }
+}
+@media (max-width: 760px) {
+  .flow-fork, .flow-clues { grid-template-columns: 1fr; }
+  .flow-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .rail-step { min-width: 116px; }
+  .flow-rail { padding-bottom: 6px; }
+}
+
+/* 窄屏：流程轨道压成可读的同宽步骤，报告表格只保留最必要列 */
+@media (max-width: 760px) {
+  .flow-rail {
+    overflow: visible;
+  }
+  .rail-step {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 3px 0;
+    white-space: normal;
+  }
+  .rail-step .rail-no { font-size: 8px; }
+  .rail-step .rail-name {
+    display: block;
+    font-size: 9.5px;
+    line-height: 1.35;
+  }
+  .rail-arrow {
+    flex: 0 0 5px;
+    padding-top: 9px;
+    font-size: 8px;
+  }
+  .flow-rail.compact .rail-step { min-width: 0; }
+  .report-table th:nth-child(1),
+  .report-table td:nth-child(1),
+  .report-table th:nth-child(4),
+  .report-table td:nth-child(4) {
+    display: none;
+  }
+  .report-table table {
+    table-layout: auto;
+    min-width: 0;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1490,38 +2268,30 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
       <span class="brand-mark">SD</span>
       <span class="brand-text">
         <strong>SAT 语法诊断</strong>
-        <em>Information-Value Probe · 动态降级变体引擎</em>
+        <em>10 道官方题 · 一次看清卡点</em>
       </span>
     </a>
     <nav class="nav" id="nav">
-      <a href="#/" data-nav="home">开始测评</a>
-      <a href="#/report" data-nav="report">能力画像</a>
-      <a href="#/teacher" data-nav="teacher">教师追问台</a>
-      <a href="#/admin" data-nav="admin">数据后台</a>
+      <a href="#/" data-nav="home">开始诊断</a>
+      <a href="#/report" data-nav="report">我的报告</a>
     </nav>
-    <div class="top-actions">
-      <span class="env-pill">Live demo</span>
-      <a class="btn sm ghost" href="https://github.com/StyxFerry/sat-diagnostic" target="_blank" rel="noopener">源码 ↗</a>
-    </div>
   </div>
 </header>
-
-<div class="demo-strip">
-  <div class="inner">
-    <strong>GitHub Pages 静态演示版</strong>
-    <span>·</span>
-    <span>作答、选项轨迹、耗时与归因都存在<b style="color:#fff">本机浏览器</b>，换设备或清缓存会重置；可在「数据后台」一键导出 CSV / JSON 备份。</span>
-    <span>·</span>
-    <a href="https://github.com/StyxFerry/sat-diagnostic" target="_blank" rel="noopener">完整服务端版（Node + SQLite）源码</a>
-  </div>
-</div>
 
 <main id="app" class="app"></main>
 
 <footer class="foot">
-  <span>题目素材：College Board 官方 SAT 练习册（Practice Test 5–10），题干与选项为官方原文，未做改写。</span>
-  <span class="foot-dot">·</span>
-  <span>归因结论仅为初步证据，需学生自述 + 教师追问双签确认。</span>
+  <div class="foot-main">
+    <span>题目来自 College Board 官方 SAT Practice Test #5–#10；题干、选项与答案均为官方原文。</span>
+    <span class="foot-dot">·</span>
+    <span>报告中的卡点需你 + 老师确认后才成立；这不是 SAT 分数预测。</span>
+  </div>
+  <div class="foot-tools">
+    <details class="teacher-entry">
+      <summary>教师入口</summary>
+      <span class="teacher-links"><a href="#/teacher">教师追问台</a><a href="#/admin">数据后台</a></span>
+    </details>
+  </div>
 </footer>
 
 <script>
@@ -1532,7 +2302,7 @@ const BANK = [{"id": "PT10-M1-Q20", "skill_group": "SG1", "micro_skill": "1.3", 
 
 const TAXONOMY = {"topics": [{"id": "T1", "name": "句子结构与边界", "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "order": 1, "skills": [{"id": "1.1", "name": "逗号粘连（comma splice）", "active": true}, {"id": "1.2", "name": "融合句（run-on）", "active": false}, {"id": "1.3", "name": "逗号＋并列连词连接主句", "active": true}, {"id": "1.4", "name": "分号／句号连接独立句", "active": true}, {"id": "1.5", "name": "从属从句与主句的边界", "active": false}]}, {"id": "T2", "name": "标点功能", "official_domain": "Standard English Conventions", "official_skill": "Boundaries", "order": 2, "skills": [{"id": "2.1", "name": "冒号引出解释与列举", "active": true}, {"id": "2.2", "name": "破折号成对包裹补充成分", "active": false}, {"id": "2.3", "name": "非限制性补充成分的逗号", "active": false}, {"id": "2.4", "name": "复杂系列中的分号", "active": false}, {"id": "2.5", "name": "连接副词 however／though 的标点", "active": true}]}, {"id": "T3", "name": "主谓一致", "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "order": 3, "skills": [{"id": "3.1", "name": "插入语／长修饰语干扰的主谓一致", "active": true}, {"id": "3.2", "name": "复合主语与就近一致", "active": false}, {"id": "3.3", "name": "倒装句与存在句的一致", "active": false}, {"id": "3.4", "name": "不定代词与数量短语的一致", "active": false}]}, {"id": "T4", "name": "动词形式与时态", "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "order": 4, "skills": [{"id": "4.1", "name": "限定动词与非限定动词（谓语只能有一个）", "active": true}, {"id": "4.2", "name": "分词短语作修饰成分", "active": false}, {"id": "4.3", "name": "过去完成时与时间界标", "active": true}, {"id": "4.4", "name": "段落内时态一致", "active": false}]}, {"id": "T5", "name": "代词与限定词", "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "order": 5, "skills": [{"id": "5.1", "name": "代词与先行词一致", "active": false}, {"id": "5.2", "name": "代词格与指代不明", "active": false}, {"id": "5.3", "name": "限定词与所有格限定词", "active": false}]}, {"id": "T6", "name": "修饰语与平行结构", "official_domain": "Standard English Conventions", "official_skill": "Form, Structure, and Sense", "order": 6, "skills": [{"id": "6.1", "name": "悬垂修饰语", "active": false}, {"id": "6.2", "name": "修饰语位置与被修饰对象", "active": false}, {"id": "6.3", "name": "平行结构", "active": false}]}, {"id": "T7", "name": "句间逻辑连接", "official_domain": "Expression of Ideas", "official_skill": "Transitions", "order": 7, "skills": [{"id": "7.1", "name": "转折与对比", "active": true}, {"id": "7.2", "name": "因果与结果", "active": true}, {"id": "7.3", "name": "递进与补充", "active": true}, {"id": "7.4", "name": "举例与具体化", "active": false}, {"id": "7.5", "name": "时间顺序与阶段转换", "active": false}]}, {"id": "T8", "name": "信息价值与取舍", "official_domain": "Expression of Ideas", "official_skill": "Rhetorical Synthesis", "order": 8, "skills": [{"id": "8.1", "name": "按写作目标筛选信息", "active": false}, {"id": "8.2", "name": "差异／相似关系的精确表达", "active": true}, {"id": "8.3", "name": "冗余与简洁性", "active": false}]}], "rule_cards": {"1.3": "两个主句之间只有三种合法接法：①逗号＋并列连词（for/and/but/or/yet/so）；②分号；③句号另起一句。只有逗号没有连词＝逗号粘连；连词和标点都没有＝融合句。", "1.4": "两个完整句子之间必须出现边界标记：句号、分号、问号或感叹号。逗号不具备切断两个独立句的能力。", "2.1": "冒号的作用是「预告」：后面必须是对前面的解释、展开或清单，且冒号前必须是完整主句。冒号不能用来替代逗号连接两个从句。", "2.5": "however／though 这类连接副词不是连词，不能靠它把两个主句粘在一起；它作插入语时要用一对逗号（或分号＋逗号）与两侧成分隔开。", "3.1": "找主语要穿过三层干扰：介词短语、同位语、分词短语。谓语只看中心名词的单复数。", "4.1": "一个主句只能有一个限定谓语动词。第二个动作如果出现在补充说明里，必须降级为非限定形式（-ing／-ed／to do）。", "4.3": "遇到 by the end of / by 1990 / before that 这类过去时间界标，先判断动作是否在界标之前已完成；是则用过去完成时 had done。", "7.1": "转折题的判据只有一条：后句是否否定、反转或对照前句。同义改写（in other words）、举例（for instance）、结果（accordingly）都不算转折。", "7.2": "因果题要求后句能由前句「推出来」。如果后句只是补充一条并列信息，就不是因果。", "7.3": "递进题里，后句在同一方向上追加新信息；如果后句是对前句的举例或反例，就不是递进。", "8.2": "先圈出目标动词：emphasize／contrast／explain an advantage。对比类选项必须同时出现两个对象并点明差异；只讲一个对象的选项再正确也不完成任务。"}};
 
-const SELFCHECK = {"default": {"prompt": "这次选错，更接近下面哪一种？", "options": [{"value": "A", "label": "有几个词我不确定意思或词性", "hint": "词汇负荷：词义/词性识别拖慢了我"}, {"value": "B", "label": "句子太长，我没拆开结构", "hint": "句法解析：主句、从句、补充成分没分清"}, {"value": "C", "label": "这条语法规则我本来就不熟", "hint": "核心规则：不知道该用哪种标点/形式"}, {"value": "D", "label": "我没判清两句之间的逻辑关系", "hint": "逻辑关系：转折/因果/递进没看出来"}]}, "1.3": {"prompt": "这道题你没选对，下面哪种更接近你当时的卡点？", "options": [{"value": "A", "label": "句子里有几个词我不确定意思", "hint": "比如 Alvarez theory、siderophile 这类词"}, {"value": "B", "label": "我没看出这里是两个完整句子", "hint": "句子太长，主句边界没切出来"}, {"value": "C", "label": "我不知道「逗号＋并列连词」这条规则", "hint": "只记得要加逗号，不知道还得有 and/but"}, {"value": "D", "label": "我没判清前后两句是转折还是因果", "hint": "所以连词选错"}]}, "1.4": {"prompt": "这道题没选对，你更接近哪种情况？", "options": [{"value": "A", "label": "句子里的词我不太熟，读得慢", "hint": "读到一半就忘了前半句在说什么"}, {"value": "B", "label": "我没意识到这里是句子边界", "hint": "把两个句子当成一个在读"}, {"value": "C", "label": "我不知道句号/分号在这里必须出现", "hint": "靠逗号硬连两个句子"}, {"value": "D", "label": "我没看清后一句和前一句的逻辑关系", "hint": "所以不知道该不该断句"}]}, "2.1": {"prompt": "冒号这一题，你当时的卡点更接近哪一个？", "options": [{"value": "A", "label": "冒号前后的词我有一半不认识", "hint": "读不懂后面到底在解释什么"}, {"value": "B", "label": "我没看出冒号后面是对前面的展开", "hint": "把两句当成并列在理解"}, {"value": "C", "label": "我不知道冒号可以这样用（或不能这样用）", "hint": "只记得冒号是列举，不知道还能引出解释"}, {"value": "D", "label": "我没判断出后面是在解释还是转折", "hint": "逻辑关系没定，标点就选不准"}]}, "2.5": {"prompt": "however / though 这类词，你当时是怎么处理的？", "options": [{"value": "A", "label": "我没认出 however 是连接副词，不是连词", "hint": "以为它能像 but 一样直接连两句"}, {"value": "B", "label": "我看不出 however 后面那一大串是补充成分", "hint": "结构没拆开，逗号就不知道该放哪"}, {"value": "C", "label": "我不知道「一对逗号／分号＋逗号」的处理方式", "hint": "规则本身不熟"}, {"value": "D", "label": "我知道规则，但没判清这里的转折落点", "hint": "逻辑关系判断错"}]}, "3.1": {"prompt": "主谓一致这题，你当时是被什么带偏的？", "options": [{"value": "A", "label": "主语前后的词我不熟，读不出哪个是主语", "hint": "词汇负荷影响定位"}, {"value": "B", "label": "主语和谓语之间插了太长的一段，我断了线", "hint": "同位语／分词短语把我绕进去了"}, {"value": "C", "label": "我知道规则，但没找到真正的主语中心词", "hint": "规则会，执行时找错主语"}, {"value": "D", "label": "我看错了句子想表达的单复数含义", "hint": "比如把 accomplishments 当单数"}]}, "4.1": {"prompt": "动词形式这题，你的卡点在哪一层？", "options": [{"value": "A", "label": "句子里有几个动词我不确定是谓语还是分词", "hint": "词形相近，读起来糊"}, {"value": "B", "label": "句子结构太复杂，我没数清有几个主句", "hint": "拆句失败"}, {"value": "C", "label": "我不知道「一个主句只能有一个限定动词」", "hint": "规则不熟"}, {"value": "D", "label": "我误以为这里要表达因果或结果关系", "hint": "逻辑判断影响了形式选择"}]}, "4.3": {"prompt": "时态这题，你当时是怎么判断的？", "options": [{"value": "A", "label": "时间词我看到了，但句子读得慢没抓住", "hint": "by the end of the 1990s 被我读过去了"}, {"value": "B", "label": "句子太长，我没看出动作发生在哪个时间点", "hint": "结构没拆开"}, {"value": "C", "label": "我不知道过去完成时要用在这个位置", "hint": "规则不熟"}, {"value": "D", "label": "我没判清前后动作的先后关系", "hint": "逻辑时间线没理清"}]}, "7.1": {"prompt": "这道过渡词题，你当时是怎么排除的？", "options": [{"value": "A", "label": "有几个过渡词我不确定确切意思", "hint": "比如 accordingly、in other words"}, {"value": "B", "label": "两句太长，我没抓住它们之间的关系", "hint": "读到后句忘了前句"}, {"value": "C", "label": "我知道词义，但没判断出这里是转折", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我是按语感选的，没有回看前一句", "hint": "缺少回看习惯"}]}, "7.2": {"prompt": "因果类过渡词，你当时是怎么判断的？", "options": [{"value": "A", "label": "过渡词本身我不太确定意思", "hint": "hence、thus、accordingly 分不清"}, {"value": "B", "label": "前两句信息太多，我没接上后句的推论", "hint": "结构／信息负荷问题"}, {"value": "C", "label": "我没意识到后句是由前句推出来的", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我把它当成了举例或补充", "hint": "关系类型误判"}]}, "7.3": {"prompt": "递进类过渡词，你当时的判断依据是什么？", "options": [{"value": "A", "label": "几个过渡词意思我不确定", "hint": "additionally / in fact / moreover 的差别"}, {"value": "B", "label": "句子信息量大，我没读完就选了", "hint": "负荷问题"}, {"value": "C", "label": "我没判断出后句是同一方向的补充", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我把补充当成了转折", "hint": "关系类型误判"}]}, "8.2": {"prompt": "信息取舍这题，你当时是怎么选掉的？", "options": [{"value": "A", "label": "笔记里有些词我不太确定，读得慢", "hint": "词汇负荷"}, {"value": "B", "label": "选项太长，我没逐项比对目标", "hint": "信息负荷／结构"}, {"value": "C", "label": "我没按题干的目标（对比/强调）去筛信息", "hint": "目标意识缺失"}, {"value": "D", "label": "我看不出哪一项同时点到了两个对象", "hint": "对比关系的表达没抓住"}]}};
+const SELFCHECK = {"default": {"prompt": "这次选错，更接近下面哪一种？", "options": [{"value": "A", "label": "有几个词我不确定意思或词性", "hint": "有几个词不认识，或拿不准词性"}, {"value": "B", "label": "句子太长，我没拆开结构", "hint": "主句、从句、补充成分没分清"}, {"value": "C", "label": "这条语法规则我本来就不熟", "hint": "不知道该用哪种标点或形式"}, {"value": "D", "label": "我没判清两句之间的逻辑关系", "hint": "转折、因果、递进没看出来"}]}, "1.3": {"prompt": "这道题你没选对，下面哪种更接近你当时的卡点？", "options": [{"value": "A", "label": "句子里有几个词我不确定意思", "hint": "比如 Alvarez theory、siderophile 这类词"}, {"value": "B", "label": "我没看出这里是两个完整句子", "hint": "句子太长，主句边界没切出来"}, {"value": "C", "label": "我不知道「逗号＋并列连词」这条规则", "hint": "只记得要加逗号，不知道还得有 and/but"}, {"value": "D", "label": "我没判清前后两句是转折还是因果", "hint": "所以连词选错"}]}, "1.4": {"prompt": "这道题没选对，你更接近哪种情况？", "options": [{"value": "A", "label": "句子里的词我不太熟，读得慢", "hint": "读到一半就忘了前半句在说什么"}, {"value": "B", "label": "我没意识到这里是句子边界", "hint": "把两个句子当成一个在读"}, {"value": "C", "label": "我不知道句号/分号在这里必须出现", "hint": "靠逗号硬连两个句子"}, {"value": "D", "label": "我没看清后一句和前一句的逻辑关系", "hint": "所以不知道该不该断句"}]}, "2.1": {"prompt": "冒号这一题，你当时的卡点更接近哪一个？", "options": [{"value": "A", "label": "冒号前后的词我有一半不认识", "hint": "读不懂后面到底在解释什么"}, {"value": "B", "label": "我没看出冒号后面是对前面的展开", "hint": "把两句当成并列在理解"}, {"value": "C", "label": "我不知道冒号可以这样用（或不能这样用）", "hint": "只记得冒号是列举，不知道还能引出解释"}, {"value": "D", "label": "我没判断出后面是在解释还是转折", "hint": "逻辑关系没定，标点就选不准"}]}, "2.5": {"prompt": "however / though 这类词，你当时是怎么处理的？", "options": [{"value": "A", "label": "我没认出 however 是连接副词，不是连词", "hint": "以为它能像 but 一样直接连两句"}, {"value": "B", "label": "我看不出 however 后面那一大串是补充成分", "hint": "结构没拆开，逗号就不知道该放哪"}, {"value": "C", "label": "我不知道「一对逗号／分号＋逗号」的处理方式", "hint": "规则本身不熟"}, {"value": "D", "label": "我知道规则，但没判清这里的转折落点", "hint": "逻辑关系判断错"}]}, "3.1": {"prompt": "主谓一致这题，你当时是被什么带偏的？", "options": [{"value": "A", "label": "主语前后的词我不熟，读不出哪个是主语", "hint": "有几个词不认识，找不到主语"}, {"value": "B", "label": "主语和谓语之间插了太长的一段，我断了线", "hint": "同位语／分词短语把我绕进去了"}, {"value": "C", "label": "我知道规则，但没找到真正的主语中心词", "hint": "规则知道，但找错了主语"}, {"value": "D", "label": "我看错了句子想表达的单复数含义", "hint": "比如把 accomplishments 当单数"}]}, "4.1": {"prompt": "动词形式这题，你的卡点在哪一层？", "options": [{"value": "A", "label": "句子里有几个动词我不确定是谓语还是分词", "hint": "词形相近，读起来糊"}, {"value": "B", "label": "句子结构太复杂，我没数清有几个主句", "hint": "拆句失败"}, {"value": "C", "label": "我不知道「一个主句只能有一个限定动词」", "hint": "规则不熟"}, {"value": "D", "label": "我误以为这里要表达因果或结果关系", "hint": "逻辑判断影响了形式选择"}]}, "4.3": {"prompt": "时态这题，你当时是怎么判断的？", "options": [{"value": "A", "label": "时间词我看到了，但句子读得慢没抓住", "hint": "by the end of the 1990s 被我读过去了"}, {"value": "B", "label": "句子太长，我没看出动作发生在哪个时间点", "hint": "结构没拆开"}, {"value": "C", "label": "我不知道过去完成时要用在这个位置", "hint": "规则不熟"}, {"value": "D", "label": "我没判清前后动作的先后关系", "hint": "逻辑时间线没理清"}]}, "7.1": {"prompt": "这道过渡词题，你当时是怎么排除的？", "options": [{"value": "A", "label": "有几个过渡词我不确定确切意思", "hint": "比如 accordingly、in other words"}, {"value": "B", "label": "两句太长，我没抓住它们之间的关系", "hint": "读到后句忘了前句"}, {"value": "C", "label": "我知道词义，但没判断出这里是转折", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我是按语感选的，没有回看前一句", "hint": "缺少回看习惯"}]}, "7.2": {"prompt": "因果类过渡词，你当时是怎么判断的？", "options": [{"value": "A", "label": "过渡词本身我不太确定意思", "hint": "hence、thus、accordingly 分不清"}, {"value": "B", "label": "前两句信息太多，我没接上后句的推论", "hint": "句子太长，前后没接上"}, {"value": "C", "label": "我没意识到后句是由前句推出来的", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我把它当成了举例或补充", "hint": "关系类型误判"}]}, "7.3": {"prompt": "递进类过渡词，你当时的判断依据是什么？", "options": [{"value": "A", "label": "几个过渡词意思我不确定", "hint": "additionally / in fact / moreover 的差别"}, {"value": "B", "label": "句子信息量大，我没读完就选了", "hint": "信息太多，没读完就选了"}, {"value": "C", "label": "我没判断出后句是同一方向的补充", "hint": "逻辑关系判断错"}, {"value": "D", "label": "我把补充当成了转折", "hint": "关系类型误判"}]}, "8.2": {"prompt": "信息取舍这题，你当时是怎么选掉的？", "options": [{"value": "A", "label": "笔记里有些词我不太确定，读得慢", "hint": "词汇负荷"}, {"value": "B", "label": "选项太长，我没逐项比对目标", "hint": "选项太长，没逐项比对"}, {"value": "C", "label": "我没按题干的目标（对比/强调）去筛信息", "hint": "没先看题干要求"}, {"value": "D", "label": "我看不出哪一项同时点到了两个对象", "hint": "没看出哪项同时点到两个对象"}]}};
 
 /* ---------- js/ui.js ---------- */
 /** ui.js —— 通用渲染工具：转义、题干标记、标签、提示 */
@@ -1585,6 +2355,14 @@ function toast(msg) {
 }
 
 const tierLabel = (t) => ({ mother: "母题", easy: "降维变体", parallel: "平行新题" }[t] || t);
+const studentBucketName = (key) => ({
+  core_rule: "规则还没掌握",
+  logic: "句间关系读偏",
+  mixed: "词和句子都有点卡",
+  lexical: "词义或词性卡住",
+  syntax: "长句拆不开",
+  other: "还没形成明确线索",
+}[key] || "还没形成明确线索");
 const badge = (kind, text) => `<span class="badge ${kind}">${esc(text)}</span>`;
 
 /** 把归因标签（可能是英文键，也可能是中文最终标签）统一归到 4 个病理桶 */
@@ -2081,21 +2859,21 @@ function snapshot(sessionId) {
   if (wrong.length) {
     const first = wrong[0];
     signals.push({
-      title: "第一处卡点信号",
-      text: `你在「${skillName(ITEMS[first.item_id].micro_skill)}」这一考点上出现了第一处失误，系统没有直接给解析——这正是需要复核的地方。`,
+      title: "第一处值得看的地方",
+      text: `你在「${skillName(ITEMS[first.item_id].micro_skill)}」这个考点上第一次没选对。先记住这里，做完后我们会用一道更简单的同考点题再确认。`,
     });
   }
   if (rows.length) {
     const slowest = rows.slice().sort((a, b) => b.elapsed_ms - a.elapsed_ms)[0];
     signals.push({
       title: "停留最久的一题",
-      text: `第 ${slowest.seq} 题你用了 ${(slowest.elapsed_ms / 1000).toFixed(1)} 秒，回看 ${slowest.review_count} 次。停留时长本身就是一种证据。`,
+      text: `第 ${slowest.seq} 题你用了 ${(slowest.elapsed_ms / 1000).toFixed(1)} 秒，回看 ${slowest.review_count} 次。说明你在这里犹豫过，报告会结合追问一起看。`,
     });
   }
   if (invalid.length) {
     signals.push({
-      title: "无效样本已拦截",
-      text: `${invalid.length} 题作答不足 3 秒：可以看解析，但不计入档案、不触发变体。`,
+      title: "有题没计入分析",
+      text: `${invalid.length} 题作答不到 3 秒：可以看解析，但不会计入这次分析。`,
     });
   }
   return { ready: answered >= 4, answered, signals };
@@ -2465,9 +3243,24 @@ async function handle(method, url, body = {}) {
   const path = url.split("?")[0];
 
   if (method === "POST" && path === "/api/session/start") {
-    const name = String(body.name || "").trim() || fail("请填写姓名");
-    const student = { id: uid("stu"), name, created_at: now() };
-    DB.students.push(student);
+    // 学生端不再要求姓名/学号：浏览器保留一个匿名学生 id，用于延续曝光记录。
+    const providedName = String(body.name || "").trim();
+    const anonId = String(body.anonymous_id || "").trim();
+    let student;
+    if (providedName) {
+      student = DB.students.find((s) => s.name === providedName);
+      if (!student) {
+        student = { id: uid("stu"), name: providedName, created_at: now() };
+        DB.students.push(student);
+      }
+    } else {
+      const id = /^stu_[a-z0-9_]{8,64}$/i.test(anonId) ? anonId : `stu_anon_${uid("x").slice(-12)}`;
+      student = DB.students.find((s) => s.id === id);
+      if (!student) {
+        student = { id, name: "匿名同学", created_at: now() };
+        DB.students.push(student);
+      }
+    }
     const { picked, notes } = pickMotherSet(student.id);
     const session = {
       id: uid("ses"),
@@ -2541,66 +3334,111 @@ const demoInfo = { mode: "static", storage: LS_KEY };
 
 /* ---------- js/views/home.js ---------- */
 const homeView = (function () {
-/** home.js —— 首页：唯一入口，输入姓名即可开始诊断 */
-
+/** home.js —— 首页：不填姓名，直接进入一次 10 题诊断 */
 async function render(app) {
   app.root.innerHTML = `
   <section class="hero">
     <div class="hero-copy">
-      <span class="eyebrow"><i></i> College Board · Official Practice Tests 5–10</span>
+      <span class="eyebrow"><i></i> 10 道 College Board 官方真题 · 一次阅读诊断</span>
       <h1>不做套卷，<br/>先找到你 <span class="hl">丢分的那一步</span>。</h1>
-      <p class="lede">10 道官方母题摸底。答错不急着给解析，而是立刻换一道<b>同考点、更低负荷</b>的真题追问：降级题做对，卡的是词汇或长难句；降级题仍错，才是规则本身没建立。</p>
+      <p class="lede">先做 10 道 College Board 官方真题。答错时不会先甩给你一大段解析，而是马上换一道更简单的同考点题：如果这道你读懂了，可能只是词或句子卡住；如果还错，才说明规则还没掌握。做完你会拿到一张卡点报告和下一步练法。</p>
 
-      <form class="start-form" id="startForm">
-        <input class="input" id="nameInput" placeholder="输入姓名或学号，建立诊断档案" autocomplete="off" aria-label="姓名或学号" />
-        <button class="btn primary" type="submit">开始 10 题诊断 <span aria-hidden="true">→</span></button>
+      <form class="start-row" id="startForm">
+        <button class="btn primary start-btn" type="submit">开始诊断 · 10 道题 <span aria-hidden="true">→</span></button>
+        <span class="start-note">约 13 分钟 · 不用填写姓名或学号</span>
       </form>
       <div class="hero-meta">
-        <span>80 道官方真题</span>
-        <span>10 个母题考点族</span>
-        <span>单题 &lt;3 秒自动拦截</span>
-        <span>已做原题不再出现</span>
+        <span>从 80 道官方真题中抽 10 道</span>
+        <span>做过的题不会重复出现</span>
+        <span>答错会追问，不会直接结束</span>
       </div>
     </div>
 
-    <aside class="console" aria-label="诊断流程预览">
-      <div class="console-head">
-        <span class="label">Diagnostic Console</span>
-        <span class="live">Live</span>
+    <aside class="flow" aria-label="诊断流程图">
+      <div class="flow-head">
+        <span class="label">THE DIAGNOSTIC FLOW</span>
+        <span class="flow-count">13 MIN / 10 ITEMS</span>
       </div>
 
-      <div class="diag-steps">
-        <div class="diag-step done">
-          <span class="diag-no">01</span>
-          <div class="diag-body"><strong>母题作答</strong><small>10 道 · 记录选项轨迹与单题耗时</small></div>
-          <span class="diag-tag">REC</span>
+      <div class="flow-map">
+        <div class="flow-start"><span>START</span><b>现在</b></div>
+
+        <div class="flow-node">
+          <span class="flow-no">01</span>
+          <div class="flow-copy">
+            <h3>先做 10 道真题</h3>
+            <p>每题都可以改答；第 4 题后先给你一条线索。</p>
+            <div class="flow-chips"><span>约 13 分钟</span><span>每答一题都在推进</span></div>
+          </div>
         </div>
-        <div class="diag-step live">
-          <span class="diag-no">02</span>
-          <div class="diag-body"><strong>降级变体追问</strong><small>同考点 · 自动降低词汇 / 句法负荷</small></div>
-          <span class="diag-tag">AUTO</span>
+
+        <div class="flow-link" aria-hidden="true"></div>
+
+        <div class="flow-decision">
+          <span class="flow-diamond" aria-hidden="true">◇</span>
+          <b>这道题答对了吗？</b>
         </div>
-        <div class="diag-step">
-          <span class="diag-no">03</span>
-          <div class="diag-body"><strong>行为初判</strong><small>词汇卡壳 / 句法断层 / 核心规则不会</small></div>
-          <span class="diag-tag">SIGNAL</span>
+
+        <div class="flow-fork" role="group" aria-label="答对与答错两条分支">
+          <div class="flow-branch flow-branch-good">
+            <span class="flow-branch-tag">YES / 答对</span>
+            <b>继续下一题</b>
+            <small>不打断，也不追问</small>
+          </div>
+          <div class="flow-branch flow-branch-bad">
+            <span class="flow-branch-tag">NO / 答错</span>
+            <b>换一道更简单的同考点题</b>
+            <small>不结束，也不先甩解析</small>
+          </div>
         </div>
-        <div class="diag-step">
-          <span class="diag-no">04</span>
-          <div class="diag-body"><strong>双签锁定</strong><small>学生自述 + 教师追问，缺一不算结论</small></div>
-          <span class="diag-tag">LOCK</span>
+
+        <div class="flow-merge"><span aria-hidden="true">↓</span><b>两条路径在这里汇合</b></div>
+
+        <div class="flow-node">
+          <span class="flow-no">02</span>
+          <div class="flow-copy">
+            <h3>看追问的结果</h3>
+            <p>同考点、但词汇更简单、句子更短。追问之后，才看这道题把你带到哪一步。</p>
+            <div class="flow-clues">
+              <div class="flow-clue">
+                <span class="flow-clue-mark">A</span>
+                <div><b>追问做对</b><small>可能卡在词或句子，而不是规则本身</small></div>
+              </div>
+              <div class="flow-clue">
+                <span class="flow-clue-mark">B</span>
+                <div><b>追问仍错</b><small>可能规则还没掌握，需要先补这一处</small></div>
+              </div>
+            </div>
+            <span class="flow-fine">这两条都只是线索，不是结论。</span>
+          </div>
+        </div>
+
+        <div class="flow-link" aria-hidden="true"></div>
+
+        <div class="flow-node">
+          <span class="flow-no">03</span>
+          <div class="flow-copy">
+            <h3>你来说，老师再确认</h3>
+            <p>你说说当时怎么想的，老师再追问一次。两边都有，才会把卡点写成最终结论。</p>
+            <div class="flow-gate"><span>学生说法</span><i>+</i><span>老师确认</span><i>=</span><b>最终卡点</b></div>
+          </div>
+        </div>
+
+        <div class="flow-link" aria-hidden="true"></div>
+
+        <div class="flow-node flow-node-final">
+          <span class="flow-no">04</span>
+          <div class="flow-copy">
+            <h3>拿到报告和下一步练法</h3>
+            <p>哪类题要先补、先做哪几道，报告里会直接列出来。</p>
+            <span class="flow-end">REPORT / 下一步</span>
+          </div>
         </div>
       </div>
 
-      <div class="console-metrics">
-        <div class="cmetric"><div class="k">Mother items</div><div class="v">10</div><div class="n">覆盖 6 / 8 主题</div></div>
-        <div class="cmetric"><div class="k">Official</div><div class="v">80</div><div class="n">题干 · 选项 · 答案</div></div>
-        <div class="cmetric"><div class="k">Fabricated</div><div class="v">0</div><div class="n">零自编题</div></div>
-      </div>
-
-      <div class="console-foot">
-        <span>第一条有效反馈 · <b>第 4 题完成后</b></span>
-        <span class="dotpulse">● 无需交卷</span>
+      <div class="flow-foot">
+        <span>做对不追问；整套只错一处，也会追问一次。</span>
+        <span>没有错题，不硬造结论。</span>
       </div>
     </aside>
   </section>
@@ -2608,42 +3446,38 @@ async function render(app) {
   <section class="feature-grid">
     <article class="feature">
       <span class="fno">01 / PRINCIPLE</span>
-      <h3>先诊断，后规划</h3>
-      <p>没有任何测评数据时，系统不会生成学习计划。报告里的每一条建议，都必须挂在一道真实作答上。</p>
+      <h3>先看清问题，再决定练什么</h3>
+      <p>没有做题数据时，我们不会给你排学习计划。每条建议都要对应你真实做过的一道题。</p>
     </article>
     <article class="feature">
       <span class="fno">02 / METHOD</span>
-      <h3>用变体剥离病因</h3>
-      <p>同一考点、同一条逻辑结构，只降低词汇与句法负荷。做对说明规则会、只是读不动；仍错说明规则没建立。</p>
+      <h3>换一道简单题，分清「读不懂」和「不会」</h3>
+      <p>同一个考点，只把词换简单、句子拆短。追问做对，可能只是阅读卡住；追问还错，才说明规则没建立。</p>
     </article>
     <article class="feature">
       <span class="fno">03 / EVIDENCE</span>
-      <h3>行为只算初步证据</h3>
-      <p>系统不靠对错单方面定性。学生自述与教师追问两者齐备，才写入最终归因——避免把「猜对」当成「掌握」。</p>
+      <h3>不替你做结论</h3>
+      <p>对错只是线索。你说出当时的想法，老师再确认，才会把卡点写成结论——避免把「猜对」当成「会」。</p>
     </article>
   </section>
 
   <section class="source-note">
-    <div>
-      <strong>题库与训练完整性。</strong>
-      题干、选项、答案全部来自 College Board 官方 SAT Practice Test #5–#10 Reading &amp; Writing 模块，可追溯到具体 Test / Module / Question 与官方解析页。
-      已录入 80 道真题；每道母题都配 5 道未曝光的阶梯训练题（2 道降维过渡 + 3 道原难度平行），同考点族不足时从同一主题下的其他微技能补位，并明确标注，绝不重复学生已做过的原题。
-    </div>
+    <p><strong>题目来源</strong>　题目来自 College Board 官方 SAT Practice Test #5–#10 的 Reading &amp; Writing 模块；题干、选项和答案都是官方原文，没有自编题。做过的题不会再次出现。</p>
+    <details class="source-details">
+      <summary>题目与方法说明</summary>
+      <p>已录入 80 道官方真题，可追溯到具体 Test / Module / Question 与官方解析页。每道诊断原题都配 5 道没做过的阶梯训练题：2 道过渡 + 3 道原难度；同考点族不足时，从同一主题下的其他微技能补位，并在方案里标注。单题作答不足 3 秒不计入分析。这些只是初步线索，需要你的说法 + 老师确认，才会成为结论。</p>
+    </details>
   </section>`;
 
   const form = app.root.querySelector("#startForm");
-  const input = app.root.querySelector("#nameInput");
-  input.focus();
+  const btn = form.querySelector("button");
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = input.value.trim();
-    if (!name) return app.toast("请先填写姓名或学号");
-    const btn = form.querySelector("button");
     btn.disabled = true;
-    btn.textContent = "正在装载题目…";
+    btn.textContent = "正在准备题目…";
     try {
-      const data = await app.api.post("/api/session/start", { name });
+      const data = await app.api.post("/api/session/start", { anonymous_id: anonymousId() });
       app.state.session = { id: data.session_id, student: data.student, planned: data.planned_count };
       app.state.items = data.items;
       localStorage.setItem("last_session", data.session_id);
@@ -2652,9 +3486,22 @@ async function render(app) {
     } catch (err) {
       app.toast(err.message);
       btn.disabled = false;
-      btn.textContent = "开始 10 题诊断 →";
+      btn.innerHTML = '开始诊断 · 10 道题 <span aria-hidden="true">→</span>';
     }
   });
+}
+
+function anonymousId() {
+  const key = "sat_anonymous_student";
+  let id = localStorage.getItem(key);
+  if (!id) {
+    const rand = globalThis.crypto?.randomUUID
+      ? crypto.randomUUID().replace(/-/g, "").slice(0, 18)
+      : Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+    id = `stu_anon_${rand}`;
+    localStorage.setItem(key, id);
+  }
+  return id;
 }
 
 function examInit(data) {
@@ -2741,7 +3588,7 @@ async function render(app) {
   appRef = app;
   stRef = st;
   if (!st) {
-    app.root.innerHTML = `<div class="empty">还没有开始测评。<br/><br/><a class="btn primary" href="#/">返回首页开始</a></div>`;
+    app.root.innerHTML = `<div class="empty">还没有开始诊断。<br/><br/><a class="btn primary" href="#/">返回首页开始</a></div>`;
     return;
   }
   wireVisibility();
@@ -2818,17 +3665,28 @@ function draw(app) {
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn sm" id="prevBtn" ${st.index === 0 ? "disabled" : ""}>上一题</button>
-      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">提前交卷</button>'}
-      <button class="btn sm primary" id="nextBtn">${st.index === st.items.length - 1 ? "交卷" : "下一题"}</button>
+      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">先结束</button>'}
+      <button class="btn sm primary" id="nextBtn">${st.index === st.items.length - 1 ? "完成诊断" : "下一题"}</button>
     </div>
   </div>
+
+  <div class="flow-rail compact" aria-label="诊断进度">
+    <span class="rail-step ${st.index < 4 ? "now" : "done"}"><span class="rail-no">01</span><span class="rail-name">第 1–4 题</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${st.snapshot ? "done" : st.index >= 4 ? "now" : "todo"}"><span class="rail-no">02</span><span class="rail-name">第 4 题线索</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${st.index >= 4 && !st.submitted ? "now" : "todo"}"><span class="rail-no">03</span><span class="rail-name">第 5–10 题</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step todo"><span class="rail-no">04</span><span class="rail-name">结果</span></span>
+  </div>
+
+  ${st.index < 4 && !st.snapshot ? `<div class="exam-note"><span><b>这不是模考。</b>答错不会中断，也不会扣分。</span><span class="mono">第 4 题后 · 先给你一条线索</span></div>` : ""}
 
   <div class="qcard">
     <div class="qmeta">
       <span class="pill blue">${esc(item.micro_skill_name)}</span>
-      <span class="pill">${esc(item.official_skill)}</span>
-      <span class="pill">词汇负荷 ${item.lexical_load}/5</span>
-      <span class="pill">句法复杂度 ${item.syntactic_complexity}/5</span>
+      <span class="pill">${esc(item.topic_name || item.official_skill)}</span>
+      <span class="pill">官方真题</span>
     </div>
     ${passageHtml(item.passage)}
     <div class="stem">${esc(item.stem)}</div>
@@ -2845,7 +3703,7 @@ function draw(app) {
         .join("")}
     </div>
     <div class="qfoot">
-      <span class="hintline">右上角 ✕ 划线排除；<span class="kbd">A</span>–<span class="kbd">D</span> 选择、<span class="kbd">Enter</span> 下一题。作答不足 3 秒判为秒选，不计入档案。</span>
+      <span class="hintline">点选项作答；<span class="kbd">✕</span> 可以先划掉排除；键盘 <span class="kbd">A</span>–<span class="kbd">D</span> 选择，<span class="kbd">Enter</span> 下一题。单题不足 3 秒，这道题不会计入分析。</span>
       <span class="hintline" id="liveTime">本题用时 ${fmtSec(elapsedOf(cur))}s</span>
     </div>
   </div>
@@ -2861,14 +3719,14 @@ function renderSnapshot(st) {
   const sigs = st.snapshot.signals || [];
   if (!sigs.length) return "";
   return `
-  <div class="feedback">
-    <h4>第 ${st.snapshot.answered} 题完成 · 第一条有效反馈</h4>
+  <div class="feedback" aria-live="polite">
+    <h4>第 ${st.snapshot.answered} 题后 · 先给你一条线索</h4>
     ${sigs
       .map(
         (s) => `<div class="sig"><strong style="font-size:13px">${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`
       )
       .join("")}
-    <p style="margin-top:6px;color:var(--muted);font-size:12px">这只是行为信号，不是结论。全部做完后进入错题复核，用变体题把它拆开。</p>
+    <p style="margin-top:6px;color:var(--muted);font-size:12px">这不是结论。做完后，我们会用追问题继续确认。</p>
   </div>`;
 }
 
@@ -2922,12 +3780,12 @@ function bind(app, st) {
   document.querySelector("#submitEarly")?.addEventListener("click", (e) => {
     if (e.currentTarget.dataset.armed) return submitAll(app);
     e.currentTarget.dataset.armed = "1";
-    e.currentTarget.textContent = "确认交卷？";
-    app.toast("再点一次确认交卷；作答不足一半会被判为无效样本");
+    e.currentTarget.textContent = "确认结束？";
+    app.toast("再点一次确认结束；作答不到一半，这次结果不会进入报告");
   });
 
   document.querySelector("#nextBtn")?.addEventListener("click", () => {
-    if (!cur.selected) return app.toast("先选一个答案再看下一题（也可以留空，交卷时按未作答处理）");
+    if (!cur.selected) return app.toast("先选一个答案，或者留空后直接下一题；交卷时按未作答处理");
     commit(app, st, st.index);
     if (st.index === st.items.length - 1) return submitAll(app);
     enterItem(st, st.index + 1);
@@ -2994,16 +3852,16 @@ return { render };
 
 /* ---------- js/views/result.js ---------- */
 const resultView = (function () {
-/** result.js —— 交卷结果：先看全貌，再进入错题复核动线 */
+/** result.js —— 做完之后：先看全貌，再进入「看错因 + 追问」动线 */
 
 async function render(app) {
   const r = app.state.result;
   if (!r) {
     app.root.innerHTML = `
       <div class="empty">
-        还没有本次测评的结果。<br/><br/>
+        还没有这次诊断的结果。<br/><br/>
         <a class="btn" href="#/">开始一次诊断</a>
-        ${app.state.reportSessionId ? `<a class="btn" href="#/report">查看上一次报告</a>` : ""}
+        ${app.state.reportSessionId ? `<a class="btn" href="#/report">查看上次诊断</a>` : ""}
       </div>`;
     return;
   }
@@ -3014,42 +3872,52 @@ async function render(app) {
   const correct = valid.filter((x) => x.is_correct).length;
   const invalidCount = r.review.length - valid.length;
   const wrongValid = r.review.filter((x) => x.is_valid && !x.is_correct);
-  // 复核动线只走「错题 + 无效样本」，做对的题不进队列
+  // 看错因动线只走「错题 + 没计入的题」，做对的题不进入队列
   const reviewList = invalidSession ? r.review : r.review.filter((x) => !x.is_valid || !x.is_correct);
   app.state.reviewList = reviewList;
 
   app.root.innerHTML = `
   <div class="page-head">
-    <h1>${s.status === "invalid" ? "本次样本无效" : "交卷完成，先别急着看解析"}</h1>
+    <h1>${invalidSession ? "这次结果还不完整" : "做完了。先看看这 10 道题错在哪一步"}</h1>
     <p>${
-      s.status === "invalid"
-        ? esc(s.invalid_reason)
-        : `有效作答 ${valid.length} 题，正确 ${correct} 题。下面每一道错题都会被要求做一次变体复核——这才是这次测评真正的产出。`
+      invalidSession
+        ? `作答不到一半，暂时不能形成可靠判断。你仍然可以看解析，但这次结果不会进入报告。`
+        : `10 道题里，你做对了 ${correct} 道。接下来，每道错题都会让你再做一道更简单的同考点题——这份报告真正有用的部分在这里。`
     }</p>
+  </div>
+
+  <div class="flow-rail" aria-label="诊断流程">
+    <span class="rail-step done"><span class="rail-no">01</span><span class="rail-name">10 道题</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step now"><span class="rail-no">02</span><span class="rail-name">看这组题</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${wrongValid.length ? "todo" : "done"}"><span class="rail-no">03</span><span class="rail-name">逐题追问</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${wrongValid.length ? "todo" : "now"}"><span class="rail-no">04</span><span class="rail-name">报告 + 练法</span></span>
   </div>
 
   <div class="grid c3" style="margin-bottom:18px">
     <div class="stat">
-      <div class="k">有效作答</div>
+      <div class="k">计入分析</div>
       <div class="v">${valid.length}<span style="font-size:14px;color:var(--muted)"> / ${r.review.length}</span></div>
-      <div class="n">${invalidSession ? "提前交卷：作答不足一半" : invalidCount ? `${invalidCount} 题因秒选被判无效` : "无秒选样本"}</div>
+      <div class="n">${invalidSession ? "这次计入分析不足一半" : invalidCount ? `${invalidCount} 题作答不到 3 秒` : "没有作答过短的题"}</div>
     </div>
     <div class="stat">
-      <div class="k">有效正确率</div>
-      <div class="v">${invalidSession ? "—" : pct(r.accuracy)}</div>
-      <div class="n">${invalidSession ? "样本无效，不做正确率统计" : r.high_accuracy ? "≥90%：单点失误同样强制触发探针" : "未达 90%，按常规触发探针"}</div>
+      <div class="k">这组题做对</div>
+      <div class="v">${invalidSession ? "—" : `${correct}<span style="font-size:14px;color:var(--muted)"> / ${valid.length}</span>`}</div>
+      <div class="n">${invalidSession ? "这次不做正确率统计" : "只描述这 10 道题，不是 SAT 分数"}</div>
     </div>
     <div class="stat">
-      <div class="k">${invalidSession ? "可查看解析" : "待复核错题"}</div>
+      <div class="k">${invalidSession ? "可看解析" : "需要再看一遍"}</div>
       <div class="v">${wrongValid.length}</div>
-      <div class="n">${invalidSession ? "样本无效：只看解析，不触发变体" : "每题配一道同考点降级变体"}</div>
+      <div class="n">${invalidSession ? "这次不追问，只看解析" : "每题配一道更简单的同考点题"}</div>
     </div>
   </div>
 
   <section class="card">
     <div class="card-head">
-      <h3>逐题记录</h3>
-      <span class="sub">单题 &lt;3 秒判为秒选：可看解析，但不写入档案、不触发变体</span>
+      <h3>这 10 道题</h3>
+      <span class="sub">作答不到 3 秒的题，不算进这次分析</span>
     </div>
     ${r.review
       .map(
@@ -3058,20 +3926,28 @@ async function render(app) {
         <span class="idx">${String(x.seq).padStart(2, "0")}</span>
         <div class="mid">
           <strong>${esc(x.item.micro_skill_name)}</strong>
-          <span>${esc(x.item.source.test)} · ${esc(x.item.source.locator)} · 用时 ${fmtSec(x.elapsed_ms)}s${
+          <span>官方真题 · ${esc(x.item.source.test)} ${esc(x.item.source.locator)} · 用时 ${fmtSec(x.elapsed_ms)}s${
           x.review_count ? ` · 回看 ${x.review_count} 次` : ""
         }</span>
         </div>
-        ${x.is_valid ? (x.is_correct ? badge("ok", "正确") : badge("bad", "错")) : badge("invalid", "无效样本")}
+        ${x.is_valid ? (x.is_correct ? badge("ok", "做对") : badge("bad", "做错")) : badge("invalid", "没计入")}
       </div>`
       )
       .join("")}
     <div class="qfoot" style="margin-top:20px">
-      <span class="hintline">${invalidSession ? "本次样本无效，只能查看解析；不写入正式档案，也不触发变体。" : wrongValid.length ? "复核时不允许跳题，按顺序一条条走完。" : "本次没有需要复核的错题。"}</span>
+      <span class="hintline">${
+        invalidSession
+          ? "这次结果不完整，可以看解析，但不进入报告。"
+          : wrongValid.length
+          ? "看错因时会按顺序进行，不跳题。"
+          : "这次没有需要再看一遍的题。"
+      }</span>
       ${
         wrongValid.length
-          ? `<button class="btn primary" id="startReview">${invalidSession ? "查看题目解析（不触发变体）" : "进入错题复核 →"}</button>`
-          : `<a class="btn" href="#/report">查看能力画像</a>`
+          ? `<button class="btn primary" id="startReview">${
+              invalidSession ? "查看题目解析（不做追问）" : "开始看错因 →"
+            }</button>`
+          : `<a class="btn" href="#/report">查看我的报告</a>`
       }
     </div>
   </section>`;
@@ -3086,21 +3962,21 @@ return { render };
 
 /* ---------- js/views/review.js ---------- */
 const reviewView = (function () {
-/** review.js —— 错题复核动线：错因 → 降级变体探针 → 行为归因 → 学生自述 → 待教师锁定 */
+/** review.js —— 看错因：先做同考点追问，再看原题解析，最后写下自己的说法 */
 
 const store = {};
 
 async function render(app) {
   const r = app.state.result;
   if (!r) {
-    app.root.innerHTML = `<div class="empty">没有可复核的记录。<br/><br/><a class="btn" href="#/">开始一次诊断</a></div>`;
+    app.root.innerHTML = `<div class="empty">还没有可以看错因的记录。<br/><br/><a class="btn" href="#/">开始一次诊断</a></div>`;
     return;
   }
   const list = app.state.reviewList || r.review.filter((y) => !y.is_valid || !y.is_correct);
   const idx = app.state.reviewIndex || 0;
   const x = list[idx];
   if (!x) {
-    app.root.innerHTML = `<div class="empty">复核已结束。<br/><br/><a class="btn primary" href="#/report">查看能力画像 →</a></div>`;
+    app.root.innerHTML = `<div class="empty">这部分看完了。<br/><br/><a class="btn primary" href="#/report">查看我的报告 →</a></div>`;
     return;
   }
 
@@ -3108,10 +3984,10 @@ async function render(app) {
   if (!store[key]) store[key] = { probe: null, probeResult: null, selfChoice: null, selfText: "", loading: false };
   const local = store[key];
 
-  // 自动弹出降级变体（错且有效才触发）
+  // 只对「有效且答错」的题自动出追问；先出题，不先展开解析。
   if (x.probe_required && !local.probe && !local.loading) {
     local.loading = true;
-    app.root.innerHTML = shell(app, r, idx, x, local, `<div class="loading">正在按信息增益挑选降级变体题…</div>`, list.length);
+    app.root.innerHTML = shell(app, r, idx, x, local, `<div class="loading">正在找一道更简单的同考点题…</div>`, list.length);
     try {
       const probe = await app.api.post("/api/probes", {
         session_id: r.session.id,
@@ -3133,40 +4009,56 @@ async function render(app) {
 
 function shell(app, r, idx, x, local, override, total) {
   const prevBtn = `<button class="btn sm" id="prevR" ${idx === 0 ? "disabled" : ""}>← 上一题</button>`;
-  const nextLabel = idx === total - 1 ? "完成复核，看报告 →" : "下一题 →";
+  const nextLabel = idx === total - 1 ? "查看我的报告 →" : "下一题 →";
+  const answered = local.probeResult;
+  const unavailable = local.probe && local.probe.unavailable;
+  const nextReady = !x.probe_required || !!answered || !!unavailable;
+  const revealExplain = !x.probe_required || !!answered || !!unavailable;
 
   return `
   <div class="page-head" style="margin-bottom:18px">
-    <h1 style="font-size:24px">错题复核 · 第 ${idx + 1} / ${total} 题</h1>
-    <p>${x.probe_required ? "这一条动线不跳出去：看完错因，立刻做一道同考点、更低负荷的真题，再回到你自己的卡点。" : "本题不触发变体：只显示错因与解析，不写入正式档案。"}</p>
+    <h1 style="font-size:24px">看看错因 · 第 ${idx + 1} / ${total} 题</h1>
+    <p>${
+      x.probe_required
+        ? "先看这道题为什么错，再做一道更简单的同考点题；不用跳出去。"
+        : x.is_valid
+        ? "这道题做对了，不需要追问。"
+        : "这道题没有计入分析，可以看解析。"
+    }</p>
   </div>
 
   <div class="toolbar" style="top:calc(var(--topbar-h) + 8px)">
     <div class="progress-wrap" style="max-width:520px">
       <div class="progress"><i style="width:${Math.round(((idx + 1) / total) * 100)}%"></i></div>
-      <div class="progress-label">${esc(x.item.micro_skill_name)} · ${tierLabel("mother")} · ${esc(x.item.source.locator)}</div>
+      <div class="progress-label">${esc(x.item.micro_skill_name)} · 原题 · ${esc(x.item.source.locator)}</div>
     </div>
     <div style="display:flex;gap:8px">${prevBtn}
-      <button class="btn sm primary" id="nextR">${nextLabel}</button>
+      <button class="btn sm primary" id="nextR" ${nextReady ? "" : "disabled"}>${nextReady ? nextLabel : "先做完追问"}</button>
     </div>
   </div>
+
+  ${x.probe_required && !unavailable && !override ? reviewFlow(answered, local.selfStatus) : ""}
 
   ${override || `
   <div class="qcard">
     <div class="qmeta">
       <span class="pill blue">${esc(x.item.micro_skill_name)}</span>
-      <span class="pill">${esc([x.item.official_domain, x.item.official_skill].filter(Boolean).join(" / ") || x.item.topic_name || "Reading & Writing")}</span>
-      ${x.is_correct ? badge("ok", "答对") : badge("bad", "答错")}
-      ${!x.is_valid ? badge("invalid", "无效样本") : ""}
-      ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "高正确率单点失误·强制探针") : ""}
+      <span class="pill">${esc(x.item.topic_name || "Reading & Writing")}</span>
+      ${x.is_valid ? (x.is_correct ? badge("ok", "答对") : badge("bad", "答错")) : badge("invalid", "没计入")}
+      ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "这次只错一处，也再看一眼") : ""}
     </div>
     ${passageHtml(x.item.passage)}
     <div class="stem">${esc(x.item.stem)}</div>
     <div class="options">
       ${x.item.options
         .map((o) => {
-          const cls =
-            o.label === x.item.correct_label ? "correct" : o.label === x.selected ? "wrong" : "";
+          let cls = "";
+          if (revealExplain) {
+            if (o.label === x.item.correct_label) cls = "correct";
+            else if (o.label === x.selected) cls = "wrong";
+          } else if (o.label === x.selected) {
+            cls = "sel";
+          }
           return `<div class="opt ${cls}">
             <span class="lab">${o.label}</span>
             <span class="txt">${esc(o.text)}${o.label === x.selected ? ' <em style="font-style:normal;font-size:12px;color:var(--accent)">← 你选的</em>' : ""}</span>
@@ -3175,49 +4067,81 @@ function shell(app, r, idx, x, local, override, total) {
         .join("")}
     </div>
     <div class="qfoot">
-      <span class="hintline">用时 ${fmtSec(x.elapsed_ms)}s · 首次作答反应 ${fmtSec(x.first_view_ms)}s · 改答 ${x.answer_changes} 次 · 回看 ${x.review_count} 次</span>
-    </div>
-
-    <div class="explain">
-      <h4>为什么正确答案是 ${x.item.correct_label}</h4>
-      <div class="row"><span class="lab" style="color:var(--ink)">✓</span><span>${esc(x.item.rationale)}</span></div>
-      ${
-        Object.keys(x.item.distractor_notes || {}).length
-          ? `<h4 style="margin-top:14px">逐项干扰项错因</h4>` +
-            Object.entries(x.item.distractor_notes)
-              .sort()
-              .map(
-                ([lab, note]) => `<div class="row"><span class="lab" style="color:var(--accent)">${lab}</span><span>${esc(note)}</span></div>`
-              )
-              .join("")
-          : ""
-      }
-      <div class="row" style="color:var(--muted);font-size:12px"><span class="lab">i</span><span>官方解析原文存档：${esc(
-        (x.item.official_note || "").slice(0, 180)
-      )}…</span></div>
+      <span class="hintline">用时 ${fmtSec(x.elapsed_ms)}s · 第一次作答用时 ${fmtSec(x.first_view_ms)}s · 改答 ${x.answer_changes} 次 · 回看 ${x.review_count} 次</span>
     </div>
   </div>
 
   ${!x.is_valid ? invalidBlock(x) : ""}
   ${x.is_correct ? correctBlock(x) : ""}
   ${x.is_valid && !x.is_correct ? probeBlock(x, local) : ""}
+  ${
+    x.probe_required && !revealExplain
+      ? `<div class="explain-locked"><b>解析先放在这里。</b> 做完上面那道追问，再展开原题解析——先看答案会影响判断。</div>`
+      : revealExplain
+      ? explainBlock(x)
+      : ""
+  }
+  ${x.probe_required && answered ? selfCheckBlock(x, local, answered) : ""}
   `}
   `;
+}
+
+function reviewFlow(answered, selfSaved) {
+  const steps = [
+    ["01", "原题答错", "done"],
+    ["02", "同考点追问", answered ? "done" : "now"],
+    ["03", "追问线索", answered ? "done" : "todo"],
+    ["04", "原题解析", answered ? "done" : "todo"],
+    ["05", "你的说法", selfSaved ? "done" : answered ? "now" : "todo"],
+    ["06", "老师确认", selfSaved ? "now" : "todo"],
+  ];
+  return `
+  <div class="flow-rail review-rail" aria-label="本题复核流程">
+    ${steps
+      .map(
+        ([no, name, state], i) => `
+      <span class="rail-step ${state}"><span class="rail-no">${no}</span><span class="rail-name">${name}</span></span>
+      ${i < steps.length - 1 ? '<i class="rail-arrow" aria-hidden="true">→</i>' : ""}`
+      )
+      .join("")}
+  </div>`;
+}
+
+function explainBlock(x) {
+  return `
+  <div class="explain">
+    <h4>为什么正确答案是 ${x.item.correct_label}</h4>
+    <div class="row"><span class="lab" style="color:var(--ink)">✓</span><span>${esc(x.item.rationale)}</span></div>
+    ${
+      Object.keys(x.item.distractor_notes || {}).length
+        ? `<h4 style="margin-top:14px">其他选项为什么不对</h4>` +
+          Object.entries(x.item.distractor_notes)
+            .sort()
+            .map(
+              ([lab, note]) => `<div class="row"><span class="lab" style="color:var(--accent)">${lab}</span><span>${esc(note)}</span></div>`
+            )
+            .join("")
+        : ""
+    }
+    <div class="row" style="color:var(--muted);font-size:12px"><span class="lab">i</span><span>官方解析原文（节选）：${esc(
+      (x.item.official_note || "").slice(0, 180)
+    )}…</span></div>
+  </div>`;
 }
 
 function invalidBlock(x) {
   return `
   <div class="card" style="margin-top:18px;background:transparent">
-    <div class="card-head"><h3>本题被判为无效样本</h3>${badge("invalid", "不写入档案")}</div>
-    <p style="color:var(--ink-2);font-size:13.5px;margin:0">${esc(x.invalid_reason || "作答时间过短")}。你可以查看解析，但这道题不会计入正式历史档案，也不会触发变体追问——秒选不能作为诊断证据。</p>
+    <div class="card-head"><h3>这道题没有计入分析</h3>${badge("invalid", "没计入")}</div>
+    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这道题作答不到 3 秒，不能用来判断你的卡点。你仍然可以看解析，但它不会进入这次报告。</p>
   </div>`;
 }
 
-function correctBlock(x) {
+function correctBlock() {
   return `
   <div class="card" style="margin-top:18px;background:transparent">
-    <div class="card-head"><h3>这道题做对了</h3>${badge("ok", "无需探针")}</div>
-    <p style="color:var(--ink-2);font-size:13.5px;margin:0">做对不触发变体追问。但如果本次正确率 ≥90%，任何一处失误都会被强制探针——避免「高分掩盖单点盲区」。</p>
+    <div class="card-head"><h3>这道题做对了</h3>${badge("ok", "不需要追问")}</div>
+    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这道题不需要追问。但如果你整套只错一两道，我们也会挑一处再看看，避免把「猜对」当成「会」。</p>
   </div>`;
 }
 
@@ -3225,13 +4149,10 @@ function probeBlock(x, local) {
   const p = local.probe;
   if (!p) return "";
   if (p.unavailable) {
-    return `<div class="card" style="margin-top:18px"><h3>变体探针不可用</h3><p style="color:var(--muted);font-size:13.5px">${esc(
-      p.reason || "该考点族已无未曝光的变体题"
-    )}</p></div>`;
+    return `<div class="card" style="margin-top:18px"><h3>这次找不到合适的追问</h3><p style="color:var(--muted);font-size:13.5px">这个考点的题你已经做过，或暂时没有可用的新题。原题解析在下面。</p></div>`;
   }
 
   const v = p.variant;
-  const sel = p.select;
   const answered = local.probeResult;
   const options = v.options
     .map((o) => {
@@ -3249,17 +4170,15 @@ function probeBlock(x, local) {
   return `
   <div class="card" style="margin-top:18px;border-color:var(--line);background:transparent">
     <div class="card-head">
-      <h3>降级变体 · 同考点、更低负荷</h3>
-      <span class="sub">${esc(v.source.test)} · ${esc(v.source.locator)}</span>
+      <h3>换一道更简单的同考点题</h3>
+      <span class="sub">官方真题 · ${esc(v.source.test)} ${esc(v.source.locator)}</span>
     </div>
     <div class="qmeta">
       <span class="pill blue">${esc(v.micro_skill_name)}</span>
-      <span class="pill">词汇负荷 ${v.lexical_load}/5（母题 ${sel.mother_lex}/5）</span>
-      <span class="pill">句法复杂度 ${v.syntactic_complexity}/5（母题 ${sel.mother_syn}/5）</span>
-      <span class="pill amber">信息增益 ${sel.score}</span>
+      <span class="pill">${esc(v.topic_name || "Reading & Writing")}</span>
     </div>
-    <div style="font-size:12.5px;color:var(--muted);background:transparent;border-left:2px solid var(--accent);border-radius:0;padding:10px 0 10px 12px;margin-bottom:16px">
-      为什么推这道题：考点一致度 ${Math.round(sel.rule_match * 100)}% · 词汇降幅 ${sel.lexical_drop} · 句法降幅 ${sel.syntax_drop} · 未曝光加成 · 综合得分 ${sel.score}（按信息增益排序，不是随机选题）
+    <div style="font-size:12.5px;color:var(--muted);border-left:2px solid var(--accent);padding:10px 0 10px 12px;margin-bottom:16px">
+      这道题和原题考同一个点，但词汇更简单、句子更短。先做，不要先看解析。
     </div>
     ${passageHtml(v.passage)}
     <div class="stem">${esc(v.stem)}</div>
@@ -3267,17 +4186,15 @@ function probeBlock(x, local) {
     ${
       answered
         ? `
-      <div class="attrbox ${answered.hypothesis === "core_rule" ? "conflict" : ""}" style="margin-top:16px;border-left-color:${
-            answered.hypothesis === "core_rule" ? "var(--accent)" : "var(--accent)"
-          }">
-        <h4>初步归因（仅行为证据）</h4>
-        <p>母题错 + 变体${answered.is_correct ? "对" : "仍错"} → <strong>${esc(answered.hypothesis_text)}</strong></p>
-        <p style="font-size:13px;color:var(--ink-2)">${esc(answered.rationale)}</p>
-        <div class="lock">⚠ 这只是初步证据，系统不单独下结论。需要你的自述 + 老师追问，两者齐备才锁定最终归因。</div>
+      <div class="attrbox" style="margin-top:16px;border-left-color:var(--accent)">
+        <h4>这只是线索，不是结论</h4>
+        <p>${answered.is_correct
+          ? "原题错了，但更简单的同考点题做对了，可能卡在词或句子，而不是规则本身。"
+          : "原题错了，更简单的同考点题也没做对，可能规则还没掌握。"}</p>
+        <div class="lock">你的说法 + 老师确认，才会成为最终卡点。</div>
       </div>`
         : `<div style="margin-top:14px;font-size:12.5px;color:var(--muted)">直接作答即可，不需要先看解析。作答时间同样会被记录。</div>`
     }
-    ${selfCheckBlock(x, local, answered)}
   </div>`;
 }
 
@@ -3296,9 +4213,9 @@ function selfCheckBlock(x, local, answered) {
         )
         .join("")}
     </div>
-    <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-      <button class="btn sm primary" id="saveSelf" ${local.selfChoice ? "" : "disabled"}>提交我的自述</button>
-      <span class="hintline">${local.selfStatus || "自述会直接进入教师追问台"}</span>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn sm primary" id="saveSelf" ${local.selfChoice ? "" : "disabled"}>保存我的说法</button>
+      <span class="hintline">${local.selfStatus || "老师会在教师端看到你的说法"}</span>
     </div>
   </div>`;
 }
@@ -3323,7 +4240,7 @@ function bind(app, r, idx, x, local) {
             events: [{ type: "select", payload: { label }, at_ms: elapsed }],
           });
           if (ans.invalid) {
-            app.toast(ans.reason);
+            app.toast("这道题作答太短，不能作为线索；请正常速度重做一次。");
             local.probeChoice = null;
             local.probeStart = performance.now();
             render(app);
@@ -3349,14 +4266,17 @@ function bind(app, r, idx, x, local) {
   });
 
   document.querySelector("#saveSelf")?.addEventListener("click", async () => {
-    if (!local.attributionId) return app.toast("这题没有生成归因记录，自述暂时无处归档");
+    if (!local.attributionId) return app.toast("这题没有生成卡点记录，说法暂时无处保存");
     try {
       const res = await app.api.post(`/api/attributions/${local.attributionId}/self-check`, {
         choice: local.selfChoice,
         text: "",
       });
-      local.selfStatus = res.status === "conflict" ? "与行为证据不一致，已标记为需教师裁定" : "已记录，等待教师追问后锁定";
-      app.toast("自述已提交到教师追问台");
+      local.selfStatus =
+        res.status === "conflict"
+          ? "你的说法和作答线索不一致，已留给老师确认"
+          : "已保存，等老师确认";
+      app.toast("说法已保存，等老师确认");
       render(app);
     } catch (err) {
       app.toast(err.message);
@@ -3378,7 +4298,7 @@ return { render };
 
 /* ---------- js/views/report.js ---------- */
 const reportView = (function () {
-/** report.js —— 双层能力画像（属性层 / 归因层分开呈现）+ 阶梯式恢复训练 */
+/** report.js —— 诊断报告：先说人话，再看这组题的表现与卡点线索，最后给下一步 */
 
 const plans = {};
 const openPlans = new Set();
@@ -3389,7 +4309,7 @@ async function render(app) {
     app.state.reportSessionId ||
     localStorage.getItem("last_session");
   if (!sid) {
-    app.root.innerHTML = `<div class="empty">还没有任何测评数据。<br/>零数据状态下不会生成学习计划。<br/><br/><a class="btn primary" href="#/">先做一次 10 题诊断</a></div>`;
+    app.root.innerHTML = `<div class="empty">还没有做过诊断。<br/>先做 10 道题，才会有你的报告。<br/><br/><a class="btn primary" href="#/">开始诊断</a></div>`;
     return;
   }
   app.state.reportSessionId = sid;
@@ -3398,7 +4318,7 @@ async function render(app) {
   try {
     [report, bank] = await Promise.all([app.api.get(`/api/reports/${sid}`), app.api.get("/api/bank")]);
   } catch (err) {
-    app.root.innerHTML = `<div class="empty">${esc(err.message)}<br/><br/><a class="btn" href="#/teacher">去教师追问台</a></div>`;
+    app.root.innerHTML = `<div class="empty">${esc(err.message)}<br/><br/><a class="btn" href="#/">回首页</a></div>`;
     return;
   }
 
@@ -3419,6 +4339,8 @@ async function render(app) {
     const b = pathBucket(a.locked ? a.final_label || a.hypothesis : a.hypothesis);
     buckets[b.key] = (buckets[b.key] || 0) + 1;
   });
+  const bucketKeys = Object.keys(buckets).sort((a, b) => buckets[b] - buckets[a]);
+  const bucketNames = bucketKeys.map((k) => studentBucketName(k));
 
   const layer1Rows = (report.layer1 || []).slice().sort((x, y) => {
     const tx = topicMap[x.topic_id]?.sort ?? 99;
@@ -3426,95 +4348,120 @@ async function render(app) {
     return tx - ty || String(x.micro_skill).localeCompare(String(y.micro_skill));
   });
 
+  const anonymous = !report.student || !report.student.name || String(report.student.name).startsWith("匿名");
+  const heading = anonymous ? "你的诊断报告" : `${report.student.name} 的诊断报告`;
+  const topNames = bucketNames.slice(0, 2).join("、");
+  const wrongTotal = s.status === "invalid" ? 0 : Math.max(0, s.valid - s.correct);
+  const unreviewed = Math.max(0, wrongTotal - attrs.length);
+  const flow2 = unreviewed > 0 ? "now" : "done";
+  const flow3 = unreviewed > 0 ? "todo" : attrs.length ? (locked.length < attrs.length ? "now" : "done") : "todo";
+  const flow4 = unreviewed > 0 ? "todo" : attrs.length && locked.length === attrs.length ? "now" : "todo";
+  const summaryText = buildSummaryText(s, locked, pending, topNames, attrs, unreviewed);
+  const parentText = buildParentText(s, topNames, attrs, unreviewed);
+
   app.root.innerHTML = `
   <div class="page-head">
-    <h1>${esc(report.student.name)} 的能力画像</h1>
-    <p>${esc(fmtDate(report.started_at))} 开测 · 有效作答 ${s.valid}/${s.total} 题 · 平均 ${s.avg_seconds ?? "—"} 秒/题${
-      s.status === "invalid" ? ` · <span style="color:var(--accent)">样本无效：${esc(s.invalid_reason || "")}</span>` : ""
+    <h1>${esc(heading)}</h1>
+    <p>${esc(fmtDate(report.started_at))} 开始 · 计入分析 ${s.valid}/${s.total} 题${
+      s.avg_seconds !== null && s.avg_seconds !== undefined ? ` · 平均用时 ${s.avg_seconds} 秒` : ""
+    }${
+      s.status === "invalid" ? ` · <span style="color:var(--accent)">这次结果不完整</span>` : ""
     }</p>
   </div>
 
+  <section class="report-lead" aria-label="这次诊断说明了什么">
+    <div>
+      <span class="report-kicker">WHAT THIS MEANS / 这次诊断说明了什么</span>
+      <p class="report-summary">${summaryHtml(summaryText)}</p>
+      <p class="report-boundary">这不是 SAT 分数，也不是能力标签。它只说明这 10 道题的情况；题量很少，先看方向，不用来给你下结论。</p>
+    </div>
+    <aside class="report-parent">
+      <span class="label">IF YOU READ IT TOGETHER / 可以一起看</span>
+      <p>${esc(parentText)}</p>
+      <p class="question">可以问孩子：这道题你当时是先卡在词，还是没看出两句之间的关系？</p>
+    </aside>
+  </section>
+
+  <div class="flow-rail" aria-label="诊断证据链">
+    <span class="rail-step done"><span class="rail-no">01</span><span class="rail-name">10 道题</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${flow2}"><span class="rail-no">02</span><span class="rail-name">错题追问</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${flow3}"><span class="rail-no">03</span><span class="rail-name">你 + 老师确认</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${flow4}"><span class="rail-no">04</span><span class="rail-name">下一步练法</span></span>
+  </div>
+
   <div class="grid c3" style="margin-bottom:18px">
-    <div class="stat"><div class="k">有效正确率</div><div class="v">${pct(s.accuracy)}</div><div class="n">${s.correct} / ${s.valid} 题</div></div>
-    <div class="stat"><div class="k">已锁定归因</div><div class="v">${locked.length}<span style="font-size:14px;color:var(--muted)"> / ${attrs.length}</span></div><div class="n">需学生自述 + 教师追问双签</div></div>
-    <div class="stat"><div class="k">无效样本</div><div class="v">${s.invalid}</div><div class="n">秒选不入档、不参与归因</div></div>
+    <div class="stat"><div class="k">这次做对</div><div class="v">${s.correct}<span style="font-size:14px;color:var(--muted)"> / ${s.valid}</span></div><div class="n">只描述这 10 道题，不是 SAT 分数</div></div>
+    <div class="stat"><div class="k">已确认的卡点</div><div class="v">${locked.length}</div><div class="n">共记录 ${attrs.length} 条线索；你 + 老师都确认后，才写成结论</div></div>
+    <div class="stat"><div class="k">没计入分析的题</div><div class="v">${s.invalid}</div><div class="n">作答不到 3 秒的题</div></div>
   </div>
 
   ${s.status === "invalid"
-      ? `<div class="card" style="margin-bottom:18px;border-color:var(--line);background:transparent"><strong style="color:var(--accent)">本次样本无效</strong><p style="font-size:13.5px;color:var(--ink-2);margin:6px 0 0">${esc(
-          s.invalid_reason || "作答不足一半"
-        )}。无效样本不生成学习计划，也不写入正式历史档案——这是防止「提前交卷」污染诊断。</p></div>`
+      ? `<div class="card" style="margin-bottom:18px;border-color:var(--line);background:transparent"><strong style="color:var(--accent)">这次结果还不完整</strong><p class="text-block">${esc(
+          s.invalid_reason || "作答不到一半"
+        )}。这次结果不会进入报告；你仍然可以看每题解析，下次完整做一遍再来看卡点。</p></div>`
       : ""}
 
-  <section class="card layer-1">
+  <section class="card layer-1 report-table">
     <div class="card-head">
-      <h3>第一层 · 题目属性层</h3>
-      <span class="sub">按 Topic / SubTopic 统计正确率与平均用时</span>
+      <h3>这组题的表现</h3>
+      <span class="sub">按题型和具体考点，看做对了多少、用了多久</span>
     </div>
     ${layer1Rows.length
       ? `<div class="tbl-scroll"><table class="table table-fixed">
-      <thead><tr><th style="width:112px">主题</th><th>微技能（SubTopic）</th><th style="width:100px">做对 / 作答</th><th style="width:150px">正确率</th><th style="width:78px">平均用时</th></tr></thead>
+      <thead><tr><th style="width:150px">题型</th><th>具体考点</th><th style="width:96px">做对 / 做了</th><th style="width:120px">这组题中的比例</th><th style="width:78px">平均用时</th></tr></thead>
       <tbody>
       ${layer1Rows
         .map((row) => {
           const t = topicMap[row.topic_id];
           const sk = skillMap[row.micro_skill];
           return `<tr>
-            <td><span class="badge blue">${esc(row.topic_id)}</span> ${esc(t ? t.name : row.topic_id)}</td>
-            <td>${esc(sk ? sk.name : row.micro_skill)}<span class="sub" style="display:block;color:var(--muted);font-size:11.5px">${esc(
-            row.micro_skill
-          )}</span></td>
+            <td>${esc(t ? t.name : row.topic_id)}</td>
+            <td>${esc(sk ? sk.name : row.micro_skill)}</td>
             <td>${row.correct} / ${row.attempts}</td>
-            <td><div class="bar-inline"><div class="bar-track"><i class="b1" style="width:${Math.round(row.accuracy * 100)}%"></i></div><span>${pct(
-            row.accuracy
-          )}</span></div></td>
+            <td><div class="bar-inline" aria-label="这组题中做对 ${row.correct} / ${row.attempts}"><div class="bar-track"><i class="b1" style="width:${Math.round(row.accuracy * 100)}%"></i></div></div></td>
             <td>${row.avg_seconds}s</td>
           </tr>`;
         })
         .join("")}
       </tbody></table></div>
-      <div class="split-note">这一层只说「这批题做成什么样」，不做能力概率推断。样本量小（每题 1–2 次作答）时，百分比只作相对参考。</div>`
-      : `<div class="empty">没有有效作答记录。</div>`}
+      <div class="split-note">这里只说明这 10 道题的情况，不是 SAT 分数预测。题量少，比例只用来找方向，不用来给你下结论。</div>`
+      : `<div class="empty">没有计入分析的作答记录。</div>`}
   </section>
 
   <section class="card layer-2" style="margin-top:18px">
     <div class="card-head">
-      <h3>第二层 · 病理归因层</h3>
-      <span class="sub">只统计探针结论的分布，不与正确率合成</span>
+      <h3>错题更像卡在哪一步</h3>
+      <span class="sub">只看追问结果，不和这 10 道题的做对比例混在一起</span>
     </div>
     ${attrs.length
       ? `<div class="bar-list">
-        ${["lexical", "syntax", "mixed", "core_rule", "logic"]
-          .filter((k) => buckets[k])
+        ${bucketKeys
           .map((k) => {
-            const meta = pathBucket(k);
             const n = buckets[k];
-            return `<div class="bar-row"><span class="bl" style="width:170px">${esc(meta.name)}</span>
+            return `<div class="bar-row"><span class="bl">${esc(studentBucketName(k))}</span>
               <div class="bar-track"><i class="b2" style="width:${Math.round((n / attrs.length) * 100)}%"></i></div>
-              <span>${n} 处 · ${Math.round((n / attrs.length) * 100)}%</span>
-              <span class="hintline" style="width:auto;color:var(--muted)">${esc(meta.note)}</span></div>`;
+              <span>${n} 处</span>
+              <span class="hintline" style="width:auto;color:var(--muted)">${esc(bucketNote(k))}</span></div>`;
           })
           .join("")}
       </div>
-      <div class="split-note">归因层不是分数，是「卡点类型」。系统只提供初步证据：${pending.length} 处仍在等教师追问或学生自述，未锁定前不作为结论。</div>`
-      : `<div class="empty">本次没有触发探针（没有错题，或错题均为无效样本）。</div>`}
+      <div class="split-note">这些不是分数，也不是给你贴标签，只是说明错题更可能卡在哪一步。${pending.length} 处还需要你和老师确认，确认前不作为最终结论。</div>`
+      : `<div class="empty">${unreviewed ? `还有 ${unreviewed} 道错题没做追问，先补齐再看线索。` : "这次没有出现需要追问的错题。没有线索就不硬造结论。"}</div>`}
   </section>
 
   <section class="card" style="margin-top:18px">
     <div class="card-head">
-      <h3>归因明细与阶梯恢复训练</h3>
-      <span class="sub">核心规则不会 → 先看规则卡片；词汇/句法卡壳 → 先降维再回原难度</span>
+      <h3>下一步怎么练</h3>
+      <span class="sub">不同卡点，给不同的练法</span>
     </div>
-    ${attrs.length ? attrs.map((a) => attrRow(a, plans)).join("") : `<div class="empty">暂无归因记录。</div>`}
+    ${attrs.length ? attrs.map((a) => attrRow(a, plans)).join("") : `<div class="empty">${unreviewed ? `还有 ${unreviewed} 道错题没做追问，补齐后才会给出练法。` : "没有需要练的卡点。"}</div>`}
   </section>
 
   <div class="qfoot" style="margin-top:22px">
-    <span class="hintline">导出为全量明细，包含每一题的选项轨迹、耗时、曝光与归因日志。</span>
-    <div style="display:flex;gap:8px">
-      <a class="btn" href="/api/export/csv?session_id=${encodeURIComponent(sid)}">导出 CSV</a>
-      <a class="btn" href="/api/export/json?session_id=${encodeURIComponent(sid)}">导出 JSON</a>
-      <a class="btn" href="#/teacher">教师追问台 →</a>
-    </div>
+    <span class="hintline">老师确认后，这份报告才会成为最终结论。</span>
   </div>`;
 
   app.root.querySelectorAll("[data-plan]").forEach((btn) => {
@@ -3540,6 +4487,51 @@ async function render(app) {
   });
 }
 
+function buildSummaryText(s, locked, pending, topNames, attrs, unreviewed) {
+  if (s.status === "invalid") {
+    return "这次作答不到一半，先不把它当结论。你可以看每题解析，下次完整做一遍，再来找卡点。";
+  }
+  if (!attrs.length && s.valid === s.correct) {
+    return `这 10 道题里，你做对了 ${s.correct} 道。没有出现需要追问的错题，所以这次不硬造结论；报告只说明这组题的表现。`;
+  }
+  if (unreviewed > 0) {
+    return `这 10 道题里，你做对了 ${s.correct} 道。还有 ${unreviewed} 道错题没做追问；现在只看到 ${attrs.length} 处线索，先补齐再看结论。`;
+  }
+  const confirm = locked.length
+    ? `其中 ${locked.length} 处已经你和老师确认${pending.length ? `，还有 ${pending.length} 处待确认` : "，其余也已完成确认"}。`
+    : `目前都还只是线索${pending.length ? `，还有 ${pending.length} 处等你和老师确认` : "，尚未完成确认"}。`;
+  return `这 10 道题里，你做对了 ${s.correct} 道；错题线索集中在${topNames}。${confirm}`;
+}
+
+function buildParentText(s, topNames, attrs, unreviewed) {
+  if (s.status === "invalid") {
+    return "这次作答不到一半，先不把它当结论。可以看解析，下次完整做一遍，再一起看卡点。";
+  }
+  if (!attrs.length && s.valid === s.correct) {
+    return "这 10 道题没有出现需要追问的错题。可以把它当作一次稳定性检查，不要用它推断 SAT 分数。";
+  }
+  if (unreviewed > 0) {
+    return `还有 ${unreviewed} 道错题没做追问，现在只看得到一部分线索。先补齐，再一起判断孩子卡在哪一步，别急着下结论。`;
+  }
+  return `如果只看这 10 道题，孩子更像是${topNames}卡住，不适合用来判断整体语法水平。先按下面的练法，从最靠前的一处卡点开始。`;
+}
+
+function summaryHtml(text) {
+  // 只把“不是/不”这类边界词保留为普通文本；不额外制造新的判断。
+  return esc(text);
+}
+
+function bucketNote(key) {
+  return {
+    lexical: "词义或词性没认出来",
+    syntax: "长句结构没拆开",
+    mixed: "词和句子都有点卡",
+    core_rule: "规则本身还没建立",
+    logic: "句间关系读偏了",
+    other: "线索还不够明确",
+  }[key] || "线索还不够明确";
+}
+
 function fmtDate(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -3549,7 +4541,7 @@ function fmtDate(iso) {
   ).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
-const SELF_TEXT = { A: "词汇不认识", B: "句子没拆开", C: "规则本身不会", D: "逻辑关系读反" };
+const SELF_TEXT = { A: "有几个词不确定", B: "句子没拆开", C: "规则本来就不熟", D: "句间关系读偏" };
 
 function attrRow(a, plans) {
   const b = pathBucket(a.locked ? a.final_label || a.hypothesis : a.hypothesis);
@@ -3558,35 +4550,35 @@ function attrRow(a, plans) {
   const planItems = plan ? plan.steps.filter((x) => x.kind === "item") : [];
   const planBrief = plan
     ? plan.path_type === "core_rule"
-      ? `规则拆解卡 + ${planItems.length} 道同考点新题`
-      : `${planItems.length} 道阶梯训练（${planItems.filter((x) => x.stage === "过渡").length} 过渡 + ${
+      ? `规则卡 + ${planItems.length} 道同类题`
+      : `${planItems.length} 道阶梯练习（${planItems.filter((x) => x.stage === "过渡").length} 过渡 + ${
           planItems.filter((x) => x.stage === "原难度").length
         } 原难度）`
     : "";
   const status = a.locked
-    ? badge("ok", "已锁定")
+    ? badge("ok", "已确认")
     : a.teacher_note
-    ? badge("warn", "待学生自述")
-    : badge("invalid", "待教师追问");
+    ? badge("warn", "等你说说看")
+    : badge("invalid", "等老师确认");
 
   return `
   <div class="attrbox ${a.locked ? "locked" : "pending"}" style="margin-bottom:14px">
     <div class="attr-head">
       <div class="attr-title">
-        <strong>${esc(b.name)}</strong>
-        <span class="sub">${esc(a.mother ? a.mother.micro_skill_name : "")} · 母题 ${esc(a.mother_item_id)}</span>
+        <strong>${esc(studentBucketName(b.key))}</strong>
+        <span class="sub">${esc(a.mother ? a.mother.micro_skill_name : "")} · 原题</span>
       </div>
       <div class="attr-actions">${status}
-        <button class="btn sm ${plan ? "" : "primary"}" data-plan="${esc(a.id)}">${plan ? (open ? "收起方案" : "查看方案") : "生成恢复训练"}</button>
+        <button class="btn sm ${plan ? "" : "primary"}" data-plan="${esc(a.id)}">${plan ? (open ? "收起练法" : "查看练法") : "看看怎么练"}</button>
       </div>
     </div>
     <div class="evidence">
-      <span>行为证据：母题错 → 变体${a.variant_is_correct === 1 ? "对" : a.variant_is_correct === 0 ? "错" : "未作答"}</span>
-      <span>自述：${a.self_check_choice ? esc(SELF_TEXT[a.self_check_choice] || a.self_check_choice) : "—"}</span>
-      <span>教师：${a.teacher_note ? esc(a.teacher_note) : "—"}</span>
+      <span>线索：原题答错 → 追问${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "仍错" : "未作答"}</span>
+      <span>你的说法：${a.self_check_choice ? esc(SELF_TEXT[a.self_check_choice] || a.self_check_choice) : "—"}</span>
+      <span>老师确认：${a.teacher_note ? esc(a.teacher_note) : "—"}</span>
     </div>
-    ${plan && !open ? `<div class="plan-brief">已生成：${planBrief} · 点「查看方案」展开</div>` : ""}
-    ${!a.locked ? `<div class="lock">未锁定：${esc(a.reconcile_note || "需学生自述与教师追问齐备")}</div>` : ""}
+    ${plan && !open ? `<div class="plan-brief">已准备：${planBrief} · 点「查看练法」展开</div>` : ""}
+    ${!a.locked ? `<div class="lock">${a.reconcile_status === "conflict" ? "你的说法和作答线索不一致，等老师确认。" : "还需要你的说法 + 老师确认，才会写成最终结论。"}</div>` : ""}
     ${open && plan ? renderPlan(plan) : ""}
   </div>`;
 }
@@ -3597,7 +4589,7 @@ function renderPlan(plan) {
   const items = steps.filter((s) => s.kind === "item");
   return `
   <div class="plan">
-    <div class="plan-title">${plan.path_type === "core_rule" ? "路径 A · 规则拆解 → 同考点新题" : "路径 B · 降维过渡 → 原难度平行新题"}</div>
+    <div class="plan-title">${plan.path_type === "core_rule" ? "练法 A · 先把规则补上，再做同类题" : "练法 B · 先用简单题过渡，再回到原难度"}</div>
     ${plan.note ? `<p style="color:var(--accent);font-size:12.5px;margin:0 0 10px">${esc(plan.note)}</p>` : ""}
     ${cards
       .map(
@@ -3609,14 +4601,13 @@ function renderPlan(plan) {
         (it, i) => `<div class="list-row" style="padding:9px 0">
         <span class="idx">${i + 1}</span>
         <div class="mid"><strong>${esc(it.item ? it.item.micro_skill_name : "")}</strong>
-          <span>${esc(it.item ? `${it.item.source.test} · ${it.item.source.locator}` : "")}${
-          it.stage ? ` · ${esc(it.stage)}` : ""
+          <span>官方真题 · ${esc(it.item ? `${it.item.source.test} · ${it.item.source.locator}` : "")}${
+          it.stage ? ` · ${esc(it.stage)}` : " · 同类题"
         }</span></div>
-        <span class="badge blue">词汇 ${it.item ? it.item.lexical_load : "?"} · 句法 ${it.item ? it.item.syntactic_complexity : "?"}</span>
       </div>`
       )
       .join("")}
-    <div class="split-note" style="margin-top:10px">训练题按「未曝光」过滤，已做过的原题不会再次出现。本原型只出方案，不做训练作答落库。</div>
+    <div class="split-note" style="margin-top:10px">这些题你之前没做过。当前版本先把练法列出来，训练作答还未开放。</div>
   </div>`;
 }
 return { render };
@@ -3624,9 +4615,9 @@ return { render };
 
 /* ---------- js/views/teacher.js ---------- */
 const teacherView = (function () {
-/** teacher.js —— 教师追问台：把学生自述与教师观察写成最终归因 */
+/** teacher.js —— 教师追问台：把学生说法与教师观察写成最终卡点 */
 
-const SELF_MAP = { A: "词汇不认识", B: "句子没拆开", C: "规则本身不会", D: "逻辑关系读反" };
+const SELF_MAP = { A: "有几个词不确定", B: "句子没拆开", C: "规则本来就不熟", D: "句间关系读偏" };
 
 async function render(app) {
   const data = await app.api.get("/api/teacher/queue");
@@ -3637,13 +4628,13 @@ async function render(app) {
   app.root.innerHTML = `
   <div class="page-head">
     <h1>教师追问台</h1>
-    <p>系统只交「初步证据 + 学生自述」，最终归因由你签字。学生自述与你的追问两者齐备才会锁定。</p>
+    <p>系统只给线索，最终判断由你完成；学生说法 + 你的追问都齐了，才会确认卡点。</p>
   </div>
 
   <div class="grid c3" style="margin-bottom:18px">
-    <div class="stat"><div class="k">待处理</div><div class="v">${rows.length - locked}</div><div class="n">其中 ${waiting} 条已收到学生自述，等你一句话</div></div>
-    <div class="stat"><div class="k">已锁定</div><div class="v">${locked}</div><div class="n">双证据齐备</div></div>
-    <div class="stat"><div class="k">队列容量</div><div class="v">50</div><div class="n">最近 50 条归因记录</div></div>
+    <div class="stat"><div class="k">等你判断</div><div class="v">${rows.length - locked}</div><div class="n">其中 ${waiting} 条已收到学生说法，等你一句话</div></div>
+    <div class="stat"><div class="k">已确认</div><div class="v">${locked}</div><div class="n">学生说法 + 你的追问都齐了</div></div>
+    <div class="stat"><div class="k">最近记录</div><div class="v">50</div><div class="n">最多显示最近 50 条</div></div>
   </div>
 
   ${
@@ -3651,46 +4642,55 @@ async function render(app) {
       ? rows
           .map((a) => {
             const b = pathBucket(a.hypothesis);
+            const who = String(a.student_name || "").startsWith("匿名")
+              ? `匿名同学 · ${String(a.session_id || a.id || "").slice(-4)}`
+              : a.student_name || "匿名同学";
             return `
     <section class="card" style="margin-bottom:14px">
       <div class="card-head">
-        <h3>${esc(a.student_name)} · ${esc(a.skill_name)}</h3>
-        <div style="display:flex;gap:8px">${a.locked ? badge("ok", "已锁定") : badge("warn", "待裁定")} ${badge(
+        <h3>${esc(who)} · ${esc(a.skill_name)}</h3>
+        <div style="display:flex;gap:8px">${a.locked ? badge("ok", "已确认") : badge("warn", "等你判断")} ${badge(
               "blue",
-              a.trigger_reason === "high_accuracy_slip" ? "高准确率单点失误" : "常规错题"
+              a.trigger_reason === "high_accuracy_slip" ? "只错一处" : "普通错题"
             )}</div>
       </div>
       <div class="evidence">
-        <span>母题 <b>${esc(a.mother_item_id)}</b>（${esc(a.topic_name)}）</span>
-        <span>变体：${esc(a.variant_item_id || "无")} → ${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "做错" : "未作答"}</span>
-        <span>行为初判：<b>${esc(b.name)}</b></span>
+        <span>原题 <b>${esc(a.mother_item_id)}</b>（${esc(a.topic_name)}）</span>
+        <span>追问：${esc(a.variant_item_id || "无")} → ${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "做错" : "未作答"}</span>
+        <span>系统线索：<b>${esc(b.name)}</b></span>
+      </div>
+      <div class="mini-flow" aria-label="单题证据链">
+        <span class="done">原题答错</span><i>→</i>
+        <span class="${a.variant_is_correct === 1 || a.variant_is_correct === 0 ? "done" : "now"}">追问${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "仍错" : "待作答"}</span><i>→</i>
+        <span class="${a.self_check_choice ? "done" : "now"}">学生说法</span><i>→</i>
+        <span class="${a.locked ? "done" : a.teacher_note ? "now" : "todo"}">老师确认</span>
       </div>
       <div class="evidence">
-        <span>学生自述：${a.self_check_choice ? esc(SELF_MAP[a.self_check_choice] || a.self_check_choice) : "（未填写）"}</span>
-        <span>一致性：${esc({ consistent: "一致", conflict: "冲突（需你裁定）", pending: "待自述" }[a.reconcile_status] || "待自述")}${
+        <span>学生说法：${a.self_check_choice ? esc(SELF_MAP[a.self_check_choice] || a.self_check_choice) : "（未填写）"}</span>
+        <span>线索一致性：${esc({ consistent: "一致", conflict: "冲突（需你判断）", pending: "待学生说法" }[a.reconcile_status] || "待学生说法")}${
           a.reconcile_note ? ` · ${esc(a.reconcile_note)}` : ""
         }</span>
       </div>
       <div style="margin-top:12px">
-        <textarea class="input" data-note="${esc(a.id)}" rows="2" placeholder="写下你的追问结论，例如「能拆句子但把 however 当成因果」">${esc(
+        <textarea class="input" data-note="${esc(a.id)}" rows="2" placeholder="写下你的追问结论，例如「能拆句子，但把 however 当成因果」">${esc(
               a.teacher_note || ""
             )}</textarea>
         <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
           <select class="input" data-label="${esc(a.id)}" style="max-width:220px">
-            <option value="">按一致性自动判定</option>
-            <option value="词汇卡壳">裁定：词汇卡壳</option>
-            <option value="句法断层">裁定：句法断层</option>
-            <option value="核心规则不会">裁定：核心规则不会</option>
-            <option value="逻辑关系误判">裁定：逻辑关系误判</option>
+            <option value="">按线索一致性自动判断</option>
+            <option value="词汇卡壳">判断：词义或词性卡住</option>
+            <option value="句法断层">判断：长句拆不开</option>
+            <option value="核心规则不会">判断：规则还没掌握</option>
+            <option value="逻辑关系误判">判断：句间关系读偏</option>
           </select>
-          <button class="btn sm primary" data-save="${esc(a.id)}">保存并尝试锁定</button>
-          <span class="hintline" data-msg="${esc(a.id)}">${a.locked ? `已锁定：${esc(a.final_label || "")}` : ""}</span>
+          <button class="btn sm primary" data-save="${esc(a.id)}">保存并确认</button>
+          <span class="hintline" data-msg="${esc(a.id)}">${a.locked ? `已确认：${esc(a.final_label || "")}` : ""}</span>
         </div>
       </div>
     </section>`;
           })
           .join("")
-      : `<div class="empty">还没有归因记录。先让学生做一次诊断，错题会自动进入这里。</div>`
+      : `<div class="empty">还没有卡点记录。先让学生做一次诊断，错题会自动进入这里。</div>`
   }`;
 
   app.root.querySelectorAll("[data-save]").forEach((btn) => {
@@ -3698,12 +4698,12 @@ async function render(app) {
       const id = btn.dataset.save;
       const note = app.root.querySelector(`[data-note="${id}"]`).value.trim();
       const final_label = app.root.querySelector(`[data-label="${id}"]`).value || null;
-      if (!note) return app.toast("先写一句追问结论，不能只签字");
+      if (!note) return app.toast("先写一句追问结论，不能只点确认");
       btn.disabled = true;
       try {
         const res = await app.api.post(`/api/attributions/${id}/teacher-note`, { note, final_label });
         const a = res.attribution;
-        app.toast(a.locked ? "已锁定最终归因" : "已保存，但学生还缺自述，暂不锁定");
+        app.toast(a.locked ? "已确认卡点" : "已保存，但学生还缺说法，暂时不能确认");
         render(app);
       } catch (err) {
         app.toast(err.message);
@@ -3744,21 +4744,21 @@ async function render(app) {
 
   app.root.innerHTML = `
   <div class="page-head">
-    <h1>数据后台</h1>
+    <h1>数据后台（内部）</h1>
     ${DEMO
-      ? `<p>所有作答、选项轨迹、耗时与归因都存在本机浏览器 localStorage 里，实时可查、可导出。这是 GitHub Pages 静态演示版，换设备或清缓存会重置。</p>`
-      : `<p>所有作答、选项轨迹、耗时与归因都在服务端 SQLite 里，实时可查、可导出。这里没有「演示假数据」。</p>`}
+      ? `<p>这些数字来自真实作答记录。所有作答、选项轨迹、耗时与卡点都存在当前浏览器里，实时可查、可导出；换设备或清缓存会重置。</p>`
+      : `<p>这些数字来自真实作答记录。所有作答、选项轨迹、耗时与卡点都在服务端 SQLite 里，实时可查、可导出。</p>`}
   </div>
 
   <div class="grid c4" style="margin-bottom:18px">
     ${[
-      ["学生", c.students],
-      ["测评会话", c.sessions],
+      ["学生档案", c.students],
+      ["诊断记录", c.sessions],
       ["作答记录", c.responses],
-      ["选项事件", c.answer_events],
-      ["曝光记录", c.exposures],
-      ["归因记录", c.attributions],
-      ["恢复方案", c.recovery_plans],
+      ["选项轨迹", c.answer_events],
+      ["题目曝光", c.exposures],
+      ["卡点记录", c.attributions],
+      ["练法方案", c.recovery_plans],
       ["题库条目", c.items],
     ]
       .map(
@@ -3822,20 +4822,20 @@ async function render(app) {
   </section>
 
   <section class="card" style="margin-top:18px">
-    <div class="card-head"><h3>最近的测评会话</h3><span class="sub">含未完成与无效样本</span></div>
+    <div class="card-head"><h3>最近的诊断记录</h3><span class="sub">含未完成与没计入分析的记录</span></div>
     ${
       summary.recent && summary.recent.length
-        ? `<table class="table"><thead><tr><th>学生</th><th>状态</th><th>作答</th><th>开始时间</th><th></th></tr></thead><tbody>
+        ? `<table class="table"><thead><tr><th>档案</th><th>状态</th><th>作答</th><th>开始时间</th><th></th></tr></thead><tbody>
       ${summary.recent
         .map(
-          (r) => `<tr><td>${esc(r.name)}</td><td>${
-            r.status === "invalid" ? '<span class="badge invalid">无效</span>' : r.status === "submitted" ? '<span class="badge ok">已交卷</span>' : '<span class="badge blue">进行中</span>'
+          (r) => `<tr><td>${esc(r.name || "匿名同学")}<span class="sub" style="display:block;color:var(--muted);font-size:10px">${esc(String(r.id || "").slice(-6))}</span></td><td>${
+            r.status === "invalid" ? '<span class="badge invalid">未完成</span>' : r.status === "submitted" ? '<span class="badge ok">已完成</span>' : '<span class="badge blue">进行中</span>'
           }</td><td>${r.answered_count ?? 0} / ${r.planned_count ?? 10}</td><td>${esc(fmt(r.started_at))}</td>
           <td>${r.id ? `<a href="#/report" data-sid="${esc(r.id)}" class="btn sm">看报告</a>` : ""}</td></tr>`
         )
         .join("")}
       </tbody></table>`
-        : `<div class="empty">还没有会话。</div>`
+        : `<div class="empty">还没有诊断记录。</div>`
     }
   </section>`;
 

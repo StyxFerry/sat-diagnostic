@@ -1,7 +1,7 @@
-/** teacher.js —— 教师追问台：把学生自述与教师观察写成最终归因 */
+/** teacher.js —— 教师追问台：把学生说法与教师观察写成最终卡点 */
 import { esc, badge, pathBucket } from "../ui.js";
 
-const SELF_MAP = { A: "词汇不认识", B: "句子没拆开", C: "规则本身不会", D: "逻辑关系读反" };
+const SELF_MAP = { A: "有几个词不确定", B: "句子没拆开", C: "规则本来就不熟", D: "句间关系读偏" };
 
 export async function render(app) {
   const data = await app.api.get("/api/teacher/queue");
@@ -12,13 +12,13 @@ export async function render(app) {
   app.root.innerHTML = `
   <div class="page-head">
     <h1>教师追问台</h1>
-    <p>系统只交「初步证据 + 学生自述」，最终归因由你签字。学生自述与你的追问两者齐备才会锁定。</p>
+    <p>系统只给线索，最终判断由你完成；学生说法 + 你的追问都齐了，才会确认卡点。</p>
   </div>
 
   <div class="grid c3" style="margin-bottom:18px">
-    <div class="stat"><div class="k">待处理</div><div class="v">${rows.length - locked}</div><div class="n">其中 ${waiting} 条已收到学生自述，等你一句话</div></div>
-    <div class="stat"><div class="k">已锁定</div><div class="v">${locked}</div><div class="n">双证据齐备</div></div>
-    <div class="stat"><div class="k">队列容量</div><div class="v">50</div><div class="n">最近 50 条归因记录</div></div>
+    <div class="stat"><div class="k">等你判断</div><div class="v">${rows.length - locked}</div><div class="n">其中 ${waiting} 条已收到学生说法，等你一句话</div></div>
+    <div class="stat"><div class="k">已确认</div><div class="v">${locked}</div><div class="n">学生说法 + 你的追问都齐了</div></div>
+    <div class="stat"><div class="k">最近记录</div><div class="v">50</div><div class="n">最多显示最近 50 条</div></div>
   </div>
 
   ${
@@ -26,46 +26,55 @@ export async function render(app) {
       ? rows
           .map((a) => {
             const b = pathBucket(a.hypothesis);
+            const who = String(a.student_name || "").startsWith("匿名")
+              ? `匿名同学 · ${String(a.session_id || a.id || "").slice(-4)}`
+              : a.student_name || "匿名同学";
             return `
     <section class="card" style="margin-bottom:14px">
       <div class="card-head">
-        <h3>${esc(a.student_name)} · ${esc(a.skill_name)}</h3>
-        <div style="display:flex;gap:8px">${a.locked ? badge("ok", "已锁定") : badge("warn", "待裁定")} ${badge(
+        <h3>${esc(who)} · ${esc(a.skill_name)}</h3>
+        <div style="display:flex;gap:8px">${a.locked ? badge("ok", "已确认") : badge("warn", "等你判断")} ${badge(
               "blue",
-              a.trigger_reason === "high_accuracy_slip" ? "高准确率单点失误" : "常规错题"
+              a.trigger_reason === "high_accuracy_slip" ? "只错一处" : "普通错题"
             )}</div>
       </div>
       <div class="evidence">
-        <span>母题 <b>${esc(a.mother_item_id)}</b>（${esc(a.topic_name)}）</span>
-        <span>变体：${esc(a.variant_item_id || "无")} → ${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "做错" : "未作答"}</span>
-        <span>行为初判：<b>${esc(b.name)}</b></span>
+        <span>原题 <b>${esc(a.mother_item_id)}</b>（${esc(a.topic_name)}）</span>
+        <span>追问：${esc(a.variant_item_id || "无")} → ${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "做错" : "未作答"}</span>
+        <span>系统线索：<b>${esc(b.name)}</b></span>
+      </div>
+      <div class="mini-flow" aria-label="单题证据链">
+        <span class="done">原题答错</span><i>→</i>
+        <span class="${a.variant_is_correct === 1 || a.variant_is_correct === 0 ? "done" : "now"}">追问${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "仍错" : "待作答"}</span><i>→</i>
+        <span class="${a.self_check_choice ? "done" : "now"}">学生说法</span><i>→</i>
+        <span class="${a.locked ? "done" : a.teacher_note ? "now" : "todo"}">老师确认</span>
       </div>
       <div class="evidence">
-        <span>学生自述：${a.self_check_choice ? esc(SELF_MAP[a.self_check_choice] || a.self_check_choice) : "（未填写）"}</span>
-        <span>一致性：${esc({ consistent: "一致", conflict: "冲突（需你裁定）", pending: "待自述" }[a.reconcile_status] || "待自述")}${
+        <span>学生说法：${a.self_check_choice ? esc(SELF_MAP[a.self_check_choice] || a.self_check_choice) : "（未填写）"}</span>
+        <span>线索一致性：${esc({ consistent: "一致", conflict: "冲突（需你判断）", pending: "待学生说法" }[a.reconcile_status] || "待学生说法")}${
           a.reconcile_note ? ` · ${esc(a.reconcile_note)}` : ""
         }</span>
       </div>
       <div style="margin-top:12px">
-        <textarea class="input" data-note="${esc(a.id)}" rows="2" placeholder="写下你的追问结论，例如「能拆句子但把 however 当成因果」">${esc(
+        <textarea class="input" data-note="${esc(a.id)}" rows="2" placeholder="写下你的追问结论，例如「能拆句子，但把 however 当成因果」">${esc(
               a.teacher_note || ""
             )}</textarea>
         <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
           <select class="input" data-label="${esc(a.id)}" style="max-width:220px">
-            <option value="">按一致性自动判定</option>
-            <option value="词汇卡壳">裁定：词汇卡壳</option>
-            <option value="句法断层">裁定：句法断层</option>
-            <option value="核心规则不会">裁定：核心规则不会</option>
-            <option value="逻辑关系误判">裁定：逻辑关系误判</option>
+            <option value="">按线索一致性自动判断</option>
+            <option value="词汇卡壳">判断：词义或词性卡住</option>
+            <option value="句法断层">判断：长句拆不开</option>
+            <option value="核心规则不会">判断：规则还没掌握</option>
+            <option value="逻辑关系误判">判断：句间关系读偏</option>
           </select>
-          <button class="btn sm primary" data-save="${esc(a.id)}">保存并尝试锁定</button>
-          <span class="hintline" data-msg="${esc(a.id)}">${a.locked ? `已锁定：${esc(a.final_label || "")}` : ""}</span>
+          <button class="btn sm primary" data-save="${esc(a.id)}">保存并确认</button>
+          <span class="hintline" data-msg="${esc(a.id)}">${a.locked ? `已确认：${esc(a.final_label || "")}` : ""}</span>
         </div>
       </div>
     </section>`;
           })
           .join("")
-      : `<div class="empty">还没有归因记录。先让学生做一次诊断，错题会自动进入这里。</div>`
+      : `<div class="empty">还没有卡点记录。先让学生做一次诊断，错题会自动进入这里。</div>`
   }`;
 
   app.root.querySelectorAll("[data-save]").forEach((btn) => {
@@ -73,12 +82,12 @@ export async function render(app) {
       const id = btn.dataset.save;
       const note = app.root.querySelector(`[data-note="${id}"]`).value.trim();
       const final_label = app.root.querySelector(`[data-label="${id}"]`).value || null;
-      if (!note) return app.toast("先写一句追问结论，不能只签字");
+      if (!note) return app.toast("先写一句追问结论，不能只点确认");
       btn.disabled = true;
       try {
         const res = await app.api.post(`/api/attributions/${id}/teacher-note`, { note, final_label });
         const a = res.attribution;
-        app.toast(a.locked ? "已锁定最终归因" : "已保存，但学生还缺自述，暂不锁定");
+        app.toast(a.locked ? "已确认卡点" : "已保存，但学生还缺说法，暂时不能确认");
         render(app);
       } catch (err) {
         app.toast(err.message);

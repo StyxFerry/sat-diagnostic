@@ -48,6 +48,14 @@ export function toast(msg) {
 }
 
 export const tierLabel = (t) => ({ mother: "母题", easy: "降维变体", parallel: "平行新题" }[t] || t);
+export const studentBucketName = (key) => ({
+  core_rule: "规则还没掌握",
+  logic: "句间关系读偏",
+  mixed: "词和句子都有点卡",
+  lexical: "词义或词性卡住",
+  syntax: "长句拆不开",
+  other: "还没形成明确线索",
+}[key] || "还没形成明确线索");
 export const badge = (kind, text) => `<span class="badge ${kind}">${esc(text)}</span>`;
 
 /** 把归因标签（可能是英文键，也可能是中文最终标签）统一归到 4 个病理桶 */

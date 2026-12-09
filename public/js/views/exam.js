@@ -53,7 +53,7 @@ export async function render(app) {
   appRef = app;
   stRef = st;
   if (!st) {
-    app.root.innerHTML = `<div class="empty">还没有开始测评。<br/><br/><a class="btn primary" href="#/">返回首页开始</a></div>`;
+    app.root.innerHTML = `<div class="empty">还没有开始诊断。<br/><br/><a class="btn primary" href="#/">返回首页开始</a></div>`;
     return;
   }
   wireVisibility();
@@ -130,17 +130,28 @@ function draw(app) {
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn sm" id="prevBtn" ${st.index === 0 ? "disabled" : ""}>上一题</button>
-      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">提前交卷</button>'}
-      <button class="btn sm primary" id="nextBtn">${st.index === st.items.length - 1 ? "交卷" : "下一题"}</button>
+      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">先结束</button>'}
+      <button class="btn sm primary" id="nextBtn">${st.index === st.items.length - 1 ? "完成诊断" : "下一题"}</button>
     </div>
   </div>
+
+  <div class="flow-rail compact" aria-label="诊断进度">
+    <span class="rail-step ${st.index < 4 ? "now" : "done"}"><span class="rail-no">01</span><span class="rail-name">第 1–4 题</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${st.snapshot ? "done" : st.index >= 4 ? "now" : "todo"}"><span class="rail-no">02</span><span class="rail-name">第 4 题线索</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step ${st.index >= 4 && !st.submitted ? "now" : "todo"}"><span class="rail-no">03</span><span class="rail-name">第 5–10 题</span></span>
+    <i class="rail-arrow" aria-hidden="true">→</i>
+    <span class="rail-step todo"><span class="rail-no">04</span><span class="rail-name">结果</span></span>
+  </div>
+
+  ${st.index < 4 && !st.snapshot ? `<div class="exam-note"><span><b>这不是模考。</b>答错不会中断，也不会扣分。</span><span class="mono">第 4 题后 · 先给你一条线索</span></div>` : ""}
 
   <div class="qcard">
     <div class="qmeta">
       <span class="pill blue">${esc(item.micro_skill_name)}</span>
-      <span class="pill">${esc(item.official_skill)}</span>
-      <span class="pill">词汇负荷 ${item.lexical_load}/5</span>
-      <span class="pill">句法复杂度 ${item.syntactic_complexity}/5</span>
+      <span class="pill">${esc(item.topic_name || item.official_skill)}</span>
+      <span class="pill">官方真题</span>
     </div>
     ${passageHtml(item.passage)}
     <div class="stem">${esc(item.stem)}</div>
@@ -157,7 +168,7 @@ function draw(app) {
         .join("")}
     </div>
     <div class="qfoot">
-      <span class="hintline">右上角 ✕ 划线排除；<span class="kbd">A</span>–<span class="kbd">D</span> 选择、<span class="kbd">Enter</span> 下一题。作答不足 3 秒判为秒选，不计入档案。</span>
+      <span class="hintline">点选项作答；<span class="kbd">✕</span> 可以先划掉排除；键盘 <span class="kbd">A</span>–<span class="kbd">D</span> 选择，<span class="kbd">Enter</span> 下一题。单题不足 3 秒，这道题不会计入分析。</span>
       <span class="hintline" id="liveTime">本题用时 ${fmtSec(elapsedOf(cur))}s</span>
     </div>
   </div>
@@ -173,14 +184,14 @@ function renderSnapshot(st) {
   const sigs = st.snapshot.signals || [];
   if (!sigs.length) return "";
   return `
-  <div class="feedback">
-    <h4>第 ${st.snapshot.answered} 题完成 · 第一条有效反馈</h4>
+  <div class="feedback" aria-live="polite">
+    <h4>第 ${st.snapshot.answered} 题后 · 先给你一条线索</h4>
     ${sigs
       .map(
         (s) => `<div class="sig"><strong style="font-size:13px">${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`
       )
       .join("")}
-    <p style="margin-top:6px;color:var(--muted);font-size:12px">这只是行为信号，不是结论。全部做完后进入错题复核，用变体题把它拆开。</p>
+    <p style="margin-top:6px;color:var(--muted);font-size:12px">这不是结论。做完后，我们会用追问题继续确认。</p>
   </div>`;
 }
 
@@ -234,12 +245,12 @@ function bind(app, st) {
   document.querySelector("#submitEarly")?.addEventListener("click", (e) => {
     if (e.currentTarget.dataset.armed) return submitAll(app);
     e.currentTarget.dataset.armed = "1";
-    e.currentTarget.textContent = "确认交卷？";
-    app.toast("再点一次确认交卷；作答不足一半会被判为无效样本");
+    e.currentTarget.textContent = "确认结束？";
+    app.toast("再点一次确认结束；作答不到一半，这次结果不会进入报告");
   });
 
   document.querySelector("#nextBtn")?.addEventListener("click", () => {
-    if (!cur.selected) return app.toast("先选一个答案再看下一题（也可以留空，交卷时按未作答处理）");
+    if (!cur.selected) return app.toast("先选一个答案，或者留空后直接下一题；交卷时按未作答处理");
     commit(app, st, st.index);
     if (st.index === st.items.length - 1) return submitAll(app);
     enterItem(st, st.index + 1);

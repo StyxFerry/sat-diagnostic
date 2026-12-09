@@ -26,21 +26,21 @@ export async function render(app) {
 
   app.root.innerHTML = `
   <div class="page-head">
-    <h1>数据后台</h1>
+    <h1>数据后台（内部）</h1>
     ${DEMO
-      ? `<p>所有作答、选项轨迹、耗时与归因都存在本机浏览器 localStorage 里，实时可查、可导出。这是 GitHub Pages 静态演示版，换设备或清缓存会重置。</p>`
-      : `<p>所有作答、选项轨迹、耗时与归因都在服务端 SQLite 里，实时可查、可导出。这里没有「演示假数据」。</p>`}
+      ? `<p>这些数字来自真实作答记录。所有作答、选项轨迹、耗时与卡点都存在当前浏览器里，实时可查、可导出；换设备或清缓存会重置。</p>`
+      : `<p>这些数字来自真实作答记录。所有作答、选项轨迹、耗时与卡点都在服务端 SQLite 里，实时可查、可导出。</p>`}
   </div>
 
   <div class="grid c4" style="margin-bottom:18px">
     ${[
-      ["学生", c.students],
-      ["测评会话", c.sessions],
+      ["学生档案", c.students],
+      ["诊断记录", c.sessions],
       ["作答记录", c.responses],
-      ["选项事件", c.answer_events],
-      ["曝光记录", c.exposures],
-      ["归因记录", c.attributions],
-      ["恢复方案", c.recovery_plans],
+      ["选项轨迹", c.answer_events],
+      ["题目曝光", c.exposures],
+      ["卡点记录", c.attributions],
+      ["练法方案", c.recovery_plans],
       ["题库条目", c.items],
     ]
       .map(
@@ -104,20 +104,20 @@ export async function render(app) {
   </section>
 
   <section class="card" style="margin-top:18px">
-    <div class="card-head"><h3>最近的测评会话</h3><span class="sub">含未完成与无效样本</span></div>
+    <div class="card-head"><h3>最近的诊断记录</h3><span class="sub">含未完成与没计入分析的记录</span></div>
     ${
       summary.recent && summary.recent.length
-        ? `<table class="table"><thead><tr><th>学生</th><th>状态</th><th>作答</th><th>开始时间</th><th></th></tr></thead><tbody>
+        ? `<table class="table"><thead><tr><th>档案</th><th>状态</th><th>作答</th><th>开始时间</th><th></th></tr></thead><tbody>
       ${summary.recent
         .map(
-          (r) => `<tr><td>${esc(r.name)}</td><td>${
-            r.status === "invalid" ? '<span class="badge invalid">无效</span>' : r.status === "submitted" ? '<span class="badge ok">已交卷</span>' : '<span class="badge blue">进行中</span>'
+          (r) => `<tr><td>${esc(r.name || "匿名同学")}<span class="sub" style="display:block;color:var(--muted);font-size:10px">${esc(String(r.id || "").slice(-6))}</span></td><td>${
+            r.status === "invalid" ? '<span class="badge invalid">未完成</span>' : r.status === "submitted" ? '<span class="badge ok">已完成</span>' : '<span class="badge blue">进行中</span>'
           }</td><td>${r.answered_count ?? 0} / ${r.planned_count ?? 10}</td><td>${esc(fmt(r.started_at))}</td>
           <td>${r.id ? `<a href="#/report" data-sid="${esc(r.id)}" class="btn sm">看报告</a>` : ""}</td></tr>`
         )
         .join("")}
       </tbody></table>`
-        : `<div class="empty">还没有会话。</div>`
+        : `<div class="empty">还没有诊断记录。</div>`
     }
   </section>`;
 

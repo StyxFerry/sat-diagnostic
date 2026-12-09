@@ -474,21 +474,21 @@ function snapshot(sessionId) {
   if (wrong.length) {
     const first = wrong[0];
     signals.push({
-      title: "第一处卡点信号",
-      text: `你在「${skillName(ITEMS[first.item_id].micro_skill)}」这一考点上出现了第一处失误，系统没有直接给解析——这正是需要复核的地方。`,
+      title: "第一处值得看的地方",
+      text: `你在「${skillName(ITEMS[first.item_id].micro_skill)}」这个考点上第一次没选对。先记住这里，做完后我们会用一道更简单的同考点题再确认。`,
     });
   }
   if (rows.length) {
     const slowest = rows.slice().sort((a, b) => b.elapsed_ms - a.elapsed_ms)[0];
     signals.push({
       title: "停留最久的一题",
-      text: `第 ${slowest.seq} 题你用了 ${(slowest.elapsed_ms / 1000).toFixed(1)} 秒，回看 ${slowest.review_count} 次。停留时长本身就是一种证据。`,
+      text: `第 ${slowest.seq} 题你用了 ${(slowest.elapsed_ms / 1000).toFixed(1)} 秒，回看 ${slowest.review_count} 次。说明你在这里犹豫过，报告会结合追问一起看。`,
     });
   }
   if (invalid.length) {
     signals.push({
-      title: "无效样本已拦截",
-      text: `${invalid.length} 题作答不足 3 秒：可以看解析，但不计入档案、不触发变体。`,
+      title: "有题没计入分析",
+      text: `${invalid.length} 题作答不到 3 秒：可以看解析，但不会计入这次分析。`,
     });
   }
   return { ready: answered >= 4, answered, signals };
@@ -858,9 +858,24 @@ async function handle(method, url, body = {}) {
   const path = url.split("?")[0];
 
   if (method === "POST" && path === "/api/session/start") {
-    const name = String(body.name || "").trim() || fail("请填写姓名");
-    const student = { id: uid("stu"), name, created_at: now() };
-    DB.students.push(student);
+    // 学生端不再要求姓名/学号：浏览器保留一个匿名学生 id，用于延续曝光记录。
+    const providedName = String(body.name || "").trim();
+    const anonId = String(body.anonymous_id || "").trim();
+    let student;
+    if (providedName) {
+      student = DB.students.find((s) => s.name === providedName);
+      if (!student) {
+        student = { id: uid("stu"), name: providedName, created_at: now() };
+        DB.students.push(student);
+      }
+    } else {
+      const id = /^stu_[a-z0-9_]{8,64}$/i.test(anonId) ? anonId : `stu_anon_${uid("x").slice(-12)}`;
+      student = DB.students.find((s) => s.id === id);
+      if (!student) {
+        student = { id, name: "匿名同学", created_at: now() };
+        DB.students.push(student);
+      }
+    }
     const { picked, notes } = pickMotherSet(student.id);
     const session = {
       id: uid("ses"),

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SAT 语法诊断 · 信息价值定向探针</title>
+<title>SAT 语法诊断 · 一次阅读诊断</title>
 <link rel="icon" href="data:," />
 <!--CSS-->
 </head>
@@ -14,38 +14,30 @@
       <span class="brand-mark">SD</span>
       <span class="brand-text">
         <strong>SAT 语法诊断</strong>
-        <em>Information-Value Probe · 动态降级变体引擎</em>
+        <em>10 道官方题 · 一次看清卡点</em>
       </span>
     </a>
     <nav class="nav" id="nav">
-      <a href="#/" data-nav="home">开始测评</a>
-      <a href="#/report" data-nav="report">能力画像</a>
-      <a href="#/teacher" data-nav="teacher">教师追问台</a>
-      <a href="#/admin" data-nav="admin">数据后台</a>
+      <a href="#/" data-nav="home">开始诊断</a>
+      <a href="#/report" data-nav="report">我的报告</a>
     </nav>
-    <div class="top-actions">
-      <span class="env-pill">Live demo</span>
-      <a class="btn sm ghost" href="https://github.com/StyxFerry/sat-diagnostic" target="_blank" rel="noopener">源码 ↗</a>
-    </div>
   </div>
 </header>
-
-<div class="demo-strip">
-  <div class="inner">
-    <strong>GitHub Pages 静态演示版</strong>
-    <span>·</span>
-    <span>作答、选项轨迹、耗时与归因都存在<b style="color:#fff">本机浏览器</b>，换设备或清缓存会重置；可在「数据后台」一键导出 CSV / JSON 备份。</span>
-    <span>·</span>
-    <a href="https://github.com/StyxFerry/sat-diagnostic" target="_blank" rel="noopener">完整服务端版（Node + SQLite）源码</a>
-  </div>
-</div>
 
 <main id="app" class="app"></main>
 
 <footer class="foot">
-  <span>题目素材：College Board 官方 SAT 练习册（Practice Test 5–10），题干与选项为官方原文，未做改写。</span>
-  <span class="foot-dot">·</span>
-  <span>归因结论仅为初步证据，需学生自述 + 教师追问双签确认。</span>
+  <div class="foot-main">
+    <span>题目来自 College Board 官方 SAT Practice Test #5–#10；题干、选项与答案均为官方原文。</span>
+    <span class="foot-dot">·</span>
+    <span>报告中的卡点需你 + 老师确认后才成立；这不是 SAT 分数预测。</span>
+  </div>
+  <div class="foot-tools">
+    <details class="teacher-entry">
+      <summary>教师入口</summary>
+      <span class="teacher-links"><a href="#/teacher">教师追问台</a><a href="#/admin">数据后台</a></span>
+    </details>
+  </div>
 </footer>
 
 <!--JS-->
