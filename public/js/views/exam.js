@@ -1,5 +1,5 @@
 /** exam.js —— 机考界面：倒计时、选项排除划线、逐题计时、第 4 题早期反馈 */
-import { esc, passageHtml, fmtSec, clock, tierLabel } from "../ui.js";
+import { esc, passageHtml, clock } from "../ui.js";
 
 let appRef, stRef, tickTimer = null, visWired = false, keysWired = false;
 
@@ -124,9 +124,7 @@ function draw(app) {
     </div>
     <div class="progress-wrap">
       <div class="progress"><i style="width:${progress}%"></i></div>
-      <div class="progress-label">第 ${st.index + 1} / ${st.items.length} 题 · 已作答 ${answered} 题${
-        cur.accumMs ? ` · 本题回看 ${cur.reviewCount} 次` : ""
-      }</div>
+      <div class="progress-label">第 ${st.index + 1} / ${st.items.length} 题 · 已作答 ${answered} 题</div>
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn sm" id="prevBtn" ${st.index === 0 ? "disabled" : ""}>上一题</button>
@@ -145,7 +143,7 @@ function draw(app) {
     <span class="rail-step todo"><span class="rail-no">04</span><span class="rail-name">结果</span></span>
   </div>
 
-  ${st.index < 4 && !st.snapshot ? `<div class="exam-note"><span><b>这不是模考。</b>答错不会中断，也不会扣分。</span><span class="mono">第 4 题后 · 先给你一条线索</span></div>` : ""}
+  ${st.index < 4 && !st.snapshot ? `<div class="exam-note"><span><b>按自己的节奏做。</b>答错不会中断，也不会影响后面的题。</span><span class="mono">第 4 题后 · 先给你一条线索</span></div>` : ""}
 
   <div class="qcard">
     <div class="qmeta">
@@ -168,15 +166,13 @@ function draw(app) {
         .join("")}
     </div>
     <div class="qfoot">
-      <span class="hintline">点选项作答；<span class="kbd">✕</span> 可以先划掉排除；键盘 <span class="kbd">A</span>–<span class="kbd">D</span> 选择，<span class="kbd">Enter</span> 下一题。单题不足 3 秒，这道题不会计入分析。</span>
-      <span class="hintline" id="liveTime">本题用时 ${fmtSec(elapsedOf(cur))}s</span>
+      <span class="hintline">点选项作答；<span class="kbd">✕</span> 可以先划掉排除。按正常速度作答即可，过快的作答不会计入分析。</span>
     </div>
   </div>
 
   ${renderSnapshot(st)}`;
 
   bind(app, st);
-  updateLiveTime(st);
 }
 
 function renderSnapshot(st) {
@@ -191,18 +187,8 @@ function renderSnapshot(st) {
         (s) => `<div class="sig"><strong style="font-size:13px">${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`
       )
       .join("")}
-    <p style="margin-top:6px;color:var(--muted);font-size:12px">这不是结论。做完后，我们会用追问题继续确认。</p>
+    <p style="margin-top:6px;color:var(--muted);font-size:12px">这不是结论。做完后，我们会用同考点追问继续确认。</p>
   </div>`;
-}
-
-function updateLiveTime(st) {
-  const el = document.querySelector("#liveTime");
-  if (!el) return;
-  clearInterval(updateLiveTime._t);
-  updateLiveTime._t = setInterval(() => {
-    const cur = stRef?.items?.[stRef.index];
-    if (cur) el.textContent = `本题用时 ${fmtSec(elapsedOf(cur))}s`;
-  }, 300);
 }
 
 function bind(app, st) {
@@ -250,7 +236,7 @@ function bind(app, st) {
   });
 
   document.querySelector("#nextBtn")?.addEventListener("click", () => {
-    if (!cur.selected) return app.toast("先选一个答案，或者留空后直接下一题；交卷时按未作答处理");
+    if (!cur.selected) return app.toast("先选一个答案；不确定也可以先选一个，之后还能回来改。");
     commit(app, st, st.index);
     if (st.index === st.items.length - 1) return submitAll(app);
     enterItem(st, st.index + 1);
@@ -310,5 +296,4 @@ async function submitAll(app, auto = false) {
 
 export function _stop() {
   clearInterval(tickTimer);
-  clearInterval(updateLiveTime._t);
 }

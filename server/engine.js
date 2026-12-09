@@ -135,14 +135,14 @@ function reconcile(hypothesis, selfChoice) {
       status: "consistent",
       note:
         self === hypothesis
-          ? "行为证据与自述一致，可锁定最终归因"
-          : "同为非核心规则分支，按学生自述细化，可锁定最终归因",
+          ? "学生说法和追问结果对得上；你确认后会锁定"
+          : "同属非规则卡点，按学生说法细分；你确认后会锁定",
       final_label: fine || HYPOTHESIS_TEXT[hypothesis],
     };
   }
   return {
     status: "conflict",
-    note: "行为证据与自述不一致（例如降级题做对了却说规则不会），需教师追问裁定",
+    note: "学生说法和追问结果对不上（例如更简单题做对了却说规则不会），需要你追问裁定",
     final_label: null,
   };
 }

@@ -6,7 +6,7 @@ const store = {};
 export async function render(app) {
   const r = app.state.result;
   if (!r) {
-    app.root.innerHTML = `<div class="empty">还没有可以看错因的记录。<br/><br/><a class="btn" href="#/">开始一次诊断</a></div>`;
+    app.root.innerHTML = `<div class="empty">还没有可以看卡点的记录。<br/><br/><a class="btn" href="#/">开始一次诊断</a></div>`;
     return;
   }
   const list = app.state.reviewList || r.review.filter((y) => !y.is_valid || !y.is_correct);
@@ -54,20 +54,20 @@ function shell(app, r, idx, x, local, override, total) {
 
   return `
   <div class="page-head" style="margin-bottom:18px">
-    <h1 style="font-size:24px">看看错因 · 第 ${idx + 1} / ${total} 题</h1>
+    <h1 style="font-size:24px">看看卡在哪里 · 第 ${idx + 1} / ${total} 题</h1>
     <p>${
       x.probe_required
-        ? "先看这道题为什么错，再做一道更简单的同考点题；不用跳出去。"
+        ? "先做一道更简单的同考点题，再看原题解析；不用跳出去。"
         : x.is_valid
         ? "这道题做对了，不需要追问。"
-        : "这道题没有计入分析，可以看解析。"
+        : "这道题作答过短，可以看解析。"
     }</p>
   </div>
 
   <div class="toolbar" style="top:calc(var(--topbar-h) + 8px)">
     <div class="progress-wrap" style="max-width:520px">
       <div class="progress"><i style="width:${Math.round(((idx + 1) / total) * 100)}%"></i></div>
-      <div class="progress-label">${esc(x.item.micro_skill_name)} · 原题 · ${esc(x.item.source.locator)}</div>
+      <div class="progress-label">${esc(x.item.micro_skill_name)} · 原题</div>
     </div>
     <div style="display:flex;gap:8px">${prevBtn}
       <button class="btn sm primary" id="nextR" ${nextReady ? "" : "disabled"}>${nextReady ? nextLabel : "先做完追问"}</button>
@@ -82,7 +82,7 @@ function shell(app, r, idx, x, local, override, total) {
       <span class="pill blue">${esc(x.item.micro_skill_name)}</span>
       <span class="pill">${esc(x.item.topic_name || "Reading & Writing")}</span>
       ${x.is_valid ? (x.is_correct ? badge("ok", "答对") : badge("bad", "答错")) : badge("invalid", "没计入")}
-      ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "这次只错一处，也再看一眼") : ""}
+      ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "这次也值得回看") : ""}
     </div>
     ${passageHtml(x.item.passage)}
     <div class="stem">${esc(x.item.stem)}</div>
@@ -104,7 +104,7 @@ function shell(app, r, idx, x, local, override, total) {
         .join("")}
     </div>
     <div class="qfoot">
-      <span class="hintline">用时 ${fmtSec(x.elapsed_ms)}s · 第一次作答用时 ${fmtSec(x.first_view_ms)}s · 改答 ${x.answer_changes} 次 · 回看 ${x.review_count} 次</span>
+      <span class="hintline">这道题用时 ${fmtSec(x.elapsed_ms)} 秒</span>
     </div>
   </div>
 
@@ -170,7 +170,7 @@ function invalidBlock(x) {
   return `
   <div class="card" style="margin-top:18px;background:transparent">
     <div class="card-head"><h3>这道题没有计入分析</h3>${badge("invalid", "没计入")}</div>
-    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这道题作答不到 3 秒，不能用来判断你的卡点。你仍然可以看解析，但它不会进入这次报告。</p>
+    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这道题作答太快，没算进这次分析。你仍然可以看解析；它不会进入这次报告。</p>
   </div>`;
 }
 
@@ -178,7 +178,7 @@ function correctBlock() {
   return `
   <div class="card" style="margin-top:18px;background:transparent">
     <div class="card-head"><h3>这道题做对了</h3>${badge("ok", "不需要追问")}</div>
-    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这道题不需要追问。但如果你整套只错一两道，我们也会挑一处再看看，避免把「猜对」当成「会」。</p>
+    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这道题不需要追问。做对也可能是排除或猜出来的，所以整组题还会一起看。</p>
   </div>`;
 }
 
@@ -208,7 +208,7 @@ function probeBlock(x, local) {
   <div class="card" style="margin-top:18px;border-color:var(--line);background:transparent">
     <div class="card-head">
       <h3>换一道更简单的同考点题</h3>
-      <span class="sub">官方真题 · ${esc(v.source.test)} ${esc(v.source.locator)}</span>
+      <span class="sub">官方真题 · 同考点、词汇更简单</span>
     </div>
     <div class="qmeta">
       <span class="pill blue">${esc(v.micro_skill_name)}</span>

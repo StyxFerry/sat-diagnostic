@@ -219,24 +219,23 @@ route("GET", "/api/snapshot/:session_id", async (req, res, body, params) => {
   if (firstWrong) {
     signals.push({
       type: "wrong",
-      title: "第一处值得看的地方",
-      text: `你在「${firstWrong.micro_skill_name || firstWrong.micro_skill}」这个考点上第一次没选对。先记住这里，做完后我们会用一道更简单的同考点题再确认。`,
+      title: "第一处值得再看",
+      text: `第 ${firstWrong.seq} 题在「${firstWrong.micro_skill_name || firstWrong.micro_skill}」上没有选对。先记住这里；做完后，我们会用一道更简单的同考点题，再看是词句卡住，还是规则没掌握。`,
       micro_skill: firstWrong.micro_skill,
     });
   }
   if (slowest) {
     signals.push({
       type: "time",
-      title: "停留最久的一题",
-      text: `第 ${slowest.seq} 题你用了 ${(slowest.elapsed_ms / 1000).toFixed(1)} 秒，回看 ${slowest.review_count} 次${
-        slowest.is_correct ? "，最终还是做对了" : "，仍然选错"}。说明你在这里犹豫过，报告会结合追问一起看。`,
+      title: "当时停得比较久的一题",
+      text: `第 ${slowest.seq} 题你停得比较久${slowest.is_correct ? "，最后还是选对了" : "，最后仍然没选对"}。这个点会留到做完后，和追问一起看，不单独作结论。`,
     });
   }
   if (invalid.length) {
     signals.push({
       type: "invalid",
-      title: "有题没计入分析",
-      text: `${invalid.length} 题作答不到 3 秒：可以看解析，但不会计入这次分析。`,
+      title: "有题没算进这次分析",
+      text: `${invalid.length} 题作答很快，没算进这次分析；不影响继续做，做完仍然可以看解析。`,
     });
   }
 

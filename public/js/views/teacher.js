@@ -1,24 +1,25 @@
 /** teacher.js —— 教师追问台：把学生说法与教师观察写成最终卡点 */
 import { esc, badge, pathBucket } from "../ui.js";
 
-const SELF_MAP = { A: "有几个词不确定", B: "句子没拆开", C: "规则本来就不熟", D: "句间关系读偏" };
+const SELF_MAP = { A: "有几个词不确定", B: "句子没拆开", C: "规则还没掌握", D: "句间关系读偏" };
 
 export async function render(app) {
   const data = await app.api.get("/api/teacher/queue");
   const rows = data.queue || [];
   const locked = rows.filter((r) => r.locked).length;
   const waiting = rows.filter((r) => r.self_check_choice && !r.teacher_note).length;
+  const conflicts = rows.filter((r) => r.reconcile_status === "conflict" && !r.teacher_note).length;
 
   app.root.innerHTML = `
   <div class="page-head">
     <h1>教师追问台</h1>
-    <p>系统只给线索，最终判断由你完成；学生说法 + 你的追问都齐了，才会确认卡点。</p>
+    <p>这里只处理待确认的线索。学生说法 + 你的追问都齐了，才会确认卡点。</p>
   </div>
 
   <div class="grid c3" style="margin-bottom:18px">
     <div class="stat"><div class="k">等你判断</div><div class="v">${rows.length - locked}</div><div class="n">其中 ${waiting} 条已收到学生说法，等你一句话</div></div>
+    <div class="stat"><div class="k">线索有冲突</div><div class="v">${conflicts}</div><div class="n">学生说法和作答线索不一致，需要你追问</div></div>
     <div class="stat"><div class="k">已确认</div><div class="v">${locked}</div><div class="n">学生说法 + 你的追问都齐了</div></div>
-    <div class="stat"><div class="k">最近记录</div><div class="v">50</div><div class="n">最多显示最近 50 条</div></div>
   </div>
 
   ${
@@ -35,13 +36,13 @@ export async function render(app) {
         <h3>${esc(who)} · ${esc(a.skill_name)}</h3>
         <div style="display:flex;gap:8px">${a.locked ? badge("ok", "已确认") : badge("warn", "等你判断")} ${badge(
               "blue",
-              a.trigger_reason === "high_accuracy_slip" ? "只错一处" : "普通错题"
+              a.trigger_reason === "high_accuracy_slip" ? "少数错题也回看" : "常规追问"
             )}</div>
       </div>
       <div class="evidence">
         <span>原题 <b>${esc(a.mother_item_id)}</b>（${esc(a.topic_name)}）</span>
         <span>追问：${esc(a.variant_item_id || "无")} → ${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "做错" : "未作答"}</span>
-        <span>系统线索：<b>${esc(b.name)}</b></span>
+        <span>初步线索：<b>${esc(b.name)}</b></span>
       </div>
       <div class="mini-flow" aria-label="单题证据链">
         <span class="done">原题答错</span><i>→</i>
@@ -74,7 +75,7 @@ export async function render(app) {
     </section>`;
           })
           .join("")
-      : `<div class="empty">还没有卡点记录。先让学生做一次诊断，错题会自动进入这里。</div>`
+      : `<div class="empty">还没有卡点记录。学生做完诊断后，在结果页对错题做完追问，这里才会出现待确认的线索。</div>`
   }`;
 
   app.root.querySelectorAll("[data-save]").forEach((btn) => {
