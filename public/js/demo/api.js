@@ -474,21 +474,21 @@ function snapshot(sessionId) {
   if (wrong.length) {
     const first = wrong[0];
     signals.push({
-      title: "第一处值得再看",
-      text: `第 ${first.seq} 题在「${skillName(ITEMS[first.item_id].micro_skill)}」上没有选对。先记住这里；做完后，我们会用一道更简单的同考点题，再看是词句卡住，还是规则没掌握。`,
+      title: "第一处值得看",
+      text: `第 ${first.seq} 题「${skillName(ITEMS[first.item_id].micro_skill)}」没选对；做完用同考点题再看。`,
     });
   }
   if (rows.length) {
     const slowest = rows.slice().sort((a, b) => b.elapsed_ms - a.elapsed_ms)[0];
     signals.push({
-      title: "当时停得比较久的一题",
-      text: `第 ${slowest.seq} 题你停得比较久${slowest.is_correct ? "，最后还是选对了" : "，最后仍然没选对"}。这个点会留到做完后，和追问一起看，不单独作结论。`,
+      title: "停得较久的一题",
+      text: `第 ${slowest.seq} 题停得比较久${slowest.is_correct ? "，最后选对了" : "，最后仍没选对"}；做完一起看。`,
     });
   }
   if (invalid.length) {
     signals.push({
-      title: "有题没算进这次分析",
-      text: `${invalid.length} 题作答很快，没算进这次分析；不影响继续做，做完仍然可以看解析。`,
+      title: "有题未计入",
+      text: `${invalid.length} 题作答很快，未计入。`,
     });
   }
   return { ready: answered >= 4, answered, signals };

@@ -124,32 +124,31 @@ function draw(app) {
     </div>
     <div class="progress-wrap">
       <div class="progress"><i style="width:${progress}%"></i></div>
-      <div class="progress-label">第 ${st.index + 1} / ${st.items.length} 题 · 已作答 ${answered} 题</div>
+      <div class="progress-label">第 ${st.index + 1}/${st.items.length} · 已答 ${answered}</div>
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn sm" id="prevBtn" ${st.index === 0 ? "disabled" : ""}>上一题</button>
-      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">先结束</button>'}
+      ${st.index === st.items.length - 1 ? "" : '<button class="btn sm" id="submitEarly">结束</button>'}
       <button class="btn sm primary" id="nextBtn">${st.index === st.items.length - 1 ? "完成诊断" : "下一题"}</button>
     </div>
   </div>
 
   <div class="flow-rail compact" aria-label="诊断进度">
-    <span class="rail-step ${st.index < 4 ? "now" : "done"}"><span class="rail-no">01</span><span class="rail-name">第 1–4 题</span></span>
+    <span class="rail-step ${st.index < 4 ? "now" : "done"}"><span class="rail-no">01</span><span class="rail-name">1–4 题</span></span>
     <i class="rail-arrow" aria-hidden="true">→</i>
-    <span class="rail-step ${st.snapshot ? "done" : st.index >= 4 ? "now" : "todo"}"><span class="rail-no">02</span><span class="rail-name">第 4 题线索</span></span>
+    <span class="rail-step ${st.snapshot ? "done" : st.index >= 4 ? "now" : "todo"}"><span class="rail-no">02</span><span class="rail-name">线索</span></span>
     <i class="rail-arrow" aria-hidden="true">→</i>
-    <span class="rail-step ${st.index >= 4 && !st.submitted ? "now" : "todo"}"><span class="rail-no">03</span><span class="rail-name">第 5–10 题</span></span>
+    <span class="rail-step ${st.index >= 4 && !st.submitted ? "now" : "todo"}"><span class="rail-no">03</span><span class="rail-name">5–10 题</span></span>
     <i class="rail-arrow" aria-hidden="true">→</i>
     <span class="rail-step todo"><span class="rail-no">04</span><span class="rail-name">结果</span></span>
   </div>
 
-  ${st.index < 4 && !st.snapshot ? `<div class="exam-note"><span><b>按自己的节奏做。</b>答错不会中断，也不会影响后面的题。</span><span class="mono">第 4 题后 · 先给你一条线索</span></div>` : ""}
+  ${st.index < 4 && !st.snapshot ? `<div class="exam-note"><span><b>按自己的节奏。</b>答错不中断。</span><span class="mono">第 4 题后给线索</span></div>` : ""}
 
   <div class="qcard">
     <div class="qmeta">
       <span class="pill blue">${esc(item.micro_skill_name)}</span>
       <span class="pill">${esc(item.topic_name || item.official_skill)}</span>
-      <span class="pill">官方真题</span>
     </div>
     ${passageHtml(item.passage)}
     <div class="stem">${esc(item.stem)}</div>
@@ -166,7 +165,7 @@ function draw(app) {
         .join("")}
     </div>
     <div class="qfoot">
-      <span class="hintline">点选项作答；<span class="kbd">✕</span> 可以先划掉排除。按正常速度作答即可，过快的作答不会计入分析。</span>
+      <span class="hintline">点选项；<span class="kbd">✕</span> 划掉排除。过快作答不计入。</span>
     </div>
   </div>
 
@@ -181,13 +180,13 @@ function renderSnapshot(st) {
   if (!sigs.length) return "";
   return `
   <div class="feedback" aria-live="polite">
-    <h4>第 ${st.snapshot.answered} 题后 · 先给你一条线索</h4>
+    <h4>第 ${st.snapshot.answered} 题后 · 线索</h4>
     ${sigs
       .map(
         (s) => `<div class="sig"><strong style="font-size:13px">${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`
       )
       .join("")}
-    <p style="margin-top:6px;color:var(--muted);font-size:12px">这不是结论。做完后，我们会用同考点追问继续确认。</p>
+    <p style="margin-top:6px;color:var(--muted);font-size:12px">不单独下结论。</p>
   </div>`;
 }
 
@@ -232,11 +231,11 @@ function bind(app, st) {
     if (e.currentTarget.dataset.armed) return submitAll(app);
     e.currentTarget.dataset.armed = "1";
     e.currentTarget.textContent = "确认结束？";
-    app.toast("再点一次确认结束；作答不到一半，这次结果不会进入报告");
+    app.toast("再点一次确认；不到一半，不进报告");
   });
 
   document.querySelector("#nextBtn")?.addEventListener("click", () => {
-    if (!cur.selected) return app.toast("先选一个答案；不确定也可以先选一个，之后还能回来改。");
+    if (!cur.selected) return app.toast("先选一个；可以改。");
     commit(app, st, st.index);
     if (st.index === st.items.length - 1) return submitAll(app);
     enterItem(st, st.index + 1);

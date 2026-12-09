@@ -66,45 +66,44 @@ export async function render(app) {
   <div class="page-head">
     <h1>${esc(heading)}</h1>
     <p>${esc(fmtDate(report.started_at))} · ${s.total} 道题${
-      s.invalid ? ` · ${s.invalid} 题作答过短，未计入分析` : ""
+      s.invalid ? ` · ${s.invalid} 题过短，未计入` : ""
     }${
-      s.status === "invalid" ? ` · <span style="color:var(--accent)">这次结果不完整</span>` : ""
+      s.status === "invalid" ? ` · <span style="color:var(--accent)">不完整</span>` : ""
     }</p>
   </div>
 
-  <section class="report-lead" aria-label="这次诊断说明了什么">
+  <section class="report-lead" aria-label="这次说明什么">
     <div>
-      <span class="report-kicker">WHAT THIS MEANS / 这次诊断说明了什么</span>
       <p class="report-summary">${esc(summaryText)}</p>
-      <p class="report-boundary">这不是 SAT 分数，也不是能力标签。它只说明这 10 道题的情况；题量很少，先看方向，不用来推断整体水平。</p>
+      <p class="report-boundary">只说明这 10 道题，不推断整体水平。</p>
     </div>
     <aside class="report-parent">
-      <span class="label">IF YOU READ IT TOGETHER / 可以一起看</span>
+      <span class="label">给家长</span>
       <p>${esc(parentText)}</p>
       <p class="question">${esc(parentQuestion)}</p>
     </aside>
   </section>
 
   <div class="flow-rail" aria-label="诊断证据链">
-    <span class="rail-step done"><span class="rail-no">01</span><span class="rail-name">10 道题</span></span>
+    <span class="rail-step done"><span class="rail-no">01</span><span class="rail-name">10 题</span></span>
     <i class="rail-arrow" aria-hidden="true">→</i>
-    <span class="rail-step ${flow2}"><span class="rail-no">02</span><span class="rail-name">错题追问</span></span>
+    <span class="rail-step ${flow2}"><span class="rail-no">02</span><span class="rail-name">追问</span></span>
     <i class="rail-arrow" aria-hidden="true">→</i>
-    <span class="rail-step ${flow3}"><span class="rail-no">03</span><span class="rail-name">你 + 老师确认</span></span>
+    <span class="rail-step ${flow3}"><span class="rail-no">03</span><span class="rail-name">确认</span></span>
     <i class="rail-arrow" aria-hidden="true">→</i>
-    <span class="rail-step ${flow4}"><span class="rail-no">04</span><span class="rail-name">报告 + 练法</span></span>
+    <span class="rail-step ${flow4}"><span class="rail-no">04</span><span class="rail-name">报告</span></span>
   </div>
 
   <div class="grid c3" style="margin-bottom:18px">
-    <div class="stat"><div class="k">值得再看</div><div class="v">${wrongTotal}</div><div class="n">这 10 道里做错的题；不是能力判断</div></div>
-    <div class="stat"><div class="k">已有线索</div><div class="v">${attrs.length}</div><div class="n">完成追问的题；只是线索，不是结论</div></div>
-    <div class="stat"><div class="k">已确认卡点</div><div class="v">${locked.length}</div><div class="n">你的说法 + 老师确认后，才会写成结论</div></div>
+    <div class="stat"><div class="k">值得再看</div><div class="v">${wrongTotal}</div><div class="n">做错的题</div></div>
+    <div class="stat"><div class="k">已有线索</div><div class="v">${attrs.length}</div><div class="n">完成追问</div></div>
+    <div class="stat"><div class="k">已确认卡点</div><div class="v">${locked.length}</div><div class="n">双签确认</div></div>
   </div>
 
   ${s.status === "invalid"
-      ? `<div class="card" style="margin-bottom:18px;border-color:var(--line);background:transparent"><strong style="color:var(--accent)">这次结果还不完整</strong><p class="text-block">${esc(
+      ? `<div class="card" style="margin-bottom:18px;border-color:var(--line);background:transparent"><strong style="color:var(--accent)">这次不完整</strong><p class="text-block">${esc(
           s.invalid_reason || "作答不到一半"
-        )}。这次结果不会进入报告；你仍然可以看每题解析，下次完整做一遍再来看卡点。</p></div>`
+        )}。可以看解析，下次完整做。</p></div>`
       : ""}
 
   ${unreviewed > 0 ? reportGate(app, unreviewed, attrs.length) : ""}
@@ -112,7 +111,6 @@ export async function render(app) {
   <section class="card layer-1 report-table">
     <div class="card-head">
       <h3>这组题的表现</h3>
-      <span class="sub">按具体考点，看这组题里做对了几道、用了多久</span>
     </div>
     ${layer1Rows.length
       ? `<div class="tbl-scroll"><table class="table table-fixed">
@@ -132,15 +130,14 @@ export async function render(app) {
         })
         .join("")}
       </tbody></table></div>
-      <div class="split-note">这里只说明这 10 道题的情况，不是 SAT 分数预测。题量少，比例只用来找方向，不用来判断整体水平。</div>`
-      : `<div class="empty">没有计入分析的作答记录。</div>`}
+      <div class="split-note">只找方向，不判断整体水平。</div>`
+      : `<div class="empty">暂无计入分析的作答。</div>`}
   </section>
 
   ${hasClues && unreviewed === 0 ? `
   <section class="card layer-2" style="margin-top:18px">
     <div class="card-head">
-      <h3>错题更像卡在哪一步</h3>
-      <span class="sub">只看追问过的错题；做对题不参与判断</span>
+      <h3>错在哪一步</h3>
     </div>
     <div class="bar-list">
       ${bucketKeys
@@ -153,32 +150,22 @@ export async function render(app) {
         })
         .join("")}
     </div>
-    <div class="split-note">这些不是分数，也不是给你贴标签，只是说明错题更可能卡在哪一步。${
-      pending.length ? `${pending.length} 处还需要你和老师确认，确认前不作为最终结论。` : "这些线索都已经过你和老师确认。"
+    <div class="split-note">只是线索，不是标签。${
+      pending.length ? `${pending.length} 处待确认。` : "都已确认。"
     }</div>
   </section>
 
   <section class="card" style="margin-top:18px">
     <div class="card-head">
-      <h3>下一步怎么练</h3>
-      <span class="sub">不同卡点，给不同的练法</span>
+      <h3>下一步练什么</h3>
     </div>
     ${attrs.map((a) => attrRow(a, plans)).join("")}
   </section>` : unreviewed === 0 ? `
   <section class="card" style="margin-top:18px">
-    <div class="card-head"><h3>这次没有需要追问的错题</h3></div>
-    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这 10 道题的表现已经写在上面。没有线索，就不硬造结论；下次可以换一组题再看。</p>
+    <div class="card-head"><h3>没有需要追问的错题</h3></div>
+    <p style="color:var(--ink-2);font-size:13.5px;margin:0">不硬造结论，下次可换一组题。</p>
   </section>` : ""}
-
-  <div class="qfoot" style="margin-top:22px">
-    <span class="hintline">${
-      unreviewed > 0
-        ? `还有 ${unreviewed} 道错题没做追问，练法先不展开。`
-        : hasClues
-        ? "老师确认后，这份报告才会成为最终结论。"
-        : "这次没有需要确认的卡点。"
-    }</span>
-  </div>`;
+  `;
 
   app.root.querySelectorAll("[data-plan]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -206,59 +193,54 @@ export async function render(app) {
 function reportGate(app, unreviewed, clueCount) {
   return `
   <section class="report-gate" aria-label="报告还没收齐">
-    <span class="report-kicker">REPORT NOT COMPLETE / 还差一步</span>
+    <span class="report-kicker">还差一步</span>
     <div class="report-gate-row">
       <div>
-        <h3>还有 ${unreviewed} 道错题没做追问</h3>
-        <p>${clueCount
-          ? `现在能看到 ${clueCount} 处线索，但还不能判断错题更像卡在词、句子，还是规则。`
-          : "现在还没有可用的追问线索，报告只能说明这组题的表现。"}补完追问，报告才会写出下一步练法。</p>
+        <h3>还差 ${unreviewed} 道追问</h3>
+        <p>${clueCount ? `${clueCount} 处线索；` : ""}补完才写练法。</p>
       </div>
-      ${app.state.result ? `<a class="btn sm primary" href="#/result">回到结果页继续 →</a>` : ""}
+      ${app.state.result ? `<a class="btn sm primary" href="#/result">回结果页</a>` : ""}
     </div>
   </section>`;
 }
 
 function buildSummaryText(s, locked, pending, topNames, attrs, unreviewed, wrongTotal) {
   if (s.status === "invalid") {
-    return "这次作答没有达到一半，先不把它当结论。你可以看每题解析，下次完整做完，再来找卡点。";
+    return "作答不到一半；先看解析，下次完整做。";
   }
   if (wrongTotal === 0) {
-    return `这 10 道题里没有出现需要追问的错题。这次只说明这组题的表现，不据此推断你的整体水平。`;
+    return "10 道都做对，没有需要追问的错题。";
   }
   if (unreviewed > 0) {
-    const clue = attrs.length
-      ? `其中 ${attrs.length} 道已经追问，能看到 ${attrs.length} 处线索`
-      : "现在还没有做追问，暂时看不到卡点线索";
-    return `这 10 道题里，${wrongTotal} 道值得再看；${clue}。先补齐剩下的 ${unreviewed} 道，再看卡在哪一步。`;
+    return `${wrongTotal} 道值得再看${attrs.length ? `；${attrs.length} 道有线索` : ""}。补齐 ${unreviewed} 道追问，再看结论。`;
   }
   const confirm = locked.length
-    ? `其中 ${locked.length} 处已经由你和老师确认${pending.length ? `，还有 ${pending.length} 处待确认` : ""}。`
-    : `这些还只是线索，${pending.length || attrs.length} 处等确认。`;
-  return `这 10 道题里，${wrongTotal} 道值得再看；错题线索集中在${topNames || "少数几处"}。${confirm}`;
+    ? `${locked.length} 处已确认${pending.length ? `，${pending.length} 处待确认` : ""}。`
+    : `${pending.length || attrs.length} 处待确认。`;
+  return `${wrongTotal} 道值得再看；线索集中在${topNames || "少数几处"}。${confirm}`;
 }
 
 function buildParentText(s, topNames, attrs, unreviewed, wrongTotal) {
   if (s.status === "invalid") {
-    return "这次作答没有达到一半，先不把它当结论。可以看解析，下次完整做一遍，再一起看卡点。";
+    return "这次没做完，先看解析。";
   }
   if (wrongTotal === 0) {
-    return "这 10 道题没有出现需要追问的错题。可以把它当作一次稳定性检查，不要用它推断 SAT 分数。";
+    return "没有需要追问的错题。";
   }
   if (unreviewed > 0) {
-    return `还有 ${unreviewed} 道错题没做追问，现在只看得到一部分线索。先补齐，再一起判断孩子卡在哪一步，别急着下结论。`;
+    return `还有 ${unreviewed} 道追问没做，先别下结论。`;
   }
   if (!attrs.length) {
-    return "这次还没有形成可用的卡点线索，先不急着给孩子下判断。";
+    return "这次还没有可用线索。";
   }
-  return `如果只看这 10 道题，孩子更像是在${topNames || "少数几处"}上卡住；这不能说明整体语法水平，先按报告里的顺序看。`;
+  return `只看这 10 道题，更像卡在${topNames || "少数几处"}；先按报告顺序看。`;
 }
 
 function buildParentQuestion(attrs, unreviewed, wrongTotal) {
-  if (unreviewed > 0) return "可以问孩子：这道题你当时是词不认识，还是句子没拆开？";
-  if (wrongTotal === 0) return "可以问孩子：这 10 道里，有没有哪一道是靠排除或猜出来的？";
-  if (attrs.length) return "可以问孩子：这道题你当时是先卡在词，还是没看出两句之间的关系？";
-  return "可以问孩子：这次做题时，哪一道最让他犹豫？";
+  if (unreviewed > 0) return "问孩子：当时是词不认识，还是句子没拆开？";
+  if (wrongTotal === 0) return "问孩子：有哪道是靠排除或猜的？";
+  if (attrs.length) return "问孩子：当时先卡在词，还是句间关系？";
+  return "问孩子：哪道最犹豫？";
 }
 
 function bucketNote(key) {
@@ -276,12 +258,10 @@ function fmtDate(iso) {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(
-    d.getHours()
-  ).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-const SELF_TEXT = { A: "有几个词不确定", B: "句子没拆开", C: "规则还没掌握", D: "句间关系读偏" };
+const SELF_TEXT = { A: "词不确定", B: "句子没拆开", C: "规则没掌握", D: "句间关系读偏" };
 
 function attrRow(a, plans) {
   const b = pathBucket(a.locked ? a.final_label || a.hypothesis : a.hypothesis);
@@ -298,8 +278,8 @@ function attrRow(a, plans) {
   const status = a.locked
     ? badge("ok", "已确认")
     : a.self_check_choice
-    ? badge("warn", "等老师看")
-    : badge("invalid", "等你说说当时怎么想");
+    ? badge("warn", "等老师")
+    : badge("invalid", "等你说");
 
   return `
   <div class="attrbox ${a.locked ? "locked" : "pending"}" style="margin-bottom:14px">
@@ -309,16 +289,16 @@ function attrRow(a, plans) {
         <span class="sub">${esc(a.mother ? a.mother.micro_skill_name : "")} · 原题</span>
       </div>
       <div class="attr-actions">${status}
-        <button class="btn sm ${plan ? "" : "primary"}" data-plan="${esc(a.id)}">${plan ? (open ? "收起练法" : "查看练法") : "看看怎么练"}</button>
+        <button class="btn sm ${plan ? "" : "primary"}" data-plan="${esc(a.id)}">${plan ? (open ? "收起" : "查看") : "看练法"}</button>
       </div>
     </div>
     <div class="evidence">
-      <span>线索：原题答错 → 追问${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "仍错" : "未作答"}</span>
-      <span>你的说法：${a.self_check_choice ? esc(SELF_TEXT[a.self_check_choice] || a.self_check_choice) : "—"}</span>
-      <span>老师追问：${a.teacher_note ? esc(a.teacher_note) : "—"}</span>
+      <span>线索：原题错 → 追问${a.variant_is_correct === 1 ? "做对" : a.variant_is_correct === 0 ? "仍错" : "未作答"}</span>
+      <span>说法：${a.self_check_choice ? esc(SELF_TEXT[a.self_check_choice] || a.self_check_choice) : "—"}</span>
+      <span>老师：${a.teacher_note ? esc(a.teacher_note) : "—"}</span>
     </div>
     ${plan && !open ? `<div class="plan-brief">可展开看：${planBrief}</div>` : ""}
-    ${!a.locked ? `<div class="lock">${a.reconcile_status === "conflict" ? "你的说法和作答线索不一致，等老师追问后确认。" : "还需要你的说法 + 老师确认，才会写成最终结论。"}</div>` : ""}
+    ${!a.locked ? `<div class="lock">${a.reconcile_status === "conflict" ? "说法和线索不一致，等老师。" : "等你说法 + 老师确认。"}</div>` : ""}
     ${open && plan ? renderPlan(plan) : ""}
   </div>`;
 }
@@ -329,7 +309,7 @@ function renderPlan(plan) {
   const items = steps.filter((s) => s.kind === "item");
   return `
   <div class="plan">
-    <div class="plan-title">${plan.path_type === "core_rule" ? "如果规则没掌握：先把规则补上，再做同类题" : "如果是词句卡住：先用简单题过渡，再回到原难度"}</div>
+    <div class="plan-title">${plan.path_type === "core_rule" ? "规则没掌握：先补规则，再做同类题" : "词句卡住：先过渡，再回原难度"}</div>
     ${plan.note ? `<p style="color:var(--accent);font-size:12.5px;margin:0 0 10px">${esc(plan.note)}</p>` : ""}
     ${cards
       .map(
@@ -345,6 +325,6 @@ function renderPlan(plan) {
       </div>`
       )
       .join("")}
-    <div class="split-note" style="margin-top:10px">这些题你之前没做过。这次只做诊断，练法先按顺序列在这里；练习作答暂未开放。</div>
+    <div class="split-note" style="margin-top:10px">这些题都没做过；练习暂未开放。</div>
   </div>`;
 }

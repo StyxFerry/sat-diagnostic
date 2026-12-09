@@ -1,5 +1,5 @@
 /** review.js —— 看错因：先做同考点追问，再看原题解析，最后写下自己的说法 */
-import { esc, passageHtml, fmtSec, badge } from "../ui.js";
+import { esc, passageHtml, badge } from "../ui.js";
 
 const store = {};
 
@@ -46,7 +46,7 @@ export async function render(app) {
 
 function shell(app, r, idx, x, local, override, total) {
   const prevBtn = `<button class="btn sm" id="prevR" ${idx === 0 ? "disabled" : ""}>← 上一题</button>`;
-  const nextLabel = idx === total - 1 ? "查看我的报告 →" : "下一题 →";
+  const nextLabel = idx === total - 1 ? "看报告 →" : "下一题 →";
   const answered = local.probeResult;
   const unavailable = local.probe && local.probe.unavailable;
   const nextReady = !x.probe_required || !!answered || !!unavailable;
@@ -54,13 +54,13 @@ function shell(app, r, idx, x, local, override, total) {
 
   return `
   <div class="page-head" style="margin-bottom:18px">
-    <h1 style="font-size:24px">看看卡在哪里 · 第 ${idx + 1} / ${total} 题</h1>
+    <h1 style="font-size:24px">看看卡点 · ${idx + 1}/${total}</h1>
     <p>${
       x.probe_required
-        ? "先做一道更简单的同考点题，再看原题解析；不用跳出去。"
+        ? "先做同考点简单题，再看解析。"
         : x.is_valid
-        ? "这道题做对了，不需要追问。"
-        : "这道题作答过短，可以看解析。"
+        ? "这道做对了，不用追问。"
+        : "作答太短，可以直接看解析。"
     }</p>
   </div>
 
@@ -82,7 +82,7 @@ function shell(app, r, idx, x, local, override, total) {
       <span class="pill blue">${esc(x.item.micro_skill_name)}</span>
       <span class="pill">${esc(x.item.topic_name || "Reading & Writing")}</span>
       ${x.is_valid ? (x.is_correct ? badge("ok", "答对") : badge("bad", "答错")) : badge("invalid", "没计入")}
-      ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "这次也值得回看") : ""}
+      ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "也值得回看") : ""}
     </div>
     ${passageHtml(x.item.passage)}
     <div class="stem">${esc(x.item.stem)}</div>
@@ -103,9 +103,7 @@ function shell(app, r, idx, x, local, override, total) {
         })
         .join("")}
     </div>
-    <div class="qfoot">
-      <span class="hintline">这道题用时 ${fmtSec(x.elapsed_ms)} 秒</span>
-    </div>
+
   </div>
 
   ${!x.is_valid ? invalidBlock(x) : ""}
@@ -113,7 +111,7 @@ function shell(app, r, idx, x, local, override, total) {
   ${x.is_valid && !x.is_correct ? probeBlock(x, local) : ""}
   ${
     x.probe_required && !revealExplain
-      ? `<div class="explain-locked"><b>解析先放在这里。</b> 做完上面那道追问，再展开原题解析——先看答案会影响判断。</div>`
+      ? `<div class="explain-locked">做完追问，再看解析。</div>`
       : revealExplain
       ? explainBlock(x)
       : ""
@@ -125,12 +123,12 @@ function shell(app, r, idx, x, local, override, total) {
 
 function reviewFlow(answered, selfSaved) {
   const steps = [
-    ["01", "原题答错", "done"],
-    ["02", "同考点追问", answered ? "done" : "now"],
-    ["03", "追问线索", answered ? "done" : "todo"],
-    ["04", "原题解析", answered ? "done" : "todo"],
-    ["05", "你的说法", selfSaved ? "done" : answered ? "now" : "todo"],
-    ["06", "老师确认", selfSaved ? "now" : "todo"],
+    ["01", "原题", "done"],
+    ["02", "追问", answered ? "done" : "now"],
+    ["03", "线索", answered ? "done" : "todo"],
+    ["04", "解析", answered ? "done" : "todo"],
+    ["05", "说法", selfSaved ? "done" : answered ? "now" : "todo"],
+    ["06", "确认", selfSaved ? "now" : "todo"],
   ];
   return `
   <div class="flow-rail review-rail" aria-label="本题复核流程">
@@ -147,38 +145,22 @@ function reviewFlow(answered, selfSaved) {
 function explainBlock(x) {
   return `
   <div class="explain">
-    <h4>为什么正确答案是 ${x.item.correct_label}</h4>
+    <h4>解析</h4>
     <div class="row"><span class="lab" style="color:var(--ink)">✓</span><span>${esc(x.item.rationale)}</span></div>
-    ${
-      Object.keys(x.item.distractor_notes || {}).length
-        ? `<h4 style="margin-top:14px">其他选项为什么不对</h4>` +
-          Object.entries(x.item.distractor_notes)
-            .sort()
-            .map(
-              ([lab, note]) => `<div class="row"><span class="lab" style="color:var(--accent)">${lab}</span><span>${esc(note)}</span></div>`
-            )
-            .join("")
-        : ""
-    }
-    <div class="row" style="color:var(--muted);font-size:12px"><span class="lab">i</span><span>官方解析原文（节选）：${esc(
-      (x.item.official_note || "").slice(0, 180)
-    )}…</span></div>
   </div>`;
 }
 
 function invalidBlock(x) {
   return `
   <div class="card" style="margin-top:18px;background:transparent">
-    <div class="card-head"><h3>这道题没有计入分析</h3>${badge("invalid", "没计入")}</div>
-    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这道题作答太快，没算进这次分析。你仍然可以看解析；它不会进入这次报告。</p>
+    <div class="card-head"><h3>没计入分析</h3>${badge("invalid", "没计入")}</div>
   </div>`;
 }
 
 function correctBlock() {
   return `
   <div class="card" style="margin-top:18px;background:transparent">
-    <div class="card-head"><h3>这道题做对了</h3>${badge("ok", "不需要追问")}</div>
-    <p style="color:var(--ink-2);font-size:13.5px;margin:0">这道题不需要追问。做对也可能是排除或猜出来的，所以整组题还会一起看。</p>
+    <div class="card-head"><h3>做对了</h3>${badge("ok", "不追问")}</div>
   </div>`;
 }
 
@@ -186,7 +168,7 @@ function probeBlock(x, local) {
   const p = local.probe;
   if (!p) return "";
   if (p.unavailable) {
-    return `<div class="card" style="margin-top:18px"><h3>这次找不到合适的追问</h3><p style="color:var(--muted);font-size:13.5px">这个考点的题你已经做过，或暂时没有可用的新题。原题解析在下面。</p></div>`;
+    return `<div class="card" style="margin-top:18px"><h3>没有可用的新题</h3><p style="color:var(--muted);font-size:13.5px">先看解析。</p></div>`;
   }
 
   const v = p.variant;
@@ -207,15 +189,12 @@ function probeBlock(x, local) {
   return `
   <div class="card" style="margin-top:18px;border-color:var(--line);background:transparent">
     <div class="card-head">
-      <h3>换一道更简单的同考点题</h3>
-      <span class="sub">官方真题 · 同考点、词汇更简单</span>
+      <h3>换一道简单题</h3>
+      <span class="sub">同考点、更简单</span>
     </div>
     <div class="qmeta">
       <span class="pill blue">${esc(v.micro_skill_name)}</span>
       <span class="pill">${esc(v.topic_name || "Reading & Writing")}</span>
-    </div>
-    <div style="font-size:12.5px;color:var(--muted);border-left:2px solid var(--accent);padding:10px 0 10px 12px;margin-bottom:16px">
-      这道题和原题考同一个点，但词汇更简单、句子更短。先做，不要先看解析。
     </div>
     ${passageHtml(v.passage)}
     <div class="stem">${esc(v.stem)}</div>
@@ -224,13 +203,13 @@ function probeBlock(x, local) {
       answered
         ? `
       <div class="attrbox" style="margin-top:16px;border-left-color:var(--accent)">
-        <h4>这只是线索，不是结论</h4>
+        <h4>线索</h4>
         <p>${answered.is_correct
-          ? "原题错了，但更简单的同考点题做对了，可能卡在词或句子，而不是规则本身。"
-          : "原题错了，更简单的同考点题也没做对，可能规则还没掌握。"}</p>
-        <div class="lock">你的说法 + 老师确认，才会成为最终卡点。</div>
+          ? "简单题做对了，可能卡在词或句子。"
+          : "简单题也没做对，可能规则还没掌握。"}</p>
+        <div class="lock">你和老师确认后才成立。</div>
       </div>`
-        : `<div style="margin-top:14px;font-size:12.5px;color:var(--muted)">直接作答即可，不需要先看解析。作答时间同样会被记录。</div>`
+        : ""
     }
   </div>`;
 }
@@ -251,8 +230,8 @@ function selfCheckBlock(x, local, answered) {
         .join("")}
     </div>
     <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <button class="btn sm primary" id="saveSelf" ${local.selfChoice ? "" : "disabled"}>保存我的说法</button>
-      <span class="hintline">${local.selfStatus || "老师会在教师端看到你的说法"}</span>
+      <button class="btn sm primary" id="saveSelf" ${local.selfChoice ? "" : "disabled"}>保存</button>
+      <span class="hintline">${local.selfStatus || "老师会看到"}</span>
     </div>
   </div>`;
 }
@@ -309,11 +288,8 @@ function bind(app, r, idx, x, local) {
         choice: local.selfChoice,
         text: "",
       });
-      local.selfStatus =
-        res.status === "conflict"
-          ? "你的说法和作答线索不一致，已留给老师确认"
-          : "已保存，等老师确认";
-      app.toast("说法已保存，等老师确认");
+      local.selfStatus = res.status === "conflict" ? "说法和线索不一致，等老师确认" : "已保存，等老师确认";
+      app.toast("已保存，等老师确认");
       render(app);
     } catch (err) {
       app.toast(err.message);

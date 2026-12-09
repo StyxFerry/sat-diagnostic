@@ -13,13 +13,13 @@ export async function render(app) {
   app.root.innerHTML = `
   <div class="page-head">
     <h1>教师追问台</h1>
-    <p>这里只处理待确认的线索。学生说法 + 你的追问都齐了，才会确认卡点。</p>
+    <p>学生说法 + 你的追问，齐了才确认。</p>
   </div>
 
   <div class="grid c3" style="margin-bottom:18px">
-    <div class="stat"><div class="k">等你判断</div><div class="v">${rows.length - locked}</div><div class="n">其中 ${waiting} 条已收到学生说法，等你一句话</div></div>
-    <div class="stat"><div class="k">线索有冲突</div><div class="v">${conflicts}</div><div class="n">学生说法和作答线索不一致，需要你追问</div></div>
-    <div class="stat"><div class="k">已确认</div><div class="v">${locked}</div><div class="n">学生说法 + 你的追问都齐了</div></div>
+    <div class="stat"><div class="k">等你判断</div><div class="v">${rows.length - locked}</div><div class="n">${waiting} 条有学生说法</div></div>
+    <div class="stat"><div class="k">线索有冲突</div><div class="v">${conflicts}</div><div class="n">说法和线索不一致</div></div>
+    <div class="stat"><div class="k">已确认</div><div class="v">${locked}</div><div class="n">双签齐了</div></div>
   </div>
 
   ${
@@ -36,7 +36,7 @@ export async function render(app) {
         <h3>${esc(who)} · ${esc(a.skill_name)}</h3>
         <div style="display:flex;gap:8px">${a.locked ? badge("ok", "已确认") : badge("warn", "等你判断")} ${badge(
               "blue",
-              a.trigger_reason === "high_accuracy_slip" ? "少数错题也回看" : "常规追问"
+              a.trigger_reason === "high_accuracy_slip" ? "少数错题" : "常规追问"
             )}</div>
       </div>
       <div class="evidence">
@@ -57,12 +57,12 @@ export async function render(app) {
         }</span>
       </div>
       <div style="margin-top:12px">
-        <textarea class="input" data-note="${esc(a.id)}" rows="2" placeholder="写下你的追问结论，例如「能拆句子，但把 however 当成因果」">${esc(
+        <textarea class="input" data-note="${esc(a.id)}" rows="2" placeholder="写下追问结论">${esc(
               a.teacher_note || ""
             )}</textarea>
         <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
           <select class="input" data-label="${esc(a.id)}" style="max-width:220px">
-            <option value="">按线索一致性自动判断</option>
+            <option value="">按一致性判断</option>
             <option value="词汇卡壳">判断：词义或词性卡住</option>
             <option value="句法断层">判断：长句拆不开</option>
             <option value="核心规则不会">判断：规则还没掌握</option>
@@ -75,7 +75,7 @@ export async function render(app) {
     </section>`;
           })
           .join("")
-      : `<div class="empty">还没有卡点记录。学生做完诊断后，在结果页对错题做完追问，这里才会出现待确认的线索。</div>`
+      : `<div class="empty">做完追问后，这里才会出现线索。</div>`
   }`;
 
   app.root.querySelectorAll("[data-save]").forEach((btn) => {
@@ -83,12 +83,12 @@ export async function render(app) {
       const id = btn.dataset.save;
       const note = app.root.querySelector(`[data-note="${id}"]`).value.trim();
       const final_label = app.root.querySelector(`[data-label="${id}"]`).value || null;
-      if (!note) return app.toast("先写一句追问结论，不能只点确认");
+      if (!note) return app.toast("先写一句结论");
       btn.disabled = true;
       try {
         const res = await app.api.post(`/api/attributions/${id}/teacher-note`, { note, final_label });
         const a = res.attribution;
-        app.toast(a.locked ? "已确认卡点" : "已保存，但学生还缺说法，暂时不能确认");
+        app.toast(a.locked ? "已确认" : "已保存，学生还缺说法");
         render(app);
       } catch (err) {
         app.toast(err.message);
