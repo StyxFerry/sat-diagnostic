@@ -180,7 +180,7 @@ function renderSnapshot(st) {
         (s) => `<div class="sig"><strong style="font-size:13px">${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`
       )
       .join("")}
-    <p style="margin-top:6px;color:#8a6d3b;font-size:12px">这只是行为信号，不是结论。全部做完后进入错题复核，用变体题把它拆开。</p>
+    <p style="margin-top:6px;color:var(--muted);font-size:12px">这只是行为信号，不是结论。全部做完后进入错题复核，用变体题把它拆开。</p>
   </div>`;
 }
 

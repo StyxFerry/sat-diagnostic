@@ -36,7 +36,7 @@ export async function render(app) {
   <div class="grid c3" style="margin-bottom:18px">
     <div class="stat">
       <div class="k">有效作答</div>
-      <div class="v">${valid.length}<span style="font-size:14px;color:#71767f"> / ${r.review.length}</span></div>
+      <div class="v">${valid.length}<span style="font-size:14px;color:var(--muted)"> / ${r.review.length}</span></div>
       <div class="n">${invalidSession ? "提前交卷：作答不足一半" : invalidCount ? `${invalidCount} 题因秒选被判无效` : "无秒选样本"}</div>
     </div>
     <div class="stat">

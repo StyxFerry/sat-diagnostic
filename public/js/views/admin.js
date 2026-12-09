@@ -71,9 +71,9 @@ export async function render(app) {
       <span class="sub">静态层对齐官方，动态层为诊断派生</span>
     </div>
     <div class="grid c3">
-      <div><div class="k" style="color:#71767f;font-size:12px">官方 Reading &amp; Writing 领域</div><div style="font-size:22px;font-weight:600;margin-top:4px">4</div><div class="n">Information and Ideas / Craft and Structure / Expression of Ideas / Standard English Conventions</div></div>
-      <div><div class="k" style="color:#71767f;font-size:12px">诊断派生主题 / 微技能</div><div style="font-size:22px;font-weight:600;margin-top:4px">8 / ${totalSkills}</div><div class="n">其中 ${activeSkills} 个微技能有真题样本</div></div>
-      <div><div class="k" style="color:#71767f;font-size:12px">母题池覆盖</div><div style="font-size:22px;font-weight:600;margin-top:4px">6 / 8</div><div class="n">10 个考点族有母题；T5/T6 样本不足未设母题</div></div>
+      <div><div class="k" style="color:var(--muted);font-size:12px">官方 Reading &amp; Writing 领域</div><div style="font-size:22px;font-weight:600;margin-top:4px">4</div><div class="n">Information and Ideas / Craft and Structure / Expression of Ideas / Standard English Conventions</div></div>
+      <div><div class="k" style="color:var(--muted);font-size:12px">诊断派生主题 / 微技能</div><div style="font-size:22px;font-weight:600;margin-top:4px">8 / ${totalSkills}</div><div class="n">其中 ${activeSkills} 个微技能有真题样本</div></div>
+      <div><div class="k" style="color:var(--muted);font-size:12px">母题池覆盖</div><div style="font-size:22px;font-weight:600;margin-top:4px">6 / 8</div><div class="n">10 个考点族有母题；T5/T6 样本不足未设母题</div></div>
     </div>
     <div class="split-note">注意：College Board 官方 R&amp;W 只有 4 个 domain，并不存在官方「8 主题 32 技能」。这里的 8×32 是本原型为诊断拆分出的<b>派生层</b>，每题同时保留 official_domain / official_skill 字段，可随时回到官方口径。</div>
   </section>
@@ -92,8 +92,8 @@ export async function render(app) {
             (t) => `<tr>
           <td><strong>${esc(t.name)}</strong></td>
           <td>${t.rows}</td>
-          <td style="color:#5b6068;font-size:12.5px;line-height:1.7">${t.columns
-              .map((col) => `${esc(col.name)}<span style="color:#b9bec6"> ${esc(col.type || "")}</span>`)
+          <td style="color:var(--muted);font-size:12.5px;line-height:1.7">${t.columns
+              .map((col) => `${esc(col.name)}<span style="color:var(--faint)"> ${esc(col.type || "")}</span>`)
               .join(" · ")}</td>
         </tr>`
           )

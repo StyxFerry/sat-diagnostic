@@ -51,18 +51,18 @@ export async function render(app) {
   <div class="page-head">
     <h1>${esc(report.student.name)} 的能力画像</h1>
     <p>${esc(fmtDate(report.started_at))} 开测 · 有效作答 ${s.valid}/${s.total} 题 · 平均 ${s.avg_seconds ?? "—"} 秒/题${
-      s.status === "invalid" ? ` · <span style="color:#b91c1c">样本无效：${esc(s.invalid_reason || "")}</span>` : ""
+      s.status === "invalid" ? ` · <span style="color:var(--accent)">样本无效：${esc(s.invalid_reason || "")}</span>` : ""
     }</p>
   </div>
 
   <div class="grid c3" style="margin-bottom:18px">
     <div class="stat"><div class="k">有效正确率</div><div class="v">${pct(s.accuracy)}</div><div class="n">${s.correct} / ${s.valid} 题</div></div>
-    <div class="stat"><div class="k">已锁定归因</div><div class="v">${locked.length}<span style="font-size:14px;color:#71767f"> / ${attrs.length}</span></div><div class="n">需学生自述 + 教师追问双签</div></div>
+    <div class="stat"><div class="k">已锁定归因</div><div class="v">${locked.length}<span style="font-size:14px;color:var(--muted)"> / ${attrs.length}</span></div><div class="n">需学生自述 + 教师追问双签</div></div>
     <div class="stat"><div class="k">无效样本</div><div class="v">${s.invalid}</div><div class="n">秒选不入档、不参与归因</div></div>
   </div>
 
   ${s.status === "invalid"
-      ? `<div class="card" style="margin-bottom:18px;border-color:#f3d6d6;background:#fffafa"><strong style="color:#b91c1c">本次样本无效</strong><p style="font-size:13.5px;color:#3d424a;margin:6px 0 0">${esc(
+      ? `<div class="card" style="margin-bottom:18px;border-color:var(--line);background:transparent"><strong style="color:var(--accent)">本次样本无效</strong><p style="font-size:13.5px;color:var(--ink-2);margin:6px 0 0">${esc(
           s.invalid_reason || "作答不足一半"
         )}。无效样本不生成学习计划，也不写入正式历史档案——这是防止「提前交卷」污染诊断。</p></div>`
       : ""}
@@ -82,7 +82,7 @@ export async function render(app) {
           const sk = skillMap[row.micro_skill];
           return `<tr>
             <td><span class="badge blue">${esc(row.topic_id)}</span> ${esc(t ? t.name : row.topic_id)}</td>
-            <td>${esc(sk ? sk.name : row.micro_skill)}<span class="sub" style="display:block;color:#9aa0a6;font-size:11.5px">${esc(
+            <td>${esc(sk ? sk.name : row.micro_skill)}<span class="sub" style="display:block;color:var(--muted);font-size:11.5px">${esc(
             row.micro_skill
           )}</span></td>
             <td>${row.correct} / ${row.attempts}</td>
@@ -113,7 +113,7 @@ export async function render(app) {
             return `<div class="bar-row"><span class="bl" style="width:170px">${esc(meta.name)}</span>
               <div class="bar-track"><i class="b2" style="width:${Math.round((n / attrs.length) * 100)}%"></i></div>
               <span>${n} 处 · ${Math.round((n / attrs.length) * 100)}%</span>
-              <span class="hintline" style="width:auto;color:#9aa0a6">${esc(meta.note)}</span></div>`;
+              <span class="hintline" style="width:auto;color:var(--muted)">${esc(meta.note)}</span></div>`;
           })
           .join("")}
       </div>
@@ -219,7 +219,7 @@ function renderPlan(plan) {
   return `
   <div class="plan">
     <div class="plan-title">${plan.path_type === "core_rule" ? "路径 A · 规则拆解 → 同考点新题" : "路径 B · 降维过渡 → 原难度平行新题"}</div>
-    ${plan.note ? `<p style="color:#b45309;font-size:12.5px;margin:0 0 10px">${esc(plan.note)}</p>` : ""}
+    ${plan.note ? `<p style="color:var(--accent);font-size:12.5px;margin:0 0 10px">${esc(plan.note)}</p>` : ""}
     ${cards
       .map(
         (c) => `<div class="rule-card"><strong>${esc(c.title)}</strong><p>${esc(c.text)}</p></div>`
