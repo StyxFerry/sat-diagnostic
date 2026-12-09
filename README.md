@@ -39,7 +39,7 @@
 | --- | --- | --- |
 | `topics` | 诊断派生层的 8 个主题 | `id`(T1–T8)、`name`、`official_domain`、`official_skill`、`sort` |
 | `micro_skills` | 32 个微技能（SubTopic） | `id`(1.1–8.2)、`topic_id`、`name`、`active` |
-| `items` | 45 道官方真题 | `id`(PT10-M1-Q20…)、`skill_group`(SG1–SG10)、`micro_skill`、`topic_id`、`tier`(mother/easy/parallel)、`passage`、`stem`、`options_json`、`correct_label`、`lexical_load`(1–5)、`syntactic_complexity`(1–5)、`rationale`、`distractor_notes_json`、`official_note`、`source_test`、`source_locator`、`source_pdf`、`answer_pdf` |
+| `items` | 80 道官方真题 | `id`(PT10-M1-Q20…)、`skill_group`(SG1–SG10)、`micro_skill`、`topic_id`、`tier`(mother/easy/parallel)、`passage`、`stem`、`options_json`、`correct_label`（正确选项标签）、`lexical_load`(1–5)、`syntactic_complexity`(1–5)、`rationale`、`distractor_notes_json`、`official_note`、`source_test`、`source_locator`、`source_pdf`、`answer_pdf` |
 
 > 每个题目都携带 `source_test / source_locator / source_pdf / answer_pdf` 四个溯源字段，后台可直接点回 College Board 官方 PDF。
 
@@ -134,7 +134,8 @@ score = 0.45 * 考点一致度 + 0.30 * 负荷降幅 + 0.15 * 题型偏好 + 0.1
 
 - 核心规则不会：规则拆解卡片（`data/taxonomy.json` 的 `rule_cards`）+ 3 道同考点未曝光新题
 - 词汇/句法卡壳：2 道「负荷低于母题」的未曝光题 → 3 道原难度未曝光题
-- 题库余量不足时如实返回 shortage 文案，不硬凑、不重复出题
+- 优先在同一 `skill_group` 内取未曝光题；若同族不足 5 道，从同一主题下的其他微技能补位，方案 `note` 会明确标注补位数量，绝不重复原题
+- 80 道题库已覆盖 10 道母题的全部恢复训练路径；首次测评时每道母题均可生成完整方案（2+3 或规则卡+3），题库余量不足时如实返回 shortage 文案
 
 ---
 
@@ -143,12 +144,13 @@ score = 0.45 * 考点一致度 + 0.30 * 负荷降幅 + 0.15 * 题型偏好 + 0.1
 1. **所有题干、选项、正确答案、官方解析均来自 College Board 官方 SAT Practice Test #5–#10 纸质版 PDF**，未改写、未编造。
    - 题干：`https://satsuite.collegeboard.org/media/pdf/sat-practice-test-{n}-digital.pdf`
    - 答案与解析：`...-{n}-answers-digital.pdf`
-2. 抽取链路：`scripts/extract_questions.py`（双栏阅读顺序 + 题号/选项切分）→ `scripts/extract_keys.py`（按 "Choice X is the best answer" 顺序映射 + 干扰项错因）→ `scripts/build_bank.py`（人工标注考点族/难度/中文教学说明）→ `data/bank.json`（45 题）。
+2. 抽取链路：`scripts/extract_questions.py`（双栏阅读顺序 + 题号/选项切分）→ `scripts/extract_keys.py`（按 "Choice X is the best answer" 顺序映射 + 干扰项错因）→ `scripts/build_bank.py`（人工标注考点族/难度/中文教学说明，45 题基线）→ `scripts/expand_bank.py`（从同一批 PDF 增补官方题至 80 题）→ `scripts/fill_notes.py`（用官方 `distractors` 补齐逐项中文错因）→ `data/bank.json`（80 题）。
+   - 已剔除抽取异常的 PT5-M2-Q24（PDF 文本乱序）与 PT6-M2-Q20（passage 为空），宁可少题也不污染数据。
 3. **关于「官方 8 主题 + 32 技能」**：College Board 官方 Reading & Writing 只有 **4 个 domain 与约 11 个 skill**，不存在官方 8×32 分类。本项目的做法是：
    - 静态层保留官方 `official_domain` / `official_skill`（权威、可回溯）
    - 另建 8 主题 × 32 微技能作为**诊断派生层**（用于细分卡点，不冒充官方标签）
-4. **母题池覆盖 6/8 主题、10/32 微技能**。T5（代词与限定词）、T6（修饰语与平行结构）在本批真题中可用样本仅 2–3 道，不足以设母题，未强行凑数；对应微技能 `active=0`。
-5. 已剔除 2 道抽取异常的题（PT5-M2-Q24 PDF 文本乱序、PT6-M2-Q20 passage 为空），宁可少题也不污染数据。
+4. **母题池覆盖 6/8 主题、10/32 微技能；题库 80 题**。T5（代词与限定词）、T6（修饰语与平行结构）在本批真题中可用样本仅 2–3 道，不足以设母题，未强行凑数；对应微技能 `active=0`。
+
 
 ---
 

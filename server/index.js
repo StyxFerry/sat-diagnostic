@@ -435,16 +435,25 @@ route("POST", "/api/attributions/:id/recovery", async (req, res, body, params) =
   const a = db.get("SELECT * FROM attributions WHERE id=?", [params.id]);
   if (!a) return send(res, 404, { error: "归因记录不存在" });
   const existing = db.get("SELECT * FROM recovery_plans WHERE attribution_id=?", [a.id]);
-  if (existing) return send(res, 200, { plan: { ...existing, steps: JSON.parse(existing.steps_json) } });
+  if (existing) {
+    return send(res, 200, {
+      plan: {
+        id: existing.id,
+        path_type: existing.path_type,
+        note: existing.note,
+        steps: engine.hydratePlanSteps(existing.steps_json),
+      },
+    });
+  }
 
   const path_ = engine.buildRecoveryPath(a, TAXONOMY.rule_cards);
   const planId = db.uid("plan");
   db.run("INSERT INTO recovery_plans (id,attribution_id,session_id,student_id,path_type,steps_json,note,created_at) VALUES (?,?,?,?,?,?,?,?)",
-    [planId, a.id, a.session_id, a.student_id, path_.path_type, JSON.stringify(path_.steps), path_.shortage, db.now()]);
+    [planId, a.id, a.session_id, a.student_id, path_.path_type, JSON.stringify(path_.steps), [path_.shortage, path_.note].filter(Boolean).join("；") || null, db.now()]);
 
   const steps = path_.steps.map((s) =>
     s.kind === "item" ? { ...s, item: publicItem(db.get("SELECT * FROM items WHERE id=?", [s.item_id])) } : s);
-  send(res, 200, { plan: { id: planId, path_type: path_.path_type, steps, note: path_.shortage } });
+  send(res, 200, { plan: { id: planId, path_type: path_.path_type, steps, note: [path_.shortage, path_.note].filter(Boolean).join("；") || null } });
 });
 
 /* 报告 */

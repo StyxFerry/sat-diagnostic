@@ -9,26 +9,35 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#/">
-    <span class="brand-mark">SD</span>
-    <span class="brand-text">
-      <strong>SAT 语法诊断</strong>
-      <em>信息价值定向探针 · 动态降级变体引擎</em>
-    </span>
-  </a>
-  <nav class="nav" id="nav">
-    <a href="#/" data-nav="home">开始测评</a>
-    <a href="#/report" data-nav="report">能力画像</a>
-    <a href="#/teacher" data-nav="teacher">教师追问台</a>
-    <a href="#/admin" data-nav="admin">数据后台</a>
-  </nav>
+  <div class="topbar-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark">SD</span>
+      <span class="brand-text">
+        <strong>SAT 语法诊断</strong>
+        <em>Information-Value Probe · 动态降级变体引擎</em>
+      </span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-nav="home">开始测评</a>
+      <a href="#/report" data-nav="report">能力画像</a>
+      <a href="#/teacher" data-nav="teacher">教师追问台</a>
+      <a href="#/admin" data-nav="admin">数据后台</a>
+    </nav>
+    <div class="top-actions">
+      <span class="env-pill">Live demo</span>
+      <a class="btn sm ghost" href="https://github.com/StyxFerry/sat-diagnostic" target="_blank" rel="noopener">源码 ↗</a>
+    </div>
+  </div>
 </header>
 
-<div style="background:#10233f;color:#cfe0ff;font-size:12.5px;line-height:1.7;padding:8px 20px;border-bottom:1px solid #1d3457">
-  <strong style="color:#fff">GitHub Pages 静态演示版</strong>
-  · 作答记录、选项轨迹、耗时都存在<b>本机浏览器 localStorage</b>，换设备或清缓存会重置（可在「数据后台」一键导出 CSV/JSON 备份）
-  · 完整服务端版（Node + SQLite + 云端落库）源码在
-  <a href="https://github.com/StyxFerry/sat-diagnostic" target="_blank" rel="noopener" style="color:#8fc1ff">github.com/StyxFerry/sat-diagnostic</a>
+<div class="demo-strip">
+  <div class="inner">
+    <strong>GitHub Pages 静态演示版</strong>
+    <span>·</span>
+    <span>作答、选项轨迹、耗时与归因都存在<b style="color:#fff">本机浏览器</b>，换设备或清缓存会重置；可在「数据后台」一键导出 CSV / JSON 备份。</span>
+    <span>·</span>
+    <a href="https://github.com/StyxFerry/sat-diagnostic" target="_blank" rel="noopener">完整服务端版（Node + SQLite）源码</a>
+  </div>
 </div>
 
 <main id="app" class="app"></main>

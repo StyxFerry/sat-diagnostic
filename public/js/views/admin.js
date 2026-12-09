@@ -45,7 +45,7 @@ export async function render(app) {
     ]
       .map(
         ([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${
-          k === "题库条目" ? "45 道官方真题" : DEMO ? "本机浏览器存储" : "已真实落库"
+          k === "题库条目" ? `${c.items} 道官方真题（全部可溯源）` : DEMO ? "本机浏览器存储" : "已真实落库"
         }</div></div>`
       )
       .join("")}

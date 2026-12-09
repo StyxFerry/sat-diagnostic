@@ -227,11 +227,24 @@ function reconcile(hypothesis, choice) {
 function buildRecoveryPath(attr) {
   const mother = ITEMS[attr.mother_item_id];
   const studentId = attr.student_id;
-  const unseen = BANK.filter((x) => x.skill_group === mother.skill_group && x.tier !== "mother" && !isExposed(studentId, x.id));
   const load = (x) => x.lexical_load + x.syntactic_complexity;
+  const available = (x) => x.tier !== "mother" && x.id !== mother.id && !isExposed(studentId, x.id);
+
+  const groupPool = BANK.filter((x) => x.skill_group === mother.skill_group && available(x));
+  const topicPool = BANK.filter(
+    (x) => x.topic_id === mother.topic_id && x.skill_group !== mother.skill_group && available(x)
+  );
+  const need = attr.hypothesis === "core_rule" ? 3 : 5;
+  // 同考点族优先；不够时用同一主题下的其他微技能补位，保证阶梯完整、且全部未曝光
+  const pool = groupPool.length >= need ? groupPool.slice() : groupPool.concat(topicPool);
+
+  const borrowedNote = (arr) => {
+    const n = arr.filter((x) => x.skill_group !== mother.skill_group).length;
+    return n ? `其中 ${n} 道来自同一主题下的其他微技能（同考点域补位，非原题重复）` : null;
+  };
 
   if (attr.hypothesis === "core_rule") {
-    const drills = unseen.sort((a, b) => a.syntactic_complexity - b.syntactic_complexity).slice(0, 3);
+    const drills = pool.slice().sort((a, b) => a.syntactic_complexity - b.syntactic_complexity).slice(0, 3);
     return {
       path_type: "core_rule",
       steps: [
@@ -239,16 +252,17 @@ function buildRecoveryPath(attr) {
         ...drills.map((d, i) => ({ kind: "item", order: i + 1, item_id: d.id, tier: d.tier })),
       ],
       shortage: drills.length < 3 ? `同考点未曝光新题仅剩 ${drills.length} 道` : null,
+      note: borrowedNote(drills),
     };
   }
 
   const motherLoad = mother.lexical_load + mother.syntactic_complexity;
-  const pool = unseen.sort((a, b) => load(a) - load(b));
-  let easy = pool.filter((x) => load(x) < motherLoad).slice(0, 2);
+  let easy = pool.filter((x) => load(x) < motherLoad).sort((a, b) => load(a) - load(b)).slice(0, 2);
   let fallback = false;
-  if (!easy.length) {
-    // 同族里确实没有更低负荷的题时，取同族最低负荷的两道，仍然保持「先降维再回原难度」的阶梯
-    easy = pool.slice(0, 2);
+  if (easy.length < 2) {
+    const chosen = new Set(easy.map((x) => x.id));
+    const rest = pool.filter((x) => !chosen.has(x.id)).sort((a, b) => load(a) - load(b));
+    easy = easy.concat(rest.slice(0, 2 - easy.length));
     fallback = true;
   }
   const used = new Set(easy.map((x) => x.id));
@@ -263,10 +277,10 @@ function buildRecoveryPath(attr) {
   const shortage =
     easy.length < 2 || parallel.length < 3
       ? `降维过渡题 ${easy.length}/2、原难度平行题 ${parallel.length}/3（题库余量不足，按上限推送）`
-      : fallback
-        ? "同族内没有更低负荷的题，过渡题改取同族最低负荷的两道（仍为未曝光新题）"
-        : null;
-  return { path_type: "lexical_syntax", steps, shortage };
+      : null;
+  const note = borrowedNote([...easy, ...parallel])
+    || (fallback ? "同族内没有更低负荷的题，过渡题取同族最低负荷（仍为未曝光新题）" : null);
+  return { path_type: "lexical_syntax", steps, shortage, note };
 }
 
 /* ---------- 报告 ---------- */
@@ -324,7 +338,11 @@ function buildReport(sessionId) {
       count,
       share: attrs.length ? +(count / attrs.length).toFixed(3) : 0,
     })),
-    attributions: attrs,
+    attributions: attrs.map((a) => ({
+      ...a,
+      mother: ITEMS[a.mother_item_id] ? publicItem(ITEMS[a.mother_item_id]) : null,
+      plan: hydratePlan(DB.plans.find((p) => p.attribution_id === a.id)),
+    })),
     responses: mothers,
     variants,
   };
@@ -599,10 +617,18 @@ function teacherNote(attrId, note, finalLabel) {
   return { attribution: attr };
 }
 
+function hydratePlan(plan) {
+  if (!plan) return null;
+  const steps = JSON.parse(plan.steps_json).map((s) =>
+    s.kind === "item" ? { ...s, item: publicItem(ITEMS[s.item_id]) } : s
+  );
+  return { id: plan.id, path_type: plan.path_type, steps, note: plan.note || null };
+}
+
 function recovery(attrId) {
   const attr = DB.attributions.find((a) => a.id === attrId) || fail("归因记录不存在");
   const exist = DB.plans.find((p) => p.attribution_id === attrId);
-  if (exist) return { plan: { ...exist, steps: JSON.parse(exist.steps_json) } };
+  if (exist) return { plan: hydratePlan(exist) };
 
   const path = buildRecoveryPath(attr);
   const plan = {
@@ -612,14 +638,13 @@ function recovery(attrId) {
     student_id: attr.student_id,
     path_type: path.path_type,
     steps_json: JSON.stringify(path.steps),
-    note: path.shortage,
+    note: [path.shortage, path.note].filter(Boolean).join("；") || null,
     created_at: now(),
   };
   DB.plans.push(plan);
   save();
 
-  const steps = path.steps.map((s) => (s.kind === "item" ? { ...s, item: publicItem(ITEMS[s.item_id]) } : s));
-  return { plan: { id: plan.id, path_type: path.path_type, steps, note: path.shortage } };
+  return { plan: hydratePlan(plan) };
 }
 
 function teacherQueue() {

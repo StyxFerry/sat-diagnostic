@@ -8,7 +8,7 @@ export function passageHtml(text) {
   if (!text) return "";
   const mark = (s) =>
     s
-      .replace(/&lt;&lt;BLANK&gt;&gt;/g, '<span class="blank">blank</span>')
+      .replace(/&lt;&lt;BLANK&gt;&gt;/g, '<span class="blank" aria-label="blank"></span>')
       .replace(/&lt;&lt;U&gt;&gt;/g, "<u>")
       .replace(/&lt;&lt;\/U&gt;&gt;/g, "</u>");
 

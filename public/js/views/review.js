@@ -68,7 +68,7 @@ function shell(app, r, idx, x, local, override, total) {
   <div class="qcard">
     <div class="qmeta">
       <span class="pill blue">${esc(x.item.micro_skill_name)}</span>
-      <span class="pill">${esc(x.item.official_domain)} / ${esc(x.item.official_skill)}</span>
+      <span class="pill">${esc([x.item.official_domain, x.item.official_skill].filter(Boolean).join(" / ") || x.item.topic_name || "Reading & Writing")}</span>
       ${x.is_correct ? badge("ok", "答对") : badge("bad", "答错")}
       ${!x.is_valid ? badge("invalid", "无效样本") : ""}
       ${x.trigger_reason === "high_accuracy_slip" ? badge("warn", "高正确率单点失误·强制探针") : ""}
@@ -163,7 +163,7 @@ function probeBlock(x, local) {
   <div class="card" style="margin-top:18px;border-color:#cfd9f0;background:#fcfdff">
     <div class="card-head">
       <h3>降级变体 · 同考点、更低负荷</h3>
-      <span class="sub">${tierLabel("easy")} · ${esc(v.source.locator)}</span>
+      <span class="sub">${esc(v.source.test)} · ${esc(v.source.locator)}</span>
     </div>
     <div class="qmeta">
       <span class="pill blue">${esc(v.micro_skill_name)}</span>

@@ -1,7 +1,36 @@
 /** exam.js —— 机考界面：倒计时、选项排除划线、逐题计时、第 4 题早期反馈 */
 import { esc, passageHtml, fmtSec, clock, tierLabel } from "../ui.js";
 
-let appRef, stRef, tickTimer = null, visWired = false;
+let appRef, stRef, tickTimer = null, visWired = false, keysWired = false;
+
+function wireKeys() {
+  if (keysWired) return;
+  keysWired = true;
+  document.addEventListener("keydown", (e) => {
+    if (!location.hash.startsWith("#/exam")) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    const st = stRef;
+    if (!st || st.submitted) return;
+    const key = e.key.toUpperCase();
+    if (["A", "B", "C", "D", "E"].includes(key)) {
+      const opt = document.querySelector(`.opt[data-label="${key}"]`);
+      if (opt) {
+        e.preventDefault();
+        opt.click();
+      }
+    } else if (e.key === "Enter") {
+      const btn = document.querySelector("#nextBtn");
+      if (btn) {
+        e.preventDefault();
+        btn.click();
+      }
+    } else if (e.key === "ArrowLeft") {
+      document.querySelector("#prevBtn")?.click();
+    }
+  });
+}
 
 function wireVisibility() {
   if (visWired) return;
@@ -28,6 +57,7 @@ export async function render(app) {
     return;
   }
   wireVisibility();
+  wireKeys();
   if (!st.items[st.index].enterAt) enterItem(st, st.index);
   draw(app);
   startTicking();
@@ -127,7 +157,7 @@ function draw(app) {
         .join("")}
     </div>
     <div class="qfoot">
-      <span class="hintline">右上角 ✕ 可划线排除选项；作答不足 3 秒会被判为秒选，不计入档案。</span>
+      <span class="hintline">右上角 ✕ 划线排除；<span class="kbd">A</span>–<span class="kbd">D</span> 选择、<span class="kbd">Enter</span> 下一题。作答不足 3 秒判为秒选，不计入档案。</span>
       <span class="hintline" id="liveTime">本题用时 ${fmtSec(elapsedOf(cur))}s</span>
     </div>
   </div>

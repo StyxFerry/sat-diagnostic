@@ -154,15 +154,25 @@ function buildRecoveryPath(attribution, ruleCards) {
   const mother = db.get("SELECT * FROM items WHERE id=?", [attribution.mother_item_id]);
   const studentId = attribution.student_id;
   const group = mother.skill_group;
+  const load = (x) => x.lexical_load + x.syntactic_complexity;
 
-  const unseen = (sql, params) =>
-    db.all(sql, params).filter((x) => !db.isExposed(studentId, x.id));
+  const unseen = (sql, params) => db.all(sql, params).filter((x) => !db.isExposed(studentId, x.id));
+
+  const groupPool = unseen("SELECT * FROM items WHERE skill_group=? AND tier<>'mother'", [group]);
+  const topicPool = unseen(
+    "SELECT * FROM items WHERE topic_id=? AND skill_group<>? AND tier<>'mother'",
+    [mother.topic_id, group]
+  );
+  const need = attribution.hypothesis === "core_rule" ? 3 : 5;
+  const pool = groupPool.length >= need ? groupPool : groupPool.concat(topicPool);
+
+  const borrowedNote = (arr) => {
+    const n = arr.filter((x) => x.skill_group !== group).length;
+    return n ? `其中 ${n} 道来自同一主题下的其他微技能（同考点域补位，非原题重复）` : null;
+  };
 
   if (attribution.hypothesis === "core_rule") {
-    const drills = unseen(
-      "SELECT * FROM items WHERE skill_group=? AND tier<>'mother' ORDER BY syntactic_complexity ASC",
-      [group]
-    ).slice(0, 3);
+    const drills = pool.slice().sort((a, b) => a.syntactic_complexity - b.syntactic_complexity).slice(0, 3);
     return {
       path_type: "core_rule",
       steps: [
@@ -170,15 +180,19 @@ function buildRecoveryPath(attribution, ruleCards) {
         ...drills.map((d, i) => ({ kind: "item", order: i + 1, item_id: d.id, tier: d.tier })),
       ],
       shortage: drills.length < 3 ? `同考点未曝光新题仅剩 ${drills.length} 道` : null,
+      note: borrowedNote(drills),
     };
   }
 
-  const load = (x) => x.lexical_load + x.syntactic_complexity;
   const motherLoad = mother.lexical_load + mother.syntactic_complexity;
-  const pool = unseen("SELECT * FROM items WHERE skill_group=? AND tier<>'mother'", [group]).sort(
-    (a, b) => load(a) - load(b)
-  );
-  const easy = pool.filter((x) => load(x) < motherLoad).slice(0, 2);
+  let easy = pool.filter((x) => load(x) < motherLoad).sort((a, b) => load(a) - load(b)).slice(0, 2);
+  let fallback = false;
+  if (easy.length < 2) {
+    const chosen = new Set(easy.map((x) => x.id));
+    const rest = pool.filter((x) => !chosen.has(x.id)).sort((a, b) => load(a) - load(b));
+    easy = easy.concat(rest.slice(0, 2 - easy.length));
+    fallback = true;
+  }
   const usedIds = new Set(easy.map((x) => x.id));
   const parallel = pool
     .filter((x) => !usedIds.has(x.id))
@@ -193,12 +207,29 @@ function buildRecoveryPath(attribution, ruleCards) {
     easy.length < 2 || parallel.length < 3
       ? `降维过渡题 ${easy.length}/2、原难度平行题 ${parallel.length}/3（题库余量不足，按上限推送）`
       : null;
-  return { path_type: "lexical_syntax", steps, shortage };
+  const note = borrowedNote([...easy, ...parallel])
+    || (fallback ? "同族内没有更低负荷的题，过渡题取同族最低负荷（仍为未曝光新题）" : null);
+  return { path_type: "lexical_syntax", steps, shortage, note };
 }
 
 /* ------------------------------------------------------------------
  * 4. 双层报告
  * ------------------------------------------------------------------ */
+function hydratePlanSteps(json) {
+  return JSON.parse(json || "[]").map((s) => {
+    if (s.kind !== "item") return s;
+    const it = db.get(
+      "SELECT i.id, i.micro_skill, i.lexical_load, i.syntactic_complexity, i.source_test, i.source_locator, m.name AS micro_skill_name " +
+      "FROM items i LEFT JOIN micro_skills m ON m.id=i.micro_skill WHERE i.id=?",
+      [s.item_id]
+    );
+    return {
+      ...s,
+      item: it ? { ...it, source: { test: it.source_test, locator: it.source_locator } } : null,
+    };
+  });
+}
+
 function buildReport(sessionId) {
   const session = db.get("SELECT * FROM sessions WHERE id=?", [sessionId]);
   if (!session) return null;
@@ -239,7 +270,12 @@ function buildReport(sessionId) {
   }));
 
   /* ---- 第二层：病理归因层（只统计归因结论，不与准确率混画） ---- */
-  const attrs = session.status === "invalid" ? [] : db.all("SELECT * FROM attributions WHERE session_id=?", [sessionId]);
+  const attrs = session.status === "invalid"
+    ? []
+    : db.all("SELECT * FROM attributions WHERE session_id=?", [sessionId]).map((a) => {
+        const p = db.get("SELECT * FROM recovery_plans WHERE attribution_id=?", [a.id]);
+        return p ? { ...a, plan: { id: p.id, path_type: p.path_type, note: p.note, steps: hydratePlanSteps(p.steps_json) } } : a;
+      });
   const pathology = {};
   for (const a of attrs) {
     const label = a.locked ? a.final_label || a.hypothesis : a.hypothesis;
@@ -281,6 +317,7 @@ module.exports = {
   initialHypothesis,
   reconcile,
   buildRecoveryPath,
+  hydratePlanSteps,
   buildReport,
   HYPOTHESIS_TEXT,
 };
