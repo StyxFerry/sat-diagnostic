@@ -1513,6 +1513,40 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
   font-weight: 600;
   letter-spacing: -.02em;
 }
+.student-name-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.student-name-input {
+  width: 7em;
+  max-width: 100%;
+  padding: 1px 2px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  outline: none;
+}
+.student-name-input:focus {
+  border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
+}
+.student-name-edit {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: .04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .student-tag-note {
   font-family: var(--mono);
   font-size: 8.5px;
@@ -3726,6 +3760,30 @@ button, input, textarea, select { font-family: var(--sans); }
   font-weight: 600;
   letter-spacing: -.02em;
 }
+.student-name-input {
+  width: 8em;
+  padding: 3px 8px 4px;
+  border: 1px solid transparent;
+  border-bottom: 1px dashed var(--line);
+  border-radius: 8px;
+  background: #f5f8ff;
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.student-name-input:hover { border-bottom-color: var(--accent); }
+.student-name-input:focus {
+  border-color: var(--accent);
+  border-bottom-style: solid;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.student-name-edit {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0;
+  color: var(--accent);
+}
 .student-tag-note {
   font-family: var(--sans);
   font-size: 11.5px;
@@ -4149,10 +4207,27 @@ const GIVEN_NAMES = [
   "语棠", "星野", "云舒", "予宁", "牧之", "知遥", "青蓝", "景初", "以宁", "子衿",
 ];
 
+function normalizeStudentName(value) {
+  return String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 20);
+}
+
+function setStudentName(value) {
+  const name = normalizeStudentName(value);
+  try {
+    if (name) localStorage.setItem(STUDENT_NAME_KEY, name);
+    else localStorage.removeItem(STUDENT_NAME_KEY);
+  } catch (e) {}
+  return name;
+}
+
 function getStudentName(regenerate = false) {
   let name = "";
   try {
-    name = localStorage.getItem(STUDENT_NAME_KEY) || "";
+    name = normalizeStudentName(localStorage.getItem(STUDENT_NAME_KEY) || "");
   } catch (e) {}
   if (regenerate || !name || name === "匿名同学") {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -5043,7 +5118,7 @@ async function handle(method, url, body = {}) {
 
   if (method === "POST" && path === "/api/session/start") {
     // 匿名 ID 延续题目曝光记录；随机姓名只作为报告与教师追问的识别名。
-    const providedName = String(body.name || "").trim();
+    const providedName = String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 20);
     const anonId = String(body.anonymous_id || "").trim();
     const validAnonId = /^stu_[a-z0-9_]{8,64}$/i.test(anonId);
     let student;
@@ -5152,8 +5227,11 @@ async function render(app) {
 
       <div class="student-tag">
         <span class="student-tag-label">本次学生</span>
-        <strong>${esc(getStudentName())}</strong>
-        <span class="student-tag-note">系统随机分配 · 报告与教师追问用这个名字</span>
+        <span class="student-name-field">
+          <input class="student-name-input" id="studentName" type="text" value="${esc(getStudentName())}" maxlength="20" autocomplete="off" spellcheck="false" aria-label="学生姓名" required />
+          <span class="student-name-edit" aria-hidden="true">可修改</span>
+        </span>
+        <span class="student-tag-note">系统随机预填 · 报告与教师追问用这个名字</span>
       </div>
 
       <form class="inline-form" id="startForm">
@@ -5211,13 +5289,30 @@ async function render(app) {
 
   const form = app.root.querySelector("#startForm");
   const btn = form.querySelector("button");
+  const nameInput = app.root.querySelector("#studentName");
+
+  nameInput.addEventListener("input", () => setStudentName(nameInput.value));
+  nameInput.addEventListener("blur", () => { nameInput.value = setStudentName(nameInput.value); });
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const name = setStudentName(nameInput.value);
+    if (!name) {
+      app.toast("先填一个学生姓名，再开始");
+      nameInput.focus();
+      return;
+    }
+    nameInput.value = name;
     btn.disabled = true;
     btn.textContent = "正在装载题目…";
     try {
-      const data = await app.api.post("/api/session/start", { anonymous_id: anonymousId(), name: getStudentName() });
+      const data = await app.api.post("/api/session/start", { anonymous_id: anonymousId(), name });
       app.state.session = { id: data.session_id, student: data.student, planned: data.planned_count };
       app.state.items = data.items;
       localStorage.setItem("last_session", data.session_id);
@@ -6333,11 +6428,11 @@ const FLOW = [
       {
         no: "01",
         tag: "入口",
-        title: "随机姓名进入",
-        body: "系统分配随机姓名与匿名 ID；姓名用于报告和教师追问，ID 只延续题目曝光记录。",
-        meta: "随机姓名 · 无注册门槛",
+        title: "随机姓名预填",
+        body: "系统预填一个随机姓名，学生可改成自己的称呼；姓名用于报告和教师追问，匿名 ID 只延续题目曝光。",
+        meta: "随机预填 · 可修改 · 无注册门槛",
         whyTitle: "降低门槛，也保留可识别性",
-        why: "随机姓名只用于报告与教师追问的识别；匿名 ID 承担「这题做过没有」的连续性。真实身份不进入诊断。",
+        why: "随机姓名只用于报告与教师追问的识别；学生可改，匿名 ID 承担「这题做过没有」的连续性。真实身份不进入诊断。",
       },
       {
         no: "02",
@@ -6534,7 +6629,7 @@ async function render(app) {
         <p>从 10 道题，到一条学生与老师都能确认的卡点。</p>
       </div>
       <div class="flow-hero-side">
-        <div class="flow-stamp"><b>学生端 · 教师端 · 数据后台</b><span>完整闭环 / 随机姓名进入</span></div>
+        <div class="flow-stamp"><b>学生端 · 教师端 · 数据后台</b><span>完整闭环 / 姓名可修改</span></div>
         <div class="flow-badge">80 道官方题库 · 0 编造</div>
       </div>
     </header>
