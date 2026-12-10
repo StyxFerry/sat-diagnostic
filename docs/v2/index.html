@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SAT 语法诊断 · 10 道题看清卡点</title>
+<title>SAT 语法诊断 · 信息价值定向探针</title>
 <link rel="icon" href="data:," />
 <style>
 @import url("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap");
@@ -3268,12 +3268,12 @@ button, input, textarea, select { font-family: var(--sans); }
       <span class="brand-mark">SD</span>
       <span class="brand-text">
         <strong>SAT 语法诊断</strong>
-        <em>Thinktown · 10 道官方题</em>
+        <em>信息价值定向探针 · 动态降级变体引擎</em>
       </span>
     </a>
     <nav class="nav" id="nav">
-      <a href="#/" data-nav="home">开始诊断</a>
-      <a href="#/report" data-nav="report">我的报告</a>
+      <a href="#/" data-nav="home">开始测评</a>
+      <a href="#/report" data-nav="report">能力画像</a>
       <a href="#/teacher" data-nav="teacher">教师追问台</a>
       <a href="#/admin" data-nav="admin">数据后台</a>
     </nav>
@@ -3283,11 +3283,9 @@ button, input, textarea, select { font-family: var(--sans); }
 <main id="app" class="app"></main>
 
 <footer class="foot">
-  <span>Thinktown 提供</span>
+  <span>题目素材：College Board 官方 SAT 练习册（Practice Test 5–10），题干与选项为官方原文，未做改写。</span>
   <span class="foot-dot">·</span>
-  <span>题目来自 College Board 官方 SAT Practice Test #5–#10</span>
-  <span class="foot-dot">·</span>
-  <span>卡点需你与老师确认</span>
+  <span>归因结论仅为初步证据，需学生自述 + 教师追问双签确认。</span>
 </footer>
 
 <script>
@@ -4330,24 +4328,23 @@ const demoInfo = { mode: "static", storage: LS_KEY };
 
 /* ---------- js/views/home_v1.js ---------- */
 const homeView = (function () {
-/** home_v1.js —— 版本二：第一版视觉、当前匿名流程 */
+/** home_v1.js —— V2 默认页：历史版首页文案 + 当前匿名题库 */
 async function render(app) {
   app.root.innerHTML = `
   <section class="hero">
     <div class="hero-main">
-      <span class="eyebrow"><i></i> 10 道官方真题 · 约 13 分钟</span>
-      <h1>读句子，<br/><span class="hl">卡在哪一步。</span></h1>
-      <p>看看你卡在词、句子，还是规则。答错才追问，做完拿到卡点报告和练法。</p>
+      <h1>不做套卷，<br/>先查清你到底卡在哪一步。</h1>
+      <p>10 道官方母题摸底，答错立刻用一道<b>同考点、更低负荷</b>的真题追问：如果降级题做对了，卡的是词汇或长难句；降级题仍错，卡的是规则本身。结论只算初步证据，必须配合你的自述和老师的追问才锁定。</p>
 
       <form class="inline-form" id="startForm">
-        <button class="btn primary start-btn" type="submit">开始诊断 · 10 道题 →</button>
+        <button class="btn primary start-btn" type="submit">开始 10 题诊断 →</button>
       </form>
       <div class="hintline start-note">不写姓名或学号</div>
 
       <div class="pill-row">
-        <span class="pill blue">10 道官方真题</span>
+        <span class="pill blue">80 道 College Board 官方真题</span>
         <span class="pill">10 个母题考点族</span>
-        <span class="pill">单题 &lt;3 秒不计入</span>
+        <span class="pill">单题 &lt;3 秒自动拦截</span>
         <span class="pill">原题不再重做</span>
       </div>
     </div>
@@ -4355,42 +4352,42 @@ async function render(app) {
     <div class="hero-side">
       <div class="stat">
         <div class="k">诊断链条</div>
-        <div class="v chain">10 道母题 → 同考点变体<br/>→ 说清卡点 → 教师确认</div>
-        <div class="n">单向动线，不跳出去看解析</div>
+        <div class="v chain">母题 → 降级变体 →<br/>行为归因 → 自述复核 → 教师锁定</div>
+        <div class="n">单向线性动线，不跳出去看解析</div>
       </div>
       <div class="stat">
         <div class="k">第一条有效反馈</div>
         <div class="v">第 4 题</div>
-        <div class="n">答完 4 题先看到第一处卡点信号，不用等全部做完</div>
+        <div class="n">答完 4 题即可看到第一处卡点信号，不用等全部做完</div>
       </div>
       <div class="stat">
         <div class="k">题库真实性</div>
         <div class="v">0 编造</div>
-        <div class="n">题干、选项、答案来自 College Board 官方题</div>
+        <div class="n">题干、选项、答案全部来自官方练习册 PDF</div>
       </div>
     </div>
   </section>
 
   <section class="card method-card">
     <div class="card-head">
-      <h3>这套诊断为什么不是「刷题」</h3>
-      <span class="sub">10 道母题 · 5 道阶梯题</span>
+      <h3>这套原型为什么不是「刷题」</h3>
+      <span class="sub">ECD 病因剥离</span>
     </div>
     <div class="grid c3 method-grid">
       <div class="method-point">
         <h4>1. 先测后规划</h4>
-        <p>没有测评数据，不先给学习计划。报告里的每条建议都挂在一道真实作答上。</p>
+        <p>没有任何测评数据时，系统不会生成学习计划。报告里的每一条建议都挂在一道真实作答上。</p>
       </div>
       <div class="method-point">
-        <h4>2. 变体隔离卡点</h4>
-        <p>只换同考点、更低词汇与句法负荷的题；看是词、句子，还是规则没掌握。</p>
+        <h4>2. 用变体剥离病因</h4>
+        <p>同一考点、同一条逻辑结构，只降低词汇与句法负荷。做对了说明规则会、只是读不动；仍错说明规则没建立。</p>
       </div>
       <div class="method-point">
-        <h4>3. 不靠单方面定性</h4>
-        <p>学生说当时怎么想，老师再追问确认；两边齐了，才写最终卡点。</p>
+        <h4>3. 不靠行为单方面定性</h4>
+        <p>系统只给「初步证据」，学生自述与教师追问两者齐备，才写入最终归因。</p>
       </div>
     </div>
-    <div class="split-note">题目来自 College Board 官方 SAT Practice Test #5–#10；这组只说明这 10 道题，不推断整体水平。</div>
+    <div class="split-note">题库来源：College Board 官方 SAT Practice Test #5–#10 纸质版（Reading &amp; Writing 模块）。每题在数据后台可追溯到具体 Test / Module / Question 与官方解析页。</div>
   </section>`;
 
   const form = app.root.querySelector("#startForm");
@@ -4399,7 +4396,7 @@ async function render(app) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     btn.disabled = true;
-    btn.textContent = "正在准备题目…";
+    btn.textContent = "正在装载题目…";
     try {
       const data = await app.api.post("/api/session/start", { anonymous_id: anonymousId() });
       app.state.session = { id: data.session_id, student: data.student, planned: data.planned_count };
@@ -4410,7 +4407,7 @@ async function render(app) {
     } catch (err) {
       app.toast(err.message);
       btn.disabled = false;
-      btn.innerHTML = '开始诊断 · 10 道题 <span aria-hidden="true">→</span>';
+      btn.textContent = "开始 10 题诊断 →";
     }
   });
 }
