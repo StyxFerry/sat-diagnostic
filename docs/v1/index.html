@@ -2599,6 +2599,71 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
   .hero.hero-wide .hero-copy h1 .hl { white-space: normal; }
 }
 
+/* ---------- 业务流程模块 ---------- */
+.flow-head { margin-bottom: 20px; }
+.flow-eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: var(--accent);
+}
+.flow-figure {
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-2);
+}
+.flow-figure-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.flow-open-hint { color: var(--accent); white-space: nowrap; }
+.flow-image-link {
+  display: block;
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.flow-image-link img { display: block; width: 100%; height: auto; }
+.flow-figure figcaption {
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.flow-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.flow-footnote {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .flow-figure { padding: 9px; }
+  .flow-figure-top { font-size: 8px; gap: 8px; }
+  .flow-open-hint { font-size: 8px; }
+  .flow-image-link { margin-top: 8px; }
+  .flow-actions .btn { flex: 1 1 calc(50% - 5px); justify-content: center; }
+}
+
 </style>
 </head>
 <body>
@@ -2614,6 +2679,7 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
     <nav class="nav" id="nav">
       <a href="#/" data-nav="home">开始诊断</a>
       <a href="#/report" data-nav="report">我的报告</a>
+      <a href="#/flow" data-nav="flow">业务流程</a>
       <a href="#/teacher" data-nav="teacher">教师追问台</a>
       <a href="#/admin" data-nav="admin">数据后台</a>
     </nav>
@@ -4837,6 +4903,48 @@ function renderPlan(plan) {
 return { render };
 })();
 
+/* ---------- js/views/flow.js ---------- */
+const flowView = (function () {
+/** flow.js —— 业务流程：把诊断闭环作为独立页面展示 */
+const FLOW_SRC = "https://styxferry.github.io/sat-diagnostic/business-flow.png";
+
+async function render(app) {
+  app.root.innerHTML = `
+  <section class="flow-page">
+    <div class="page-head flow-head">
+      <span class="flow-eyebrow">Diagnostic flow / 业务模块</span>
+      <h1>业务流程</h1>
+      <p>从匿名进入，到 10 题作答、错题降级追问、学生自述与教师双签，最后生成报告和下一步。</p>
+    </div>
+
+    <figure class="flow-figure">
+      <div class="flow-figure-top">
+        <span>SAT 语法诊断 · 流程图</span>
+        <span class="flow-open-hint">点击图片查看原图 ↗</span>
+      </div>
+      <a class="flow-image-link" href="${FLOW_SRC}" target="_blank" rel="noopener" aria-label="打开业务流程原图">
+        <img src="${FLOW_SRC}" alt="SAT 语法诊断业务流程：匿名进入、10 题作答、同考点追问、学生自述、教师双签、报告与练法" loading="eager" />
+      </a>
+    </figure>
+
+    <div class="flow-actions">
+      <a class="btn primary" href="#/">开始一次诊断</a>
+      <a class="btn" href="#/report">查看我的报告</a>
+      <a class="btn" href="#/teacher">教师追问台</a>
+      <a class="btn" href="#/admin">数据后台</a>
+    </div>
+    <p class="flow-footnote">这份流程只说明这 10 道题；卡点需学生自述与教师确认后才锁定。</p>
+  </section>`;
+
+  // 让图片在原图链接失效时仍然保留可读的替代说明
+  const img = app.root.querySelector(".flow-image-link img");
+  img?.addEventListener("error", () => {
+    img.alt = "流程图加载失败，请点击上方链接查看原图";
+  });
+}
+return { render };
+})();
+
 /* ---------- js/views/teacher.js ---------- */
 const teacherView = (function () {
 /** teacher.js —— 教师追问台：把学生说法与教师观察写成最终卡点 */
@@ -5087,6 +5195,7 @@ return { render };
 
 
 
+
 const app = {
   root: document.getElementById("app"),
   api,
@@ -5112,6 +5221,7 @@ const routes = [
   ["#/result", resultView],
   ["#/review", reviewView],
   ["#/report", reportView],
+  ["#/flow", flowView],
   ["#/teacher", teacherView],
   ["#/admin", adminView],
 ];
@@ -5119,6 +5229,7 @@ const routes = [
 const TITLES = {
   "#/": "home",
   "#/report": "report",
+  "#/flow": "flow",
   "#/teacher": "teacher",
   "#/admin": "admin",
 };
