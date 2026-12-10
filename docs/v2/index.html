@@ -2594,6 +2594,11 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
   }
 }
 
+@media (max-width: 760px) {
+  .hero.hero-wide .hero-copy h1 { font-size: clamp(27px, 8vw, 37px); }
+  .hero.hero-wide .hero-copy h1 .hl { white-space: normal; }
+}
+
 
 /* ==========================================================================
    SAT 语法诊断 · 版本二
@@ -4339,7 +4344,6 @@ async function render(app) {
       <form class="inline-form" id="startForm">
         <button class="btn primary start-btn" type="submit">开始 10 题诊断 →</button>
       </form>
-      <div class="hintline start-note">不写姓名或学号</div>
 
       <div class="pill-row">
         <span class="pill blue">80 道 College Board 官方真题</span>
