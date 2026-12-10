@@ -1486,6 +1486,40 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
    ========================================================================== */
 
 /* ---------- 开始行：不再要求姓名 / 学号 ---------- */
+/* ---------- 测试姓名 ---------- */
+.student-tag {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  max-width: 620px;
+  margin: 0 0 16px;
+  padding: 8px 0 8px 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+}
+.student-tag-label {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: .06em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.student-tag strong {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.student-tag-note {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 .start-row {
   display: flex;
   align-items: center;
@@ -3666,6 +3700,39 @@ button, input, textarea, select { font-family: var(--sans); }
   .report-summary { font-size: 21px; }
 }
 
+/* ---------- 测试姓名：V2 卡片 ---------- */
+.student-tag {
+  max-width: 560px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(23, 45, 90, .045);
+  gap: 6px 10px;
+}
+.student-tag-label {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: .02em;
+}
+.student-tag strong {
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.student-tag-note {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
 /* 业务流程模块：V2 历史版视觉——浅灰蓝底、白卡片、蓝色强调 */
 .flow-page {
   --flow-node: 30px;
@@ -4072,6 +4139,30 @@ const studentBucketName = (key) => ({
   other: "还没形成明确线索",
 }[key] || "还没形成明确线索");
 const badge = (kind, text) => `<span class="badge ${kind}">${esc(text)}</span>`;
+
+/** 给每位测试学生分配一个稳定的随机姓名；报告和教师追问用这个名字识别。 */
+const STUDENT_NAME_KEY = "sat_student_name";
+const SURNAMES = ["林", "沈", "周", "顾", "许", "程", "苏", "叶", "江", "温", "陆", "宋", "唐", "夏", "秦", "白", "池", "简", "闻", "黎"];
+const GIVEN_NAMES = [
+  "知夏", "予安", "清禾", "星遥", "若川", "一诺", "思远", "景行", "雨桐", "明轩",
+  "书宁", "嘉言", "可欣", "亦辰", "嘉树", "清越", "向南", "望舒", "时雨", "念安",
+  "语棠", "星野", "云舒", "予宁", "牧之", "知遥", "青蓝", "景初", "以宁", "子衿",
+];
+
+function getStudentName(regenerate = false) {
+  let name = "";
+  try {
+    name = localStorage.getItem(STUDENT_NAME_KEY) || "";
+  } catch (e) {}
+  if (regenerate || !name || name === "匿名同学") {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    name = `${pick(SURNAMES)}${pick(GIVEN_NAMES)}`;
+    try {
+      localStorage.setItem(STUDENT_NAME_KEY, name);
+    } catch (e) {}
+  }
+  return name;
+}
 
 /** 把归因标签（可能是英文键，也可能是中文最终标签）统一归到 4 个病理桶 */
 function pathBucket(label) {
@@ -4951,18 +5042,27 @@ async function handle(method, url, body = {}) {
   const path = url.split("?")[0];
 
   if (method === "POST" && path === "/api/session/start") {
-    // 学生端不再要求姓名/学号：浏览器保留一个匿名学生 id，用于延续曝光记录。
+    // 匿名 ID 延续题目曝光记录；随机姓名只作为报告与教师追问的识别名。
     const providedName = String(body.name || "").trim();
     const anonId = String(body.anonymous_id || "").trim();
+    const validAnonId = /^stu_[a-z0-9_]{8,64}$/i.test(anonId);
     let student;
-    if (providedName) {
+    if (validAnonId) {
+      student = DB.students.find((s) => s.id === anonId);
+      if (!student) {
+        student = { id: anonId, name: providedName || "匿名同学", created_at: now() };
+        DB.students.push(student);
+      } else if (providedName && student.name !== providedName) {
+        student.name = providedName;
+      }
+    } else if (providedName) {
       student = DB.students.find((s) => s.name === providedName);
       if (!student) {
         student = { id: uid("stu"), name: providedName, created_at: now() };
         DB.students.push(student);
       }
     } else {
-      const id = /^stu_[a-z0-9_]{8,64}$/i.test(anonId) ? anonId : `stu_anon_${uid("x").slice(-12)}`;
+      const id = `stu_anon_${uid("x").slice(-12)}`;
       student = DB.students.find((s) => s.id === id);
       if (!student) {
         student = { id, name: "匿名同学", created_at: now() };
@@ -5050,6 +5150,12 @@ async function render(app) {
       <h1>不做套卷，<br/>先查清你到底卡在哪一步。</h1>
       <p>10 道官方母题摸底，答错立刻用一道<b>同考点、更低负荷</b>的真题追问：如果降级题做对了，卡的是词汇或长难句；降级题仍错，卡的是规则本身。结论只算初步证据，必须配合你的自述和老师的追问才锁定。</p>
 
+      <div class="student-tag">
+        <span class="student-tag-label">本次学生</span>
+        <strong>${esc(getStudentName())}</strong>
+        <span class="student-tag-note">系统随机分配 · 报告与教师追问用这个名字</span>
+      </div>
+
       <form class="inline-form" id="startForm">
         <button class="btn primary start-btn" type="submit">开始 10 题诊断 →</button>
       </form>
@@ -5111,7 +5217,7 @@ async function render(app) {
     btn.disabled = true;
     btn.textContent = "正在装载题目…";
     try {
-      const data = await app.api.post("/api/session/start", { anonymous_id: anonymousId() });
+      const data = await app.api.post("/api/session/start", { anonymous_id: anonymousId(), name: getStudentName() });
       app.state.session = { id: data.session_id, student: data.student, planned: data.planned_count };
       app.state.items = data.items;
       localStorage.setItem("last_session", data.session_id);
@@ -6227,11 +6333,11 @@ const FLOW = [
       {
         no: "01",
         tag: "入口",
-        title: "匿名进入",
-        body: "生成匿名 ID，只用于延续题目曝光记录。",
-        meta: "匿名进入 · 无注册门槛",
-        whyTitle: "降低门槛，也降低隐私暴露",
-        why: "匿名 ID 只承担「这题做过没有」的连续性；少采集一项，就少一处隐私与解释成本。",
+        title: "随机姓名进入",
+        body: "系统分配随机姓名与匿名 ID；姓名用于报告和教师追问，ID 只延续题目曝光记录。",
+        meta: "随机姓名 · 无注册门槛",
+        whyTitle: "降低门槛，也保留可识别性",
+        why: "随机姓名只用于报告与教师追问的识别；匿名 ID 承担「这题做过没有」的连续性。真实身份不进入诊断。",
       },
       {
         no: "02",
@@ -6428,7 +6534,7 @@ async function render(app) {
         <p>从 10 道题，到一条学生与老师都能确认的卡点。</p>
       </div>
       <div class="flow-hero-side">
-        <div class="flow-stamp"><b>学生端 · 教师端 · 数据后台</b><span>完整闭环 / 匿名进入</span></div>
+        <div class="flow-stamp"><b>学生端 · 教师端 · 数据后台</b><span>完整闭环 / 随机姓名进入</span></div>
         <div class="flow-badge">80 道官方题库 · 0 编造</div>
       </div>
     </header>
@@ -6455,7 +6561,7 @@ async function render(app) {
     </div>
     <div class="flow-endnote">
       <span>实线 = 主路径　虚线 = 条件分支　双签 = 锁定</span>
-      <span>SAT 语法诊断 · V1 杂志版 / V2 默认版 · 共用同一套匿名题库与诊断引擎</span>
+      <span>SAT 语法诊断 · V1 杂志版 / V2 默认版 · 共用同一套题库与诊断引擎</span>
     </div>
   </section>`;
 }
