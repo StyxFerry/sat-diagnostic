@@ -2599,69 +2599,406 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
   .hero.hero-wide .hero-copy h1 .hl { white-space: normal; }
 }
 
-/* ---------- 业务流程模块 ---------- */
-.flow-head { margin-bottom: 20px; }
-.flow-eyebrow {
+/* ---------- 业务流程：V1 杂志编辑版 ---------- */
+.flow-page {
+  --flow-node: 32px;
+  --flow-rail: 56px;
+  --flow-why: 292px;
+  --flow-gap: 22px;
+}
+.flow-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 286px;
+  gap: 44px;
+  align-items: end;
+  padding: 18px 0 23px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+.flow-kicker {
   display: inline-block;
-  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.flow-hero h1 {
+  margin: 12px 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(34px, 4.5vw, 51px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -.045em;
+}
+.flow-hero p {
+  margin: 0;
+  max-width: 620px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+.flow-hero-side {
+  padding: 9px 0 8px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.flow-stamp b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.flow-stamp span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 1.6;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.flow-badge {
+  display: inline-block;
+  margin-top: 11px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent-soft);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 1.3;
+  letter-spacing: .04em;
+  color: var(--accent);
+}
+.flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 11px 0 0;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 1.6;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.flow-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.flow-key { display: inline-block; width: 19px; height: 0; }
+.flow-key-solid { border-top: 1px solid var(--accent); }
+.flow-key-dashed { border-top: 1px dashed var(--muted); }
+.flow-key-loop { height: 7px; border: 1px solid var(--accent); }
+.flow-phase { margin-top: 27px; }
+.flow-phase-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 0 9px;
+  border-top: 1px solid var(--line-strong);
+}
+.flow-phase-code {
   font-family: var(--mono);
   font-size: 9px;
   letter-spacing: .12em;
   color: var(--accent);
 }
-.flow-figure {
-  margin: 0 0 20px;
-  padding: 16px;
-  border: 1px solid var(--line-strong);
-  background: var(--paper-2);
+.flow-phase-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -.025em;
 }
-.flow-figure-top {
+.flow-phase-en {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: .1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.flow-phase-steps { position: relative; padding-top: 2px; }
+.flow-phase-steps::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--flow-rail) / 2 - 0.5px);
+  top: 15px;
+  bottom: 18px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--flow-rail) minmax(0, 1fr) var(--flow-why);
+  column-gap: var(--flow-gap);
+}
+.flow-step-node {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 15px;
+}
+.flow-step-node span {
+  display: grid;
+  place-items: center;
+  width: var(--flow-node);
+  height: var(--flow-node);
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1;
+  color: var(--ink);
+}
+.flow-step[data-tone="decision"] .flow-step-node span {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.flow-step[data-tone="final"] .flow-step-node span {
+  border-color: var(--green);
+  color: var(--green);
+}
+.flow-step-main {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--line);
+}
+.flow-step-why {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  padding: 14px 0 18px 16px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.flow-step-top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 18px;
-  padding-bottom: 11px;
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
+}
+.flow-step-tag {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 8.5px;
   letter-spacing: .08em;
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent-soft);
+  padding-bottom: 2px;
+}
+.flow-step[data-tone="decision"] .flow-step-tag { color: var(--amber); border-bottom-color: var(--amber-soft); }
+.flow-step[data-tone="final"] .flow-step-tag { color: var(--green); border-bottom-color: var(--green-soft); }
+.flow-loop {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.flow-step-title {
+  margin: 7px 0 4px;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.flow-step-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+.flow-step-meta {
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 1.6;
+  letter-spacing: .01em;
   color: var(--muted);
 }
-.flow-open-hint { color: var(--accent); white-space: nowrap; }
-.flow-image-link {
-  display: block;
-  margin-top: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
-  overflow: hidden;
+.flow-step-why .flow-why-code {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .08em;
+  color: var(--accent);
 }
-.flow-image-link img { display: block; width: 100%; height: auto; }
-.flow-figure figcaption {
-  margin-top: 10px;
+.flow-why-title {
+  margin: 3px 0 5px;
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.flow-why-body {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.72;
+  color: var(--muted);
+}
+.flow-branch {
+  margin-top: 11px;
+  padding: 9px 11px;
+  border: 1px dashed var(--line-strong);
+  border-left: 2px solid var(--muted);
+  background: var(--paper-2);
+}
+.flow-branch[data-tone="blue"] { border-color: rgba(29, 78, 216, .3); border-left-color: var(--blue); background: var(--blue-soft); }
+.flow-branch[data-tone="plain"] { border-left-color: var(--faint); }
+.flow-branch-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.flow-branch-mark { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--accent); }
+.flow-branch[data-tone="blue"] .flow-branch-head { color: var(--blue); }
+.flow-branch p { margin: 3px 0 0; font-size: 11px; line-height: 1.65; color: var(--ink-2); }
+.flow-hypotheses {
+  margin-top: 11px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.flow-hypothesis {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
   font-size: 11.5px;
-  line-height: 1.7;
-  color: var(--muted);
+  line-height: 1.6;
 }
-.flow-actions {
+.flow-hypothesis-key {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--accent);
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--accent);
+}
+.flow-hypothesis b { font-family: var(--serif); font-size: 12px; font-weight: 600; }
+.flow-hypothesis span:not(.flow-hypothesis-key) { color: var(--muted); }
+.flow-hypothesis div { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.flow-hypothesis-note { margin: 5px 0 0; font-family: var(--mono); font-size: 8.5px; line-height: 1.6; color: var(--muted); }
+.flow-connector {
+  display: grid;
+  grid-template-columns: var(--flow-rail) minmax(0, 1fr) var(--flow-why);
+  column-gap: var(--flow-gap);
+  height: 20px;
+}
+.flow-connector span {
+  grid-column: 1;
+  justify-self: center;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+  padding: 0 2px;
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--accent);
+}
+.flow-output {
   display: flex;
   align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
-  padding-top: 4px;
+  gap: 16px;
+  margin-top: 25px;
+  padding: 17px 20px 16px;
+  background: var(--ink);
+  color: #fff;
 }
-.flow-footnote {
-  margin: 14px 0 0;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
+.flow-output-code {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: .1em;
+  color: #c9bdb0;
+  white-space: nowrap;
+}
+.flow-output strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.flow-output span:not(.flow-output-code) {
+  display: block;
+  margin-top: 2px;
   font-size: 11px;
+  line-height: 1.6;
+  color: #cfc7ba;
+}
+.flow-admin {
+  display: flex;
+  gap: 10px;
+  margin-top: 21px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 10.5px;
+  line-height: 1.65;
   color: var(--muted);
 }
-@media (max-width: 760px) {
-  .flow-figure { padding: 9px; }
-  .flow-figure-top { font-size: 8px; gap: 8px; }
-  .flow-open-hint { font-size: 8px; }
-  .flow-image-link { margin-top: 8px; }
-  .flow-actions .btn { flex: 1 1 calc(50% - 5px); justify-content: center; }
+.flow-admin-code {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .08em;
+  color: var(--accent);
+}
+.flow-endnote {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 1.7;
+  color: var(--faint);
+}
+@media (max-width: 900px) {
+  .flow-hero { grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  .flow-hero-side { max-width: 430px; text-align: left; }
+  .flow-step { grid-template-columns: var(--flow-rail) minmax(0, 1fr); }
+  .flow-step-main { grid-column: 2; grid-row: 1; }
+  .flow-step-why {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 12px 0 17px;
+    border-left: 0;
+    border-top: 1px dashed var(--line);
+  }
+  .flow-connector { grid-template-columns: var(--flow-rail) minmax(0, 1fr); }
+  .flow-output { align-items: flex-start; }
+}
+@media (max-width: 620px) {
+  .flow-page { --flow-rail: 42px; --flow-gap: 13px; }
+  .flow-hero h1 { font-size: 33px; }
+  .flow-phase-head h2 { font-size: 24px; }
+  .flow-phase-en { display: none; }
+  .flow-step-title { font-size: 20px; }
+  .flow-step-body { font-size: 12.5px; }
+  .flow-step-node span { width: 28px; height: 28px; font-size: 8.5px; }
+  .flow-output { padding: 15px 16px; gap: 10px; }
+  .flow-output strong { font-size: 19px; }
+  .flow-output span:not(.flow-output-code) { font-size: 10.5px; }
+  .flow-admin { display: block; }
+  .flow-admin-code { display: block; margin-bottom: 3px; }
 }
 
 </style>
@@ -4905,42 +5242,247 @@ return { render };
 
 /* ---------- js/views/flow.js ---------- */
 const flowView = (function () {
-/** flow.js —— 业务流程：把诊断闭环作为独立页面展示 */
-const FLOW_SRC = "https://styxferry.github.io/sat-diagnostic/business-flow.png";
+/** flow.js —— 业务流程：原生 HTML 流程图，V1 / V2 共用内容、各自换肤 */
+const FLOW = [
+  {
+    code: "PHASE 01",
+    title: "采集证据",
+    en: "Evidence",
+    steps: [
+      {
+        no: "01",
+        tag: "入口",
+        title: "匿名进入",
+        body: "生成匿名 ID，只用于延续题目曝光记录。",
+        meta: "匿名进入 · 无注册门槛",
+        whyTitle: "降低门槛，也降低隐私暴露",
+        why: "匿名 ID 只承担「这题做过没有」的连续性；少采集一项，就少一处隐私与解释成本。",
+      },
+      {
+        no: "02",
+        tag: "抽题",
+        title: "抽 10 道母题",
+        body: "10 个考点族各取 1 道；已做过的原题，替换成同考点新题。",
+        meta: "10 题 · 10 族 · 80 道官方题库",
+        whyTitle: "10 题覆盖 10 个族",
+        why: "不是抽一套完整卷，而是一族一题：用最少题量覆盖最大范围；做过的原题换同族新题，避免背答案。",
+      },
+      {
+        no: "03",
+        tag: "机考",
+        title: "作答，不先看解析",
+        body: "逐题计时，记录选项轨迹、改选与回看；第 4 题后给一条早期线索。",
+        meta: "按自己的节奏 · 答错不中断 · 单题 <3 秒标记",
+        whyTitle: "先作答，后解释",
+        why: "解析如果先出现，会污染真实作答。这里保留选择、改选、回看、耗时，先拿行为证据，再谈原因。",
+      },
+      {
+        no: "04",
+        tag: "判定",
+        title: "这次样本有效吗？",
+        body: "作答 ≥ 一半，且每道有效题 ≥ 3 秒，才进入正式分析。",
+        meta: "无效样本只可看解析，不进结论",
+        tone: "decision",
+        branch: {
+          title: "无效样本",
+          tone: "blue",
+          body: "作答不足一半，或大量题 <3 秒 → 只可看解析，不进报告结论。",
+        },
+        whyTitle: "宁可判无效，也不拿噪声做结论",
+        why: "不到一半、单题过快，都可能是乱点或走神。系统先做有效性判定，避免把无效样本写进报告。",
+      },
+      {
+        no: "05",
+        tag: "结果",
+        title: "先看全貌",
+        body: "有效作答、做对题数、值得再看的题；不把分数直接等同于能力。",
+        meta: "10 道题的全貌 · 不是整体水平",
+        whyTitle: "先看全貌，不先贴标签",
+        why: "结果页只呈现这 10 道题的分布和错题，不把「做对几道」直接换算成能力等级。",
+      },
+    ],
+  },
+  {
+    code: "PHASE 02",
+    title: "形成假设",
+    en: "Hypothesis",
+    steps: [
+      {
+        no: "06",
+        tag: "分支",
+        title: "有有效错题吗？",
+        body: "只对「有效且答错」的题追问；全对就不硬造卡点。",
+        meta: "错题 → 逐题复核；全对 → 直接报告",
+        tone: "decision",
+        branch: {
+          title: "没有有效错题",
+          tone: "plain",
+          body: "直接进入报告。不制造不必要的追问。",
+        },
+        whyTitle: "全对，就不制造卡点",
+        why: "没有有效错题时，系统不硬编一个「待提升项」；报告直接说明这组题的情况。",
+      },
+      {
+        no: "07",
+        tag: "复核",
+        title: "逐题复核",
+        body: "每道错题：先做同考点追问，再看解析；不先给答案。",
+        meta: "对每道有效错题循环一次",
+        loop: "LOOP / 每道错题",
+        whyTitle: "一次只改一个变量",
+        why: "追问只换「同考点、更低词汇/句法负荷」的题；考点不变，才能把差异归到阅读负荷，而不是题型。",
+      },
+      {
+        no: "08",
+        tag: "追问",
+        title: "同考点降级追问",
+        body: "只降低词汇与句法负荷，不换考点；观察「做对 / 仍错」。",
+        meta: "产出：初步假设，不是最终标签",
+        tone: "decision",
+        hypotheses: [
+          ["A", "追问做对", "词汇 / 句法负荷"],
+          ["B", "追问仍错", "规则 / 逻辑"],
+        ],
+        hypothesisNote: "只作线索，等学生自述 + 教师确认。",
+        whyTitle: "先形成假设，不急着定性",
+        why: "追问做对偏向词/句负荷，仍错偏向规则/逻辑；这只是初步假设，不是最终结论。",
+      },
+      {
+        no: "09",
+        tag: "自述",
+        title: "学生自己说",
+        body: "选：词义不确定 / 句子没拆开 / 规则没掌握 / 句间关系读偏。",
+        meta: "记录「当时怎么想」，与追问结果对照",
+        whyTitle: "把「怎么想」留在证据里",
+        why: "行为数据只能说明「错了」，学生自述补充「当时怎么想」；两者结合，才知道是没看见、没读懂，还是规则不会。",
+      },
+    ],
+  },
+  {
+    code: "PHASE 03",
+    title: "确认与交付",
+    en: "Confirm & Deliver",
+    steps: [
+      {
+        no: "10",
+        tag: "双签",
+        title: "教师追问台",
+        body: "学生说法 + 教师结论 = 锁定；不一致时由老师追问裁定。",
+        meta: "缺任一：不锁定 · 未确认：报告标「待确认」",
+        whyTitle: "双签，防单方面贴标签",
+        why: "学生说法与教师结论齐备才锁定；冲突时老师有最终裁定权。既保留人的判断，也让 AI 不越界。",
+      },
+      {
+        no: "11",
+        tag: "交付",
+        title: "报告 + 练法",
+        body: "所有错题有追问才解锁练法；只说明这 10 道题，不推断整体水平。",
+        meta: "证据链 / 卡点 / 下一步 · 有 gate",
+        tone: "final",
+        whyTitle: "有证据，才给练法",
+        why: "报告有 gate：错题没追问，不生成练法。结论只在这 10 题范围内成立，明确边界，避免「看起来很懂你」。",
+      },
+    ],
+  },
+];
+
+function renderStep(step, last) {
+  const branch = step.branch
+    ? `<div class="flow-branch" data-tone="${step.branch.tone}">
+        <div class="flow-branch-head"><span class="flow-branch-mark">↳</span><span>${step.branch.title}</span></div>
+        <p>${step.branch.body}</p>
+      </div>`
+    : "";
+  const hypotheses = step.hypotheses
+    ? `<div class="flow-hypotheses">
+        ${step.hypotheses.map(([key, label, value]) => `
+          <div class="flow-hypothesis">
+            <span class="flow-hypothesis-key">${key}</span>
+            <div><b>${label}</b><span>${value}</span></div>
+          </div>`).join("")}
+        <p class="flow-hypothesis-note">${step.hypothesisNote}</p>
+      </div>`
+    : "";
+  const loop = step.loop ? `<span class="flow-loop">${step.loop}</span>` : "";
+
+  return `
+  <article class="flow-step" data-tone="${step.tone || "main"}">
+    <div class="flow-step-node"><span>${step.no}</span></div>
+    <div class="flow-step-main">
+      <div class="flow-step-top">
+        <span class="flow-step-tag">${step.tag}</span>
+        ${loop}
+      </div>
+      <h3 class="flow-step-title">${step.title}</h3>
+      <p class="flow-step-body">${step.body}</p>
+      <div class="flow-step-meta">${step.meta}</div>
+      ${branch}
+      ${hypotheses}
+    </div>
+    <aside class="flow-step-why">
+      <span class="flow-why-code">WHY ${step.no}</span>
+      <h4 class="flow-why-title">${step.whyTitle}</h4>
+      <p class="flow-why-body">${step.why}</p>
+    </aside>
+  </article>
+  ${last ? "" : '<div class="flow-connector" aria-hidden="true"><span>↓</span></div>'}`;
+}
+
+function renderPhase(phase, index) {
+  return `
+  <section class="flow-phase">
+    <div class="flow-phase-head">
+      <span class="flow-phase-code">${phase.code}</span>
+      <h2>${phase.title}</h2>
+      <span class="flow-phase-en">${phase.en}</span>
+    </div>
+    <div class="flow-phase-steps">
+      ${phase.steps.map((step, i) => renderStep(step, i === phase.steps.length - 1)).join("")}
+    </div>
+    ${index === FLOW.length - 1 ? "" : '<div class="flow-phase-gap" aria-hidden="true"></div>'}
+  </section>`;
+}
 
 async function render(app) {
   app.root.innerHTML = `
   <section class="flow-page">
-    <div class="page-head flow-head">
-      <span class="flow-eyebrow">Diagnostic flow / 业务模块</span>
-      <h1>业务流程</h1>
-      <p>从匿名进入，到 10 题作答、错题降级追问、学生自述与教师双签，最后生成报告和下一步。</p>
-    </div>
-
-    <figure class="flow-figure">
-      <div class="flow-figure-top">
-        <span>SAT 语法诊断 · 流程图</span>
-        <span class="flow-open-hint">点击图片查看原图 ↗</span>
+    <header class="flow-hero">
+      <div class="flow-hero-copy">
+        <span class="flow-kicker">SAT 语法诊断 / Business Flow</span>
+        <h1>先拿到证据，再下结论。</h1>
+        <p>从 10 道题，到一条学生与老师都能确认的卡点。</p>
       </div>
-      <a class="flow-image-link" href="${FLOW_SRC}" target="_blank" rel="noopener" aria-label="打开业务流程原图">
-        <img src="${FLOW_SRC}" alt="SAT 语法诊断业务流程：匿名进入、10 题作答、同考点追问、学生自述、教师双签、报告与练法" loading="eager" />
-      </a>
-    </figure>
+      <div class="flow-hero-side">
+        <div class="flow-stamp"><b>学生端 · 教师端 · 数据后台</b><span>完整闭环 / 匿名进入</span></div>
+        <div class="flow-badge">80 道官方题库 · 0 编造</div>
+      </div>
+    </header>
 
-    <div class="flow-actions">
-      <a class="btn primary" href="#/">开始一次诊断</a>
-      <a class="btn" href="#/report">查看我的报告</a>
-      <a class="btn" href="#/teacher">教师追问台</a>
-      <a class="btn" href="#/admin">数据后台</a>
+    <div class="flow-legend" aria-label="图例">
+      <span><i class="flow-key flow-key-solid"></i>主路径</span>
+      <span><i class="flow-key flow-key-dashed"></i>条件分支</span>
+      <span><i class="flow-key flow-key-loop"></i>双签锁定</span>
     </div>
-    <p class="flow-footnote">这份流程只说明这 10 道题；卡点需学生自述与教师确认后才锁定。</p>
-  </section>`;
 
-  // 让图片在原图链接失效时仍然保留可读的替代说明
-  const img = app.root.querySelector(".flow-image-link img");
-  img?.addEventListener("error", () => {
-    img.alt = "流程图加载失败，请点击上方链接查看原图";
-  });
+    ${FLOW.map(renderPhase).join("")}
+
+    <section class="flow-output">
+      <span class="flow-output-code">OUTPUT</span>
+      <div>
+        <strong>一份可执行的下一步</strong>
+        <span>卡点 + 证据链 + 练法，而不是一个笼统分数</span>
+      </div>
+    </section>
+
+    <div class="flow-admin">
+      <span class="flow-admin-code">DATA BACKEND</span>
+      <span>答题轨迹 / 耗时 / 归因 / 曝光全量记录 · 题目可溯源 · CSV / JSON 可导出</span>
+    </div>
+    <div class="flow-endnote">
+      <span>实线 = 主路径　虚线 = 条件分支　双签 = 锁定</span>
+      <span>SAT 语法诊断 · V1 杂志版 / V2 默认版 · 共用同一套匿名题库与诊断引擎</span>
+    </div>
+  </section>`;
 }
 return { render };
 })();
