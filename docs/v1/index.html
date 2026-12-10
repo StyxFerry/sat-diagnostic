@@ -2594,6 +2594,11 @@ select.input { min-width: 220px; font-family: var(--sans); font-size: 11px; }
   }
 }
 
+@media (max-width: 760px) {
+  .hero.hero-wide .hero-copy h1 { font-size: clamp(27px, 8vw, 37px); }
+  .hero.hero-wide .hero-copy h1 .hl { white-space: normal; }
+}
+
 </style>
 </head>
 <body>
@@ -3671,7 +3676,7 @@ async function render(app) {
   <section class="hero hero-wide">
     <div class="hero-copy">
       <span class="eyebrow"><i></i> 10 道官方真题 · 约 13 分钟</span>
-      <h1>读句子，<br/><span class="hl">卡在哪一步。</span></h1>
+      <h1>不做套卷，<br/><span class="hl">先查清你到底卡在哪一步。</span></h1>
       <p class="lede">看看你卡在词、句子，还是规则。答错才追问，做完拿到卡点报告和练法。</p>
 
       <form class="start-row" id="startForm">
