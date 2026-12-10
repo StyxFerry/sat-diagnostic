@@ -3670,7 +3670,7 @@ const demoInfo = { mode: "static", storage: LS_KEY };
 
 /* ---------- js/views/home.js ---------- */
 const homeView = (function () {
-/** home.js —— 首页：不填姓名，直接进入一次 10 题诊断 */
+/** home.js —— 首页：直接进入一次 10 题诊断 */
 async function render(app) {
   app.root.innerHTML = `
   <section class="hero hero-wide">
@@ -3681,7 +3681,6 @@ async function render(app) {
 
       <form class="start-row" id="startForm">
         <button class="btn primary start-btn" type="submit">开始诊断 · 10 道题 <span aria-hidden="true">→</span></button>
-        <span class="start-note">不写姓名或学号</span>
       </form>
       <div class="hero-meta">
         <span>10 道真题</span>
